@@ -9,7 +9,7 @@ const year = 2026
   <footer class="footer wrap">
     <div class="top">
       <div class="sign">
-        <img src="/media/studio/oar-nova-logo-192.webp" width="192" height="192" alt="OAR NOVA Games" loading="lazy" class="logo" />
+        <img src="/media/studio/oar-nova-logo-192.webp" width="192" height="192" alt="OAR NOVA Games" lang="en" loading="lazy" class="logo" />
         <p>{{ t.footer.line }}</p>
       </div>
       <nav class="col" :aria-label="t.footer.games">
@@ -23,8 +23,8 @@ const year = 2026
       </nav>
       <div class="col">
         <h2 class="meta">{{ t.footer.write }}</h2>
-        <a :href="`mailto:${contact.info}`" dir="ltr">{{ contact.info }}</a>
-        <a :href="`mailto:${contact.support}`" dir="ltr">{{ contact.support }}</a>
+        <a :href="`mailto:${contact.info}`" dir="ltr" lang="en">{{ contact.info }}</a>
+        <a :href="`mailto:${contact.support}`" dir="ltr" lang="en">{{ contact.support }}</a>
         <a :href="`tel:${contact.phone}`" dir="ltr">{{ num(contact.phoneDisplay) }}</a>
       </div>
     </div>

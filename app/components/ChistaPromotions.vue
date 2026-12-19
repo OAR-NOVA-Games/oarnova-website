@@ -42,7 +42,9 @@ async function copy(code: string) {
     <h2 id="promos-title" class="meta">{{ t.promotions.title }}</h2>
     <p v-if="state.status === 'unavailable'" class="note" data-testid="promotions-unavailable">
       {{ t.promotions.unavailable }}
-      <a :href="gameUrl" target="_blank" rel="noopener">{{ t.promotions.open }}</a>
+      <a :href="gameUrl" target="_blank" rel="noopener"
+        >{{ t.promotions.open }}<span class="sr-only"> ({{ t.opensNewTab }})</span></a
+      >
     </p>
     <template v-else-if="state.status === 'ready'">
       <p class="intro">{{ t.promotions.intro }}</p>
@@ -72,7 +74,9 @@ async function copy(code: string) {
             <span class="sr-only" role="status" aria-live="polite">{{ copied === p.code ? t.promotions.copied : '' }}</span>
           </div>
           <p class="hint">{{ t.promotions.redeemHint }}</p>
-          <a class="open" :href="gameUrl" target="_blank" rel="noopener" :data-testid="`promotion-open-${p.id}`">{{ t.promotions.open }}</a>
+          <a class="open" :href="gameUrl" target="_blank" rel="noopener" :data-testid="`promotion-open-${p.id}`"
+            >{{ t.promotions.open }}<span class="sr-only"> ({{ t.opensNewTab }})</span></a
+          >
         </li>
       </ul>
     </template>

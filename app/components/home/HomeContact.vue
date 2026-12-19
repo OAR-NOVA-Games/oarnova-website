@@ -25,10 +25,10 @@ useMotion(root, ({ gsap }) => {
       <p class="body">{{ t.home.contactBody }}</p>
       <ul class="mails">
         <li>
-          <a :href="`mailto:${contact.info}`" dir="ltr">{{ contact.info }}</a>
+          <a :href="`mailto:${contact.info}`" dir="ltr" lang="en">{{ contact.info }}</a>
         </li>
         <li>
-          <a :href="`mailto:${contact.support}`" dir="ltr">{{ contact.support }}</a>
+          <a :href="`mailto:${contact.support}`" dir="ltr" lang="en">{{ contact.support }}</a>
         </li>
       </ul>
       <NuxtLink :to="link('/contact/')" class="cta">{{ t.home.contactCta }} <span class="arrow" aria-hidden="true">↗</span></NuxtLink>

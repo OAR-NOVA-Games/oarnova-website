@@ -49,6 +49,7 @@ useMotion(root, ({ gsap }) => {
         width="1024"
         height="1024"
         alt="OAR NOVA Games"
+        lang="en"
         loading="lazy"
         decoding="async"
       />

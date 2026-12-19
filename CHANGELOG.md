@@ -6,6 +6,8 @@
   `/feeds/chista/promotions.json`: title, description, dates and state; a copyable public code; a link to the game and
   how to redeem it. 404 (no feed route yet) shows nothing; other failures show a short fallback note. CSP unchanged.
 - Unit tests for the feed parser (untrusted input) and E2E tests for EN/FA rendering, copying, fallback and axe.
+- Accessibility: e-mail addresses, game hosts and the studio logo are marked as English on Persian pages, the language
+  switch tooltip is in its target language, and promotion links announce that they open a new tab.
 
 ## 1.0.2 — 2026-10-20
 

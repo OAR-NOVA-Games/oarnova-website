@@ -15,7 +15,7 @@ const discover = computed(() => `${t.value.home.discover} ${props.game.name[loca
     <a :href="game.url" class="cta ext" target="_blank" rel="noopener" :data-game-url="game.slug">
       <span>
         <span class="sr-only">{{ t.officialSite }}: </span>
-        <span dir="ltr">{{ game.host }}</span>
+        <span dir="ltr" lang="en">{{ game.host }}</span>
         <span class="sr-only"> ({{ t.opensNewTab }})</span>
       </span>
       <span class="arrow" aria-hidden="true">↗</span>

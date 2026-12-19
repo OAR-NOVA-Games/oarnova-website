@@ -68,7 +68,7 @@ test('Persian page: Persian texts, Jalali dates and the redeem hint', async ({ p
   await expect(gift).toContainText('هدیهٔ یلدا')
   await expect(gift).toContainText('فعال')
   await expect(gift).toContainText('«نمایه › کد هدیه»')
-  await expect(page.getByTestId('promotion-open-gift-7k3m9q')).toHaveText('ورود به چیستا')
+  await expect(page.getByTestId('promotion-open-gift-7k3m9q')).toHaveText('ورود به چیستا (در زبانه‌ای تازه باز می‌شود)')
 })
 
 test('no feed route (404) shows nothing; a failing feed shows the fallback note; other pages never fetch it', async ({ page }) => {
