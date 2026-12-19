@@ -27,24 +27,28 @@
     "@fontsource-variable/archivo": "5.3.0",
     "@fontsource-variable/vazirmatn": "5.3.0",
     "@fontsource/instrument-serif": "5.3.0",
-    "gsap": "3.15.0",
-    "nuxt": "4.6.2",
-    "vue": "3.5.44",
-    "vue-router": "5.4.0"
+    "gsap": "3.15.1",
+    "nuxt": "4.6.4",
+    "vue": "3.5.45",
+    "vue-router": "5.5.1"
   },
   "devDependencies": {
-    "@axe-core/playwright": "4.14.0",
+    "@axe-core/playwright": "4.14.1",
     "@nuxt/eslint": "1.17.0",
-    "@playwright/test": "1.64.1",
+    "@playwright/test": "1.65.1",
     "@tailwindcss/vite": "4.3.3",
     "@types/node": "24.19.2",
-    "eslint": "10.13.0",
+    "eslint": "10.16.0",
     "prettier": "3.9.10",
     "sharp": "0.35.5",
     "subset-font": "2.9.0",
     "tailwindcss": "4.3.3",
     "typescript": "5.9.3",
-    "vitest": "5.0.5",
+    "vitest": "5.1.2",
     "vue-tsc": "3.3.13"
+  },
+  "overrides": {
+    "tar": "8.0.2",
+    "vite": "8.3.8"
   }
 }
