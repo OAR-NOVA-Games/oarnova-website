@@ -23,31 +23,30 @@ any violation.
 - Brand assets are limited to the approved, public-safe set in `assets/asset-manifest.json`;
   development screenshots with prices or phone numbers were deliberately excluded.
 
-## Dependency audit (re-verified 2026-10-17)
+## Dependency audit (re-verified 2026-12-19)
 
-`npm audit` reports two **high** advisories, both in build/dev tooling only:
+`npm audit` reports no critical or high advisories. Eight moderate entries remain, all from two `minimatch`
+advisories (GHSA-g3hv-75wg-m249, GHSA-c859-jr93-m5j4) reached through `nuxt → nitropack → archiver → readdir-glob`.
+This is build tooling only.
 
-| Package            | Path                                              | Advisory                                                                    | Shipped to visitors?                                   |
-| ------------------ | ------------------------------------------------- | --------------------------------------------------------------------------- | ------------------------------------------------------ |
-| `braces@3.0.3`     | `nuxt → nitropack → globby → micromatch → braces` | GHSA-vfj7-8cjw-p6xm (ReDoS-style stack exhaustion on crafted glob patterns) | No — used while building to match file globs we author |
-| `node-forge@1.4.0` | `nuxt → nitropack → listhen → node-forge`         | GHSA-86w9-cpqp-85rv (RSA signature verification)                            | No — used only by the dev server for self-signed HTTPS |
+Two `overrides` in `package.json` pin patched transitive versions:
 
-Both list every version as affected (no patched release). `npm audit fix` changes nothing; the
-suggested `--force` path downgrades Nuxt to 4.1.3 and is not a fix. CI therefore blocks on
-**critical** advisories, prints the full report, and blocks newly introduced high-severity
-dependencies in pull requests via dependency review. Dependabot will raise updates when patches exist.
+- `vite` 8.3.8 fixes the critical dev-server advisory GHSA-p4f5-76q4-ffq7. Vite 8.4.4 is also patched, but Nuxt 4.6.4
+  fails to build with it (`INVALID_EXTERNAL_ID` for `unctx`). Remove the override once Nuxt builds with Vite 8.4.
+- `tar` 8.0.2 fixes the `node-tar` advisories; `@mapbox/node-pre-gyp` still asks for 7.x. Remove the override once it
+  accepts 8.x.
 
-Re-verification: GitHub Advisory Database lists both as affecting all versions (`braces <= 3.0.3`,
-`node-forge <= 1.4.0`) with **no first patched version**. `npm ls` shows a single path for each
-(`nuxt → @nuxt/nitro-server → nitropack → globby → … → braces`, `… → nitropack → listhen → node-forge`);
-neither package name occurs anywhere in `.output/public`. `npm audit` counts 11 "high" entries, all of them
-these two advisories propagated through their dependents. Dependency review allows exactly these two
-GHSA IDs (`.github/workflows/ci.yml`); review again when Dependabot reports a patch or Nuxt drops the path.
+CI blocks on **critical** advisories, prints the full report, and blocks newly introduced high-severity dependencies
+in pull requests via dependency review.
 
 ## Runtime behaviour
 
 - Executable inline scripts: none (checked by `scripts/check-dist.mjs`); E2E runs under the production CSP.
 - Third-party requests: none; CSP `default-src 'self'` would block them and E2E fails on CSP errors.
+- One same-origin JSON request: the Chista page reads `/feeds/chista/promotions.json` after rendering (public CHISTA
+  campaigns, see [INFRA-HANDOFF.md](INFRA-HANDOFF.md#6-chista-promotions-feed-owner-go-required-not-part-of-the-cut-over)).
+  Credentials are omitted, there are no query parameters, the response is treated as untrusted text (unknown fields
+  dropped, lengths capped, codes pattern-checked, links never taken from the feed) and rendered without `v-html`.
 - Cookies / localStorage: none. The only storage access in shipped code is Nuxt's internal
   `sessionStorage['nuxt:reload']` guard, used only when a deployed chunk is missing after an update.
 - External links: only the three permanent game sites (`target=_blank rel=noopener`) and two `mailto:` links.
