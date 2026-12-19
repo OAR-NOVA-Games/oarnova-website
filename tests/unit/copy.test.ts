@@ -39,8 +39,8 @@ describe('localized copy', () => {
     const latinOnly = strings(copy.fa as unknown as Json)
       .filter(([, s]) => s.trim() && !/[؀-ۿ]/.test(s))
       .map(([p]) => p)
-    // The only Persian-page string written in Latin script is the switch to English.
-    expect(latinOnly).toEqual(['switchTo'])
+    // The only Persian-page strings written in Latin script belong to the switch to English.
+    expect(latinOnly).toEqual(['switchTo', 'switchLabel'])
   })
 
   it('makes no unverifiable claims', () => {

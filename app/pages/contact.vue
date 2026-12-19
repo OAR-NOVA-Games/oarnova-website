@@ -24,7 +24,7 @@ const channels = computed(() => [
     <section class="channels wrap">
       <div v-for="(c, i) in channels" :key="c.key" class="channel" data-intro>
         <h2 class="meta">{{ num(`0${i + 1}`) }} · {{ c.title }}</h2>
-        <a :href="c.href" class="mail" dir="ltr">{{ c.text }}<span aria-hidden="true">↗</span></a>
+        <a :href="c.href" class="mail" dir="ltr" :lang="c.key === 'phone' ? undefined : 'en'">{{ c.text }}<span aria-hidden="true">↗</span></a>
         <p class="desc">{{ c.body }}</p>
       </div>
       <p class="privacy meta">{{ t.contact.privacy }}</p>

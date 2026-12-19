@@ -88,7 +88,7 @@ onBeforeUnmount(() => {
           <span class="display">{{ item.label }}</span>
         </NuxtLink>
       </nav>
-      <p class="meta panel-foot">OAR NOVA Games Studio</p>
+      <p class="meta panel-foot" lang="en">OAR NOVA Games Studio</p>
     </div>
   </header>
 </template>

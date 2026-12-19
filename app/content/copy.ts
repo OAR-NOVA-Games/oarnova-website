@@ -19,7 +19,8 @@ interface GameStory {
 const en = {
   langName: 'English',
   switchTo: 'فارسی',
-  switchLabel: 'Read this page in Persian',
+  // Both written in the target language, because the link carries that language's `lang`.
+  switchLabel: 'خواندن این صفحه به فارسی',
   skip: 'Skip to content',
   brand: 'OAR NOVA',
   brandSub: 'Games Studio',
@@ -238,7 +239,7 @@ export type Copy = typeof en
 const fa: Copy = {
   langName: 'فارسی',
   switchTo: 'English',
-  switchLabel: 'خواندن این صفحه به انگلیسی',
+  switchLabel: 'Read this page in English',
   skip: 'پرش به محتوای اصلی',
   brand: 'اوآر نوا',
   brandSub: 'استودیو بازی‌سازی',
