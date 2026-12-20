@@ -1,5 +1,7 @@
 .nuxt
+.nuxt-*
 .output
+.output-*
 node_modules
 package-lock.json
 public/media

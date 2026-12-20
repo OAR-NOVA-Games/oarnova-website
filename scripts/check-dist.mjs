@@ -3,16 +3,20 @@
 //  - a page lacks lang/dir, title, description, canonical or hreflang alternates
 //  - an executable inline <script> remains (production CSP is script-src 'self')
 //  - a local href/src/srcset does not resolve to a file
+//  - a release contains unpublished work: preview media, preview labels, draft records or a page outside the route list
 //  - an external URL other than the product destinations in app/content/products.ts appears in a page
 import { readdir, readFile, stat } from 'node:fs/promises'
 import { join } from 'node:path'
 import { productActions, products } from '../app/content/products.ts'
+import { lane, PREVIEW_MEDIA, previewDir, stories } from './news.mjs'
 import { allRoutes, siteUrl } from './routes.mjs'
 
-const out = process.argv[2] ?? '.output/public'
+const out = process.argv[2] ?? `.output${lane}/public`
 const allowedExternal = new Set(
   Object.values(products).flatMap((p) => [
     ...(p.site.state === 'none' ? [] : [p.site.url]),
+    ...(p.editions ?? []).map((e) => e.url),
+    ...Object.values(p.store ?? {}),
     ...productActions(p)
       .filter((a) => a.external)
       .map((a) => a.href),
@@ -44,8 +48,10 @@ for (const [route, file] of pages) {
   if (!/<meta name="description" content="[^"]{20,}"/.test(html)) fail(`${route}: missing description`)
   if (!(html.match(/<h1[\s>]/g)?.length === 1)) fail(`${route}: expected exactly one <h1>`)
 
-  if (is404) {
-    if (!html.includes('content="noindex, follow"')) fail(`${route}: 404 must be noindex`)
+  // Draft stories (local preview) claim no address, like the 404 pages.
+  const draft = stories.some((s) => s.status === 'draft' && route.endsWith(`/news/${s.slug}/`))
+  if (is404 || draft) {
+    if (!html.includes('content="noindex, follow"')) fail(`${route}: must be noindex`)
   } else {
     const canonical = `${siteUrl}${route}`
     if (!html.includes(`<link rel="canonical" href="${canonical}">`)) fail(`${route}: canonical != ${canonical}`)
@@ -88,7 +94,19 @@ async function* textFiles(dir) {
     else if (/\.(html|js|css|json|xml|txt)$/.test(e.name)) yield p
   }
 }
-for await (const f of textFiles(out)) if ((await readFile(f)).includes(13)) fail(`${f}: contains CR (CRLF line endings)`)
+const markers = [PREVIEW_MEDIA, '"status":"draft"', 'status:"draft"']
+const known = new Set(pages.map(([, file]) => file))
+for await (const f of textFiles(out)) {
+  const body = await readFile(f, 'utf8')
+  if (body.includes('\r')) fail(`${f}: contains CR (CRLF line endings)`)
+  if (previewDir) continue
+  for (const m of markers) if (body.includes(m)) fail(`${f}: unpublished work in a release build (${m})`)
+  if (f.endsWith('.js')) continue
+  if (body.includes('data-preview')) fail(`${f}: preview label in a release build`)
+  if (f.endsWith('.html') && !known.has(f)) fail(`${f}: page is not in the route list`)
+  if (!stories.length && /["']\/(fa\/)?news\//.test(body)) fail(`${f}: links to News, which has no stories`)
+}
+if (!previewDir && (await stat(join(out, PREVIEW_MEDIA)).catch(() => null))) fail('preview media folder in a release build')
 
 const sitemap = await readFile(join(out, 'sitemap.xml'), 'utf8').catch(() => '')
 const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1])

@@ -12,6 +12,7 @@ import { join, relative } from 'node:path'
 const site = '.output/public'
 const pkg = JSON.parse(await readFile('package.json', 'utf8'))
 const info = JSON.parse(await readFile(join(site, 'version.json'), 'utf8'))
+if (info.preview) throw new Error('refusing to package a preview build')
 if (!/^[0-9a-f]{40}$/.test(info.commit)) throw new Error('version.json has no commit: build from a git checkout')
 
 const name = `oarnova-website-${pkg.version}-${info.commit.slice(0, 7)}`

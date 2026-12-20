@@ -7,9 +7,10 @@ import { createHash } from 'node:crypto'
 import { execSync } from 'node:child_process'
 import { readdir, readFile, rename, rm, writeFile, mkdir } from 'node:fs/promises'
 import { join } from 'node:path'
+import { lane, previewDir } from './news.mjs'
 import { siteRoutes, siteUrl } from './routes.mjs'
 
-const out = '.output/public'
+const out = `.output${lane}/public`
 
 async function* files(dir, test) {
   for (const e of await readdir(dir, { withFileTypes: true })) {
@@ -109,7 +110,11 @@ await writeFile(join(out, 'sitemap.xml'), sitemap)
 const pkg = JSON.parse(await readFile('package.json', 'utf8'))
 await writeFile(
   join(out, 'version.json'),
-  JSON.stringify({ name: pkg.name, version: pkg.version, commit: git('rev-parse HEAD'), committedAt: git('log -1 --format=%cI') }, null, 2) + '\n',
+  JSON.stringify(
+    { name: pkg.name, version: pkg.version, commit: git('rev-parse HEAD'), committedAt: git('log -1 --format=%cI'), ...(previewDir ? { preview: true } : {}) },
+    null,
+    2,
+  ) + '\n',
 )
 
 console.log(`postbuild: 404 pages published, ${moved} inline scripts externalized, ${siteRoutes.length * 2} sitemap URLs`)

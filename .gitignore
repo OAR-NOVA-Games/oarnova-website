@@ -1,6 +1,8 @@
 node_modules
 .nuxt
+.nuxt-*
 .output
+.output-*
 .data
 .cache
 dist

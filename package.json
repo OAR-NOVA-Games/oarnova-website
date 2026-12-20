@@ -11,12 +11,14 @@
   "scripts": {
     "dev": "nuxt dev",
     "generate": "nuxt generate && node scripts/postbuild.mjs",
+    "generate:preview": "node scripts/generate-preview.mjs",
     "preview": "node scripts/serve.mjs",
     "typecheck": "nuxt typecheck",
     "lint": "eslint . && prettier --check .",
     "format": "prettier --write .",
     "test": "vitest run",
     "test:e2e": "playwright test",
+    "test:news": "node tests/news/run.mjs",
     "check:dist": "node scripts/check-dist.mjs",
     "check:assets": "node scripts/check-assets.mjs",
     "artifact": "node scripts/artifact.mjs",
@@ -26,7 +28,6 @@
   "dependencies": {
     "@fontsource-variable/archivo": "5.3.0",
     "@fontsource-variable/vazirmatn": "5.3.0",
-    "@fontsource/instrument-serif": "5.3.0",
     "gsap": "3.15.1",
     "nuxt": "4.7.1",
     "vue": "3.5.47",

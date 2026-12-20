@@ -1,0 +1,36 @@
+import type { Localized } from '../content/games'
+import type { ProductKey } from '../content/products'
+
+export type StoryBlock =
+  | { type: 'p' | 'h2'; text: string }
+  | { type: 'list'; items: string[] }
+  | { type: 'figure'; src: string; width: number; height: number; alt: string; caption: string }
+
+export interface StoryCard {
+  slug: string
+  /** `draft` exists only in the local preview build. */
+  status: 'draft' | 'published'
+  category: 'studio' | 'releases' | 'development' | 'events' | 'gameplay'
+  product?: ProductKey
+  /** Standalone edition of the product (products.ts) this story is about. */
+  edition?: string
+  /** ISO time with offset of the editorial publication; undefined on drafts. Never a product release date. */
+  publishedAt?: string
+  title: Localized
+  deck: Localized
+  /** 16:9 cover, half-size rendition and 1200×630 share card. */
+  cover: { src: string; small: string; share: string; width: number; height: number; alt: Localized }
+}
+
+export interface Story extends StoryCard {
+  body: Localized<StoryBlock[]>
+}
+
+export interface Shot {
+  src: string
+  width: number
+  height: number
+  alt: Localized
+  caption: Localized
+}
+export type Gallery = Partial<Record<string, Shot[]>>
