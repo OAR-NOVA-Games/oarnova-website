@@ -40,6 +40,9 @@ useSeo(() => ({ title: t.value.seo.notFound.title, description: t.value.seo.notF
 h1 {
   max-width: 9em;
 }
+.lede {
+  max-width: 26em; /* stays clear of the orbit */
+}
 svg {
   position: absolute;
   inset-inline-end: -4%;
