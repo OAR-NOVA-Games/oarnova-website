@@ -3,7 +3,10 @@ import { expect, test } from '@playwright/test'
 import { productActions, products } from '../../app/content/products'
 import { hydrated } from './helpers'
 
-const destinations = Object.values(products).flatMap((p) => productActions(p).filter((a) => a.external))
+const destinations = [
+  ...Object.values(products).flatMap((p) => productActions(p).filter((a) => a.external)),
+  { href: products.yarizan.store!.legal }, // footer
+]
 const sites = {
   dooma: 'https://dooma.oarnova.games',
   chista: 'https://chista.oarnova.games',
