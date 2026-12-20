@@ -588,6 +588,62 @@
       "transform": "byte-identical copy",
       "purpose": "Closing constellation (meepluna)",
       "status": "cinematic direction approved by owner; flattened concept art, provisional"
+    },
+    {
+      "file": "public/media/group/horizontal.svg",
+      "sha256": "db49f535eb55abf318380074c384e894ded24b58bc6b7f31a88e0e3d8b18941a",
+      "bytes": 2741,
+      "width": 1576,
+      "height": 321,
+      "sourceRepo": "brand kits 1.0 (not in Git)",
+      "sourceRevision": "2026-12",
+      "sourcePath": "OAR-NOVA-GROUP/01-Vector/on-dark/horizontal.svg",
+      "sourceSha256": "db49f535eb55abf318380074c384e894ded24b58bc6b7f31a88e0e3d8b18941a",
+      "transform": "byte-identical copy",
+      "purpose": "Group lockup on dark (footer, About)",
+      "status": "approved kit; confirm the group relationship before public release"
+    },
+    {
+      "file": "public/media/group/fa-horizontal.svg",
+      "sha256": "896dd72a60e919b74d1e858f8e514da064d7a295d8b4ef5fcc5c15c459797ccc",
+      "bytes": 5708,
+      "width": 1566,
+      "height": 321,
+      "sourceRepo": "brand kits 1.0 (not in Git)",
+      "sourceRevision": "2026-12",
+      "sourcePath": "OAR-NOVA-GROUP/01-Vector/on-dark/fa-horizontal.svg",
+      "sourceSha256": "896dd72a60e919b74d1e858f8e514da064d7a295d8b4ef5fcc5c15c459797ccc",
+      "transform": "byte-identical copy",
+      "purpose": "Group lockup on dark (footer, About)",
+      "status": "approved kit; confirm the group relationship before public release"
+    },
+    {
+      "file": "public/media/meepluna/horizontal.svg",
+      "sha256": "bc771871cfdb6dcba28434778c5812aa6dc1ecbafdbd63d143c03a26c0d92948",
+      "bytes": 2461,
+      "width": 1434,
+      "height": 262,
+      "sourceRepo": "brand kits 1.0 (not in Git)",
+      "sourceRevision": "2026-12",
+      "sourcePath": "MEEPLUNA/01-Vector/on-dark/horizontal.svg",
+      "sourceSha256": "bc771871cfdb6dcba28434778c5812aa6dc1ecbafdbd63d143c03a26c0d92948",
+      "transform": "byte-identical copy",
+      "purpose": "Meepluna lockup on dark",
+      "status": "approved kit"
+    },
+    {
+      "file": "public/media/og/meepluna.jpg",
+      "sha256": "8eba0246d07996442d9e0e9f830b6d39b91a68d65c9815473f9d8bfab2d6d83b",
+      "bytes": 51424,
+      "width": 1200,
+      "height": 630,
+      "sourceRepo": "brand kits 1.0 (not in Git)",
+      "sourceRevision": "2026-12",
+      "sourcePath": "MEEPLUNA/04-Social/share-1200x630.webp",
+      "sourceSha256": "ba470120edc7e7a8bf321fc082a64cc600b7cf2a341a2d74766096b44ad2c5ef",
+      "transform": "cover crop 1200x630, jpeg q84",
+      "purpose": "Open Graph card (Meepluna)",
+      "status": "approved kit"
     }
   ]
 }

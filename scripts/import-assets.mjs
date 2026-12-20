@@ -21,6 +21,7 @@ const sources = {
   dooma: { repo: 'OAR-NOVA-Games/Dooma', revision: '914d20b8c4312666e0258071781bef22026cb50a' },
   yarizan: { repo: 'osameh15/YariZan', revision: '30ffa0580f6f743ee4d5241585b584d1dad6ef1a' },
   // Owner-approved design kit, delivered as files outside any repository; sourceSha256 identifies each one.
+  brand: { repo: 'brand kits 1.0 (not in Git)', revision: '2026-12' },
   worlds: { repo: 'design kit (not in Git)', revision: 'Cinematic-v2' },
 }
 
@@ -263,6 +264,34 @@ const jobs = [
     purpose: 'Apple touch icon',
     markOnly: true,
     status: 'derived from approved; symbol-only crop approved by owner 2026-10-17',
+  },
+
+  // Parent group lockups and the platform mark — official outlines, unchanged.
+  ...['horizontal', 'fa-horizontal'].map((f) => ({
+    out: `group/${f}.svg`,
+    src: 'brand',
+    path: `OAR-NOVA-GROUP/01-Vector/on-dark/${f}.svg`,
+    op: 'copy',
+    purpose: 'Group lockup on dark (footer, About)',
+    status: 'approved kit; confirm the group relationship before public release',
+  })),
+  {
+    out: 'meepluna/horizontal.svg',
+    src: 'brand',
+    path: 'MEEPLUNA/01-Vector/on-dark/horizontal.svg',
+    op: 'copy',
+    purpose: 'Meepluna lockup on dark',
+    status: 'approved kit',
+  },
+  {
+    out: 'og/meepluna.jpg',
+    src: 'brand',
+    path: 'MEEPLUNA/04-Social/share-1200x630.webp',
+    op: 'crop',
+    width: 1200,
+    height: 630,
+    purpose: 'Open Graph card (Meepluna)',
+    status: 'approved kit',
   },
 
   // Homepage journey — scene plates, orbit controls and the planets of the closing constellation.
