@@ -51,5 +51,5 @@ in pull requests via dependency review.
   `sessionStorage['nuxt:reload']` guard, used only when a deployed chunk is missing after an update.
 - External links: only the three permanent game sites (`target=_blank rel=noopener`) and two `mailto:` links.
 - Source maps: not published.
-- GitHub: secret scanning and push protection, Dependabot alerts and security updates are enabled
+- GitHub: secret scanning, push protection and Dependabot alerts are enabled; fixes are applied by hand
   (no open secret-scanning alerts on 2026-10-17).

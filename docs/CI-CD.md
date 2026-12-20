@@ -25,7 +25,8 @@ linear history or merge commits as preferred; disallow force pushes and deletion
 
 ## Dependabot
 
-Weekly npm (grouped Nuxt / testing) and GitHub Actions updates.
+Alerts only. Automatic update and security pull requests are off; a maintainer applies updates by hand, about monthly
+and sooner for security alerts.
 
 ## Deployment
 
