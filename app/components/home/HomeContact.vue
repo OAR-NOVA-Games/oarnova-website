@@ -25,13 +25,14 @@ useMotion(root, ({ gsap }) => {
       <p class="body">{{ t.home.contactBody }}</p>
       <ul class="mails">
         <li>
+          <NuxtLink :to="link('/contact/#business')" class="cta">{{ t.home.business }} <span class="arrow" aria-hidden="true">↗</span></NuxtLink>
           <a :href="`mailto:${contact.info}`" dir="ltr" lang="en">{{ contact.info }}</a>
         </li>
         <li>
+          <NuxtLink :to="link('/contact/#support')" class="cta">{{ t.home.support }} <span class="arrow" aria-hidden="true">↗</span></NuxtLink>
           <a :href="`mailto:${contact.support}`" dir="ltr" lang="en">{{ contact.support }}</a>
         </li>
       </ul>
-      <NuxtLink :to="link('/contact/')" class="cta">{{ t.home.contactCta }} <span class="arrow" aria-hidden="true">↗</span></NuxtLink>
     </div>
   </section>
 </template>
@@ -61,7 +62,7 @@ html[lang='fa'] .title {
 }
 .bottom {
   display: grid;
-  grid-template-columns: 1fr auto auto;
+  grid-template-columns: 1fr auto;
   align-items: end;
   gap: 24px 56px;
   border-top: 1px solid var(--color-line);
@@ -75,8 +76,15 @@ html[lang='fa'] .title {
   list-style: none;
   margin: 0;
   padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px 56px;
 }
-.mails a {
+.mails li {
+  display: grid;
+  justify-items: start;
+}
+.mails a:not(.cta) {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
@@ -87,7 +95,7 @@ html[lang='fa'] .title {
     color 0.3s,
     border-color 0.3s;
 }
-.mails a:hover {
+.mails a:not(.cta):hover {
   color: var(--color-cyan);
   border-color: currentColor;
 }

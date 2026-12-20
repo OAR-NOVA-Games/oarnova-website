@@ -1,12 +1,37 @@
 import { expect, test } from '@playwright/test'
 
+import { productActions, products } from '../../app/content/products'
+
+const destinations = Object.values(products).flatMap((p) => productActions(p).filter((a) => a.external))
 const sites = {
   dooma: 'https://dooma.oarnova.games',
   chista: 'https://chista.oarnova.games',
   yarizan: 'https://yarizan.oarnova.games',
 }
 
-for (const route of ['/', '/games/', '/fa/', '/fa/games/']) {
+for (const route of ['/', '/fa/']) {
+  test(`journey chapters link to the approved destinations only on ${route}`, async ({ page }) => {
+    await page.goto(route)
+    const fa = route === '/fa/' ? '/fa' : ''
+    const href = (chapter: string, action: string) => page.locator(`#${chapter} [data-action="${action}"]`)
+    for (const g of ['dooma', 'chista'] as const) {
+      await expect(href(g, 'discover')).toHaveAttribute('href', `${fa}/games/${g}/`)
+      await expect(href(g, 'website')).toHaveAttribute('href', sites[g])
+    }
+    await expect(href('yarizan', 'get')).toHaveAttribute('href', 'https://yarizan.oarnova.games/products')
+    await expect(href('yarizan', 'learn')).toHaveAttribute('href', `${fa}/games/yarizan/`)
+    await expect(href('yarizan', 'download')).toHaveAttribute('href', 'https://yarizan.oarnova.games/download')
+    for (const a of await page.locator('a[href^="http"]').all()) {
+      expect(destinations.map((d) => d.href)).toContain(await a.getAttribute('href'))
+      await expect(a).toHaveAttribute('rel', /noopener/)
+    }
+    // Meepluna has no verified site yet: its planned scope opens in place, nothing leaves the page.
+    await expect(page.locator('#tabletop a')).toHaveCount(0)
+    await expect(page.locator('a[href*="meepluna.oarnova"]')).toHaveCount(0)
+  })
+}
+
+for (const route of ['/games/', '/fa/games/']) {
   test(`game links point at the permanent sites on ${route}`, async ({ page }) => {
     await page.goto(route)
     for (const [slug, url] of Object.entries(sites)) {
@@ -43,6 +68,15 @@ for (const route of ['/contact/', '/fa/contact/']) {
     await expect(page.locator('form')).toHaveCount(0)
   })
 }
+
+test('the homepage leads to the matching contact channel', async ({ page }) => {
+  for (const key of ['business', 'support']) {
+    await page.goto('/')
+    await page.locator(`section[aria-labelledby="contact-title"] a[href="/contact/#${key}"]`).click()
+    await expect(page).toHaveURL(`/contact/#${key}`)
+    await expect(page.locator(`#${key}`)).toBeInViewport()
+  }
+})
 
 test('footer carries both addresses and the phone number', async ({ page }) => {
   for (const route of ['/', '/games/chista/', '/fa/about/']) {

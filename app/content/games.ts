@@ -1,14 +1,13 @@
-// Single source of truth for the studio's games.
+// Presentation facts of the studio's games. Type, lifecycle and destinations come from ./products.ts.
 // External URLs are permanent and canonical from day one: they are never probed,
 // rewritten or conditionally built. A subdomain going live needs no website change.
+import { products, type Lifecycle } from './products'
 
 export type Locale = 'en' | 'fa'
 export type Localized<T = string> = Record<Locale, T>
 
 export const gameSlugs = ['dooma', 'chista', 'yarizan'] as const
 export type GameSlug = (typeof gameSlugs)[number]
-
-export type GameStatus = 'in-development' | 'coming-soon'
 
 export interface Image {
   src: string
@@ -24,7 +23,7 @@ export interface Game {
   name: Localized
   url: string
   host: string
-  status: GameStatus
+  status: Lifecycle
   logo: Image
   logoAlt: Localized
   ogImage: string
@@ -37,9 +36,9 @@ export const games: Record<GameSlug, Game> = {
     slug: 'dooma',
     index: '01',
     name: { en: 'Dooma', fa: 'دوما' },
-    url: 'https://dooma.oarnova.games',
+    url: products.dooma.site.url,
     host: 'dooma.oarnova.games',
-    status: 'in-development',
+    status: products.dooma.lifecycle,
     logo: { src: '/media/dooma/logo-512.webp', src2x: '/media/dooma/logo-1024.webp', width: 512, height: 512 },
     logoAlt: { en: 'Dooma logo', fa: 'لوگوی دوما' },
     ogImage: '/media/og/dooma.png',
@@ -62,9 +61,9 @@ export const games: Record<GameSlug, Game> = {
     slug: 'chista',
     index: '02',
     name: { en: 'Chista', fa: 'چیستا' },
-    url: 'https://chista.oarnova.games',
+    url: products.chista.site.url,
     host: 'chista.oarnova.games',
-    status: 'in-development',
+    status: products.chista.lifecycle,
     logo: { src: '/media/chista/logo-400.webp', src2x: '/media/chista/logo-800.webp', width: 400, height: 225 },
     logoAlt: { en: 'Chista logo', fa: 'لوگوی چیستا' },
     ogImage: '/media/og/chista.jpg',
@@ -87,9 +86,9 @@ export const games: Record<GameSlug, Game> = {
     slug: 'yarizan',
     index: '03',
     name: { en: 'YariZan', fa: 'یاریزان' },
-    url: 'https://yarizan.oarnova.games',
+    url: products.yarizan.site.url,
     host: 'yarizan.oarnova.games',
-    status: 'coming-soon',
+    status: products.yarizan.lifecycle,
     logo: { src: '/media/yarizan/logo-horizontal-800.webp', src2x: '/media/yarizan/logo-horizontal-1600.webp', width: 800, height: 302 },
     logoAlt: { en: 'YariZan logo', fa: 'لوگوی یاریزان' },
     ogImage: '/media/og/yarizan.png',
@@ -98,13 +97,13 @@ export const games: Record<GameSlug, Game> = {
         { label: 'Genre', value: 'Educational mini-game collection' },
         { label: 'Audience', value: 'Primary school, grade by grade' },
         { label: 'Language', value: 'Persian' },
-        { label: 'Platform', value: 'Windows PC' },
+        { label: 'Platform', value: 'Windows 10 and 11' },
       ],
       fa: [
         { label: 'سبک', value: 'مجموعه بازی‌های آموزشی' },
         { label: 'مخاطب', value: 'دانش‌آموزان دبستان، به تفکیک پایه' },
         { label: 'زبان', value: 'فارسی' },
-        { label: 'سکو', value: 'رایانه با ویندوز' },
+        { label: 'سکو', value: 'ویندوز ۱۰ و ۱۱' },
       ],
     },
   },

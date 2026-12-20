@@ -1,15 +1,16 @@
 // Imports approved brand assets from local exports of the source repositories
 // into public/media and records provenance in assets/asset-manifest.json.
 //
-// Usage: node scripts/import-assets.mjs <export-root>
+// Usage: node scripts/import-assets.mjs <export-root> [repo-key]
 //   <export-root>/<repo-key>/<path inside source repo>
+//   With a repo-key only that source is imported; other manifest entries are kept as they are.
 // Source files are read only; nothing outside public/media and the manifest is written.
 import { createHash } from 'node:crypto'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import sharp from 'sharp'
 
-const root = process.argv[2]
+const [root, only] = process.argv.slice(2)
 if (!root) {
   console.error('usage: node scripts/import-assets.mjs <export-root>')
   process.exit(2)
@@ -19,7 +20,12 @@ const sources = {
   chista: { repo: 'OAR-NOVA-Games/Chista', revision: '418bf4d4ffdb58773f84626f82828d2e8cdc752e' },
   dooma: { repo: 'OAR-NOVA-Games/Dooma', revision: '914d20b8c4312666e0258071781bef22026cb50a' },
   yarizan: { repo: 'osameh15/YariZan', revision: '30ffa0580f6f743ee4d5241585b584d1dad6ef1a' },
+  // Owner-approved design kit, delivered as files outside any repository; sourceSha256 identifies each one.
+  worlds: { repo: 'design kit (not in Git)', revision: 'Cinematic-v2' },
 }
+
+const worlds = ['origin', 'dooma', 'chista', 'yarizan', 'meepluna', 'nova']
+const journeyStatus = 'cinematic direction approved by owner; flattened concept art, provisional'
 
 const INK = '#10100f'
 
@@ -258,6 +264,39 @@ const jobs = [
     markOnly: true,
     status: 'derived from approved; symbol-only crop approved by owner 2026-10-17',
   },
+
+  // Homepage journey — scene plates, orbit controls and the planets of the closing constellation.
+  ...['origin', 'chista', 'yarizan', 'meepluna'].flatMap((w) => [
+    { out: `journey/${w}-1672.webp`, src: 'worlds', path: `site/assets/${w}.webp`, op: 'copy', purpose: `Journey scene (${w})`, status: journeyStatus },
+    {
+      out: `journey/${w}-960.webp`,
+      src: 'worlds',
+      path: `site/assets/${w}.webp`,
+      op: 'webp',
+      width: 960,
+      quality: 78,
+      purpose: `Journey scene (${w}), small screens`,
+      status: journeyStatus,
+    },
+  ]),
+  ...worlds.map((w) => ({
+    out: `journey/mini-${w}.webp`,
+    src: 'worlds',
+    path: `site/assets/mini/${w}.webp`,
+    op: 'copy',
+    purpose: `Orbit control (${w})`,
+    status: journeyStatus,
+  })),
+  ...worlds
+    .filter((w) => !['origin', 'nova'].includes(w))
+    .map((w) => ({
+      out: `journey/planet-${w}.webp`,
+      src: 'worlds',
+      path: `site/assets/planets/${w}.webp`,
+      op: 'copy',
+      purpose: `Closing constellation (${w})`,
+      status: journeyStatus,
+    })),
 ]
 
 // Controller symbol only (owner decision 2026-10-17): the studio logo cut above its wordmark,
@@ -329,8 +368,11 @@ async function render(job, input) {
   throw new Error(`unknown op ${job.op}`)
 }
 
-const entries = []
-for (const job of jobs) {
+const manifest = 'assets/asset-manifest.json'
+const selected = jobs.filter((j) => !only || j.src === only)
+const replaced = new Set(selected.map((j) => `public/media/${j.out}`))
+const entries = only ? JSON.parse(await readFile(manifest, 'utf8')).assets.filter((a) => !replaced.has(a.file)) : []
+for (const job of selected) {
   const input = await readFile(join(root, job.src, job.path))
   const { buf, transform } = await render(job, input)
   const dest = join('public/media', job.out)
@@ -354,5 +396,5 @@ for (const job of jobs) {
   console.log(`${job.out}  ${buf.length} B  ${transform}`)
 }
 
-await writeFile('assets/asset-manifest.json', JSON.stringify({ generatedBy: 'scripts/import-assets.mjs', assets: entries }, null, 2) + '\n')
-console.log(`${entries.length} assets written`)
+await writeFile(manifest, JSON.stringify({ generatedBy: 'scripts/import-assets.mjs', assets: entries }, null, 2) + '\n')
+console.log(`${selected.length} assets written, ${entries.length} in the manifest`)

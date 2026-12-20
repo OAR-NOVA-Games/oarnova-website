@@ -35,13 +35,7 @@ useSeo(() => ({
 
 <template>
   <div>
-    <HomeHero />
-    <HomeWork />
-    <section :aria-label="t.nav.games">
-      <HomeChapterDooma />
-      <HomeChapterChista />
-      <HomeChapterYarizan />
-    </section>
+    <JourneyStage />
     <HomeBelief />
     <HomeContact />
   </div>

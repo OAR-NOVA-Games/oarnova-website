@@ -1,0 +1,292 @@
+import AxeBuilder from '@axe-core/playwright'
+import { expect, test, type Page } from '@playwright/test'
+import { expectNoHorizontalOverflow, watchErrors } from './helpers'
+
+const ids = ['origin', 'dooma', 'chista', 'yarizan', 'tabletop', 'nova']
+const live = (page: Page) => expect(page.locator('.journey.live')).toBeAttached()
+const open = async (page: Page, path = '/') => {
+  await page.goto(path, { waitUntil: 'networkidle' })
+  await live(page)
+}
+/** Scroll offset of a stop, from the journey's own box. */
+const offset = (page: Page, i: number) =>
+  page.evaluate((i) => {
+    const j = document.querySelector<HTMLElement>('.journey')!
+    return (i / 5) * (j.offsetHeight - document.querySelector<HTMLElement>('.hud')!.offsetHeight)
+  }, i)
+const goTo = async (page: Page, i: number) => page.evaluate((y) => window.scrollTo({ top: y, behavior: 'instant' }), await offset(page, i))
+const expectChapter = async (page: Page, i: number) => {
+  await expect(page.locator('.chapter.current')).toHaveAttribute('id', ids[i]!)
+  await expect(page.locator('.orbit [aria-current]')).toHaveAttribute('href', new RegExp(`#${ids[i]}$`))
+}
+/** The router scrolls after the page transition; a test must not race it. */
+const settled = (page: Page) => expect(page.locator('.page-enter-active, .page-leave-active')).toHaveCount(0)
+const y = (page: Page) => page.evaluate(() => window.scrollY)
+
+for (const path of ['/', '/fa/']) {
+  test.describe(`journey on ${path}`, () => {
+    test('every stop shows its chapter with reachable, uncovered actions', async ({ page }) => {
+      const errors = watchErrors(page)
+      await open(page, path)
+      for (const i of [0, 1, 2, 3, 4, 5, 2, 0]) {
+        await goTo(page, i)
+        await expectChapter(page, i)
+        const covered = await page.locator(`#${ids[i]} .act`).evaluateAll((els) =>
+          els
+            .filter((e) => {
+              const r = e.getBoundingClientRect()
+              const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)
+              return r.height < 44 || r.left < 0 || r.right > innerWidth || !e.contains(hit)
+            })
+            .map((e) => e.textContent),
+        )
+        expect(covered, ids[i]).toEqual([])
+        // Text and orbit never overlap.
+        const gap = await page.evaluate((id) => {
+          const rights = [...document.querySelectorAll(`#${id} .text > :not(.actions), #${id} .act`)].map((e) => {
+            const range = document.createRange()
+            range.selectNodeContents(e)
+            // Hidden screen-reader text has no visual extent.
+            const text = e.matches('.act') ? [e.getBoundingClientRect()] : [...range.getClientRects()]
+            return Math.max(0, ...text.map((r) => r.right))
+          })
+          const stops = [...document.querySelectorAll('.stop')].map((s) => s.getBoundingClientRect().left)
+          return Math.min(...stops) - Math.max(...rights)
+        }, ids[i])
+        expect(gap, `${ids[i]} text to orbit`).toBeGreaterThanOrEqual(0)
+      }
+      await expectNoHorizontalOverflow(page)
+      expect(errors).toEqual([])
+    })
+
+    test('the orbit stays on the physical right with 44px targets', async ({ page }) => {
+      await open(page, path)
+      for (const stop of await page.locator('.stop').all()) {
+        const box = (await stop.boundingBox())!
+        expect(box.x).toBeGreaterThan(page.viewportSize()!.width * 0.75)
+        expect(box.width).toBeGreaterThanOrEqual(44)
+        expect(box.height).toBeGreaterThanOrEqual(44)
+      }
+      await page.locator('.stop').nth(4).click()
+      await expect(page).toHaveURL(/#tabletop$/)
+      await expectChapter(page, 4)
+      await expect.poll(async () => Math.abs((await y(page)) - (await offset(page, 4)))).toBeLessThan(40)
+    })
+  })
+}
+
+test('deep links, the old #work anchor and refresh land on their chapter', async ({ page }) => {
+  for (const [hash, i] of [
+    ['#chista', 2],
+    ['#tabletop', 4],
+    ['#work', 1],
+  ] as const) {
+    await page.goto('about:blank')
+    await open(page, `/${hash}`)
+    await expectChapter(page, i)
+  }
+  await goTo(page, 3)
+  await expectChapter(page, 3)
+  await page.reload({ waitUntil: 'networkidle' })
+  await live(page)
+  await expectChapter(page, 3)
+})
+
+test('links from inner pages and browser back reach the right place', async ({ page }) => {
+  await page.goto('/about/', { waitUntil: 'networkidle' })
+  await page.goto('/games/dooma/', { waitUntil: 'networkidle' })
+  if (test.info().project.name === 'mobile') await page.getByRole('button', { name: 'Open menu' }).click()
+  await page
+    .getByRole('link', { name: /Board Games/ })
+    .filter({ visible: true })
+    .click()
+  await live(page)
+  await expectChapter(page, 4)
+  await settled(page)
+  await goTo(page, 1)
+  await expectChapter(page, 1)
+  await page.locator('#dooma [data-action="discover"]').click()
+  await expect(page).toHaveURL('/games/dooma/')
+  await settled(page)
+  await page.goBack()
+  await live(page)
+  await expectChapter(page, 1)
+})
+
+test('the language switch keeps the chapter', async ({ page }) => {
+  await open(page)
+  await goTo(page, 2)
+  await expectChapter(page, 2)
+  await page.getByRole('link', { name: 'فارسی', exact: true }).click()
+  await expect(page).toHaveURL('/fa/#chista')
+  await live(page)
+  await expectChapter(page, 2)
+})
+
+test('playback is opt-in and ends when the visitor takes over', async ({ page }) => {
+  await open(page)
+  await page.waitForTimeout(600)
+  expect(await y(page)).toBe(0)
+  const play = page.locator('[data-play]')
+  const takeOver = [
+    () => page.mouse.wheel(0, 10),
+    () => page.keyboard.press('Escape'),
+    () => page.locator('.orbit .stop').first().focus(),
+    () => page.locator('.chapter.current .actions').dispatchEvent('pointerover'),
+  ]
+  // Mobile Chromium has no wheel input in Playwright's touch emulation.
+  for (const act of test.info().project.name === 'mobile' ? takeOver.slice(1) : takeOver) {
+    await play.click()
+    await expect(play).toContainText('Pause')
+    const from = await y(page)
+    await expect.poll(() => y(page)).toBeGreaterThan(from)
+    await act()
+    await expect(play).toContainText('Play the journey')
+    await page.waitForTimeout(150)
+    const rest = await y(page)
+    await page.waitForTimeout(250)
+    expect(await y(page)).toBe(rest)
+  }
+})
+
+test('skip to studio leaves the journey, stops playback and moves focus', async ({ page }) => {
+  await open(page)
+  await page.locator('[data-play]').click()
+  await page.locator('.skip-studio').click()
+  await expect(page.locator('#studio')).toBeFocused()
+  await expect(page.locator('#belief-title')).toBeInViewport()
+  const title = (await page.locator('#belief-title').boundingBox())!
+  const header = (await page.locator('header.header').boundingBox())!
+  expect(title.y).toBeGreaterThanOrEqual(header.y + header.height)
+  const at = await y(page)
+  await page.waitForTimeout(300)
+  expect(await y(page)).toBe(at)
+})
+
+test('content below the journey never changes its scroll range', async ({ page }) => {
+  await open(page)
+  await goTo(page, 3)
+  await expectChapter(page, 3)
+  const before = await page.locator('.trail').getAttribute('style')
+  await page.evaluate(() => document.querySelector('#studio')!.insertAdjacentHTML('beforeend', '<div style="height:1000px"></div>'))
+  await page.evaluate(() => window.dispatchEvent(new Event('resize')))
+  await expectChapter(page, 3)
+  expect(await page.locator('.trail').getAttribute('style')).toBe(before)
+})
+
+test('tabbing into an off-screen chapter brings it on screen', async ({ page }, info) => {
+  test.skip(info.project.name === 'mobile', 'no hardware keyboard on the phone profile')
+  await open(page)
+  await page.locator('#origin .act').focus()
+  await page.keyboard.press('Tab')
+  await expect(page.locator('#dooma [data-action="discover"]')).toBeFocused()
+  await expectChapter(page, 1)
+})
+
+test('Meepluna opens its planned scope in place', async ({ page }) => {
+  await open(page)
+  await goTo(page, 4)
+  await page.locator('#tabletop summary').click()
+  await expect(page.locator('#tabletop .plan')).toBeInViewport({ ratio: 1 })
+})
+
+test('switching to the live stage and scrolling through it shift no layout', async ({ page }) => {
+  await page.addInitScript(() => {
+    const w = window as unknown as { cls: number }
+    w.cls = 0
+    new PerformanceObserver((list) => {
+      for (const e of list.getEntries()) w.cls += (e as unknown as { value: number }).value
+    }).observe({ type: 'layout-shift', buffered: true })
+  })
+  for (const path of ['/', '/fa/#chista']) {
+    await page.goto('about:blank')
+    await open(page, path)
+    for (const i of [1, 2, 3, 4, 5]) {
+      await goTo(page, i)
+      await expectChapter(page, i)
+    }
+    expect(await page.evaluate(() => (window as unknown as { cls: number }).cls)).toBeLessThan(0.05)
+  }
+})
+
+test('ten route changes leave no triggers, stages or scroll behaviour behind', async ({ page }) => {
+  const errors = watchErrors(page)
+  await open(page)
+  const triggers = await page.evaluate(() => window.__oarMotion!.triggers())
+  for (let i = 0; i < 5; i++) {
+    await goTo(page, 1)
+    await expectChapter(page, 1)
+    await page.locator('#dooma [data-action="discover"]').click()
+    await expect(page).toHaveURL('/games/dooma/')
+    await page.locator('header .identity').click()
+    await expect(page).toHaveURL('/')
+    await live(page)
+    await settled(page)
+  }
+  await expect.poll(() => page.evaluate(() => [window.__oarMotion!.triggers(), window.__oarMotion!.orphans()])).toEqual([triggers, 0])
+  expect(errors).toEqual([])
+})
+
+test('the live stage passes axe at a dark and a light chapter', async ({ page }, info) => {
+  test.skip(info.project.name === 'tablet', 'desktop and mobile cover the layouts')
+  await open(page)
+  for (const i of [0, 3]) {
+    await goTo(page, i)
+    await expectChapter(page, i)
+    const { violations } = await new AxeBuilder({ page }).include('.journey').withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze()
+    expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)).toEqual([])
+  }
+})
+
+test.describe('plain sections', () => {
+  const stacked = async (page: Page) => {
+    const tops = await page.locator('.chapter').evaluateAll((s) => s.map((e) => e.getBoundingClientRect().top + window.scrollY))
+    const bottoms = await page.locator('.chapter').evaluateAll((s) => s.map((e) => e.getBoundingClientRect().bottom + window.scrollY))
+    tops.slice(1).forEach((top, i) => expect(Math.abs(top - bottoms[i]!)).toBeLessThan(2))
+    await expect(page.locator('.journey.live')).toHaveCount(0)
+    await expect(page.locator('[data-play]')).toHaveCount(0)
+  }
+
+  test.describe('reduced motion', () => {
+    test.use({ reducedMotion: 'reduce' })
+    test('are unpinned and the orbit follows', async ({ page }) => {
+      await page.goto('/', { waitUntil: 'networkidle' })
+      await stacked(page)
+      await page.locator('.stop').nth(3).click()
+      await expectChapter(page, 3)
+    })
+  })
+
+  test('are used on short landscape screens and at 200% zoom', async ({ page }) => {
+    for (const size of [
+      { width: 683, height: 384 },
+      { width: 844, height: 390 },
+    ]) {
+      await page.setViewportSize(size)
+      await page.goto('/fa/', { waitUntil: 'networkidle' })
+      await stacked(page)
+      await expectNoHorizontalOverflow(page)
+    }
+  })
+
+  test.describe('without JavaScript', () => {
+    test.use({ javaScriptEnabled: false })
+    test('keep every chapter, link and heading', async ({ page }) => {
+      await page.goto('/')
+      await expect(page.locator('.chapter')).toHaveCount(6)
+      for (const id of ids) await expect(page.locator(`#${id}-title`)).toBeVisible()
+      await page.locator('.stop').nth(2).click()
+      await expect(page.locator('#chista-title')).toBeInViewport()
+    })
+  })
+
+  test('each chapter still comes on screen when the app bundle never loads', async ({ page }) => {
+    await page.route(/\/_nuxt\/.*\.js(\?.*)?$/, (route) => route.abort())
+    await page.goto('/')
+    for (const i of [0, 1, 3, 5]) {
+      await goTo(page, i)
+      const onTop = await page.evaluate(() => document.elementFromPoint(40, innerHeight * 0.6)?.closest('.chapter')?.id)
+      expect(onTop).toBe(ids[i])
+    }
+  })
+})

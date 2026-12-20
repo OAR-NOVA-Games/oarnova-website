@@ -30,6 +30,25 @@ media + manifest    ─┘                                               (404s, 
    `script-src 'self'`; Nuxt's import map is disabled via `experimental.entryImportMap: false`).
 3. Writes `sitemap.xml` (with hreflang alternates) and `version.json` (package version, commit, commit time).
 
+## Products (`app/content/products.ts`)
+
+One typed registry answers separate questions, so none is inferred from another:
+
+| Field                    | Question                                                                                  |
+| ------------------------ | ----------------------------------------------------------------------------------------- |
+| `type`                   | Game or platform? Platforms are never in `gameSlugs` or the games pages                   |
+| `operator`               | Which public organization operates it today? (`organizations`, used for structured data)  |
+| `lifecycle`              | How far is the product itself? (`in-development`, `released`)                             |
+| `site.url`, `site.state` | Canonical destination, and whether the website may link to it (`none`, `preview`, `live`) |
+| `showcase`               | Internal page, or `null` until it exists                                                  |
+| `store`                  | Verified purchase and download pages on the product site. No prices here                  |
+| `visibility`             | Where the studio site shows the product, independent of who operates it                   |
+| `actions`                | Ordered calls to action; `productActions()` drops those without a destination             |
+
+States are changed by hand after verification; builds never probe the network. `scripts/check-dist.mjs` derives the allowed
+external links from this file, so an unapproved destination fails the build. The registry holds public facts only: this
+repository is public, and unannounced organizational plans do not belong here.
+
 ## Determinism
 
 `buildId` is the git commit SHA, `version.json` uses commit time, and `scripts/artifact.mjs` creates a

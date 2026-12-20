@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { organizations, products } from '~/content/products'
 import { gameSlugs, games, type GameSlug } from '~/content/games'
 
 definePageMeta({
@@ -9,6 +10,7 @@ const route = useRoute()
 const { t, link, locale, num } = useLocale()
 const slug = computed(() => route.params.slug as GameSlug)
 const game = computed(() => games[slug.value])
+const product = computed(() => products[slug.value])
 const story = computed(() => t.value.game.stories[slug.value])
 const next = computed(() => games[gameSlugs[(gameSlugs.indexOf(slug.value) + 1) % gameSlugs.length]!])
 const root = ref<HTMLElement | null>(null)
@@ -47,7 +49,7 @@ useSeo(() => ({
     url: game.value.url,
     inLanguage: 'fa',
     description: t.value.seo.game[slug.value].description,
-    author: { '@type': 'Organization', name: 'OAR NOVA Games Studio', url: 'https://oarnova.games' },
+    author: { '@type': 'Organization', ...organizations[product.value.operator] },
   },
 }))
 
@@ -166,6 +168,7 @@ useMotion(root, ({ gsap, compact, intro }) => {
         <h2 id="status-title" class="meta">{{ t.game.statusTitle }}</h2>
         <p class="status-chip">{{ t.status[game.status] }}</p>
         <p class="note">{{ story.note }}</p>
+        <ProductActions class="store" :product="product" :name="game.name[locale]" :only="['get', 'download']" />
         <GameLinks :game="game" external-only />
       </div>
     </section>
@@ -416,6 +419,25 @@ html[lang='fa'] .story-text .first {
   font-size: clamp(17px, 1.5vw, 21px);
   line-height: 1.55;
   max-width: 640px;
+}
+.store {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.store :deep(.act) {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 10px 22px;
+  border: 1px solid currentColor;
+  font-weight: 650;
+}
+.store :deep(.primary) {
+  background: var(--fg);
+  border-color: var(--fg);
+  color: var(--bg);
 }
 .next {
   display: flex;

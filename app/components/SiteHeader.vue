@@ -1,6 +1,12 @@
 <script setup lang="ts">
 const { t, link, switchPath, other, num } = useLocale()
 const route = useRoute()
+const journeyHash = useJourneyHash()
+const home = computed(() => basePath(route.path) === '/' && !route.meta.notFound)
+// On the homepage the language switch keeps the chapter on screen.
+const switchTo = computed(() => switchPath.value + (home.value ? journeyHash.value : ''))
+// The router ignores a link to the page it is already on: bring the visitor back to Origin.
+const toOrigin = () => home.value && window.scrollTo({ top: 0 })
 
 const open = ref(false)
 const button = ref<HTMLButtonElement | null>(null)
@@ -8,6 +14,7 @@ const panel = ref<HTMLElement | null>(null)
 
 const items = computed(() => [
   { to: link('/games/'), label: t.value.nav.games, base: '/games/' },
+  { to: link('/#tabletop'), label: t.value.nav.tabletop, base: '#tabletop' },
   { to: link('/about/'), label: t.value.nav.about, base: '/about/' },
   { to: link('/contact/'), label: t.value.nav.contact, base: '/contact/' },
 ])
@@ -49,8 +56,8 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <header class="header" :class="{ open }">
-    <NuxtLink :to="link('/')" class="identity">
+  <header class="header" :class="{ open, home }">
+    <NuxtLink :to="link('/')" class="identity" @click="toOrigin">
       <img src="/media/studio/oar-nova-logo-192.webp" width="192" height="192" alt="" class="mark" />
       <span class="word" lang="en">
         <b>OAR NOVA</b>
@@ -59,13 +66,20 @@ onBeforeUnmount(() => {
     </NuxtLink>
 
     <nav class="nav" :aria-label="t.navLabel">
-      <NuxtLink v-for="item in items" :key="item.base" :to="item.to" class="nav-link" :aria-current="current(item.base) ? 'page' : undefined">
+      <NuxtLink
+        v-for="item in items"
+        :key="item.base"
+        :to="item.to"
+        class="nav-link"
+        :class="{ contact: item.base === '/contact/' }"
+        :aria-current="current(item.base) ? 'page' : undefined"
+      >
         {{ item.label }}
       </NuxtLink>
     </nav>
 
     <div class="actions">
-      <NuxtLink :to="switchPath" class="lang" :hreflang="other" :lang="other" :title="t.switchLabel">
+      <NuxtLink :to="switchTo" class="lang" :hreflang="other" :lang="other" :title="t.switchLabel">
         {{ t.switchTo }}
       </NuxtLink>
       <button
@@ -104,6 +118,15 @@ onBeforeUnmount(() => {
   padding-inline: var(--gutter);
   background: var(--color-ink);
   border-bottom: 1px solid var(--color-line);
+}
+/* Homepage: the header stays over the journey. Dense enough for AA contrast over the light YariZan scene. */
+.header.home {
+  position: sticky;
+  top: 0;
+  background: rgb(16 16 15 / 0.94);
+}
+.header.home.open {
+  background: var(--color-ink);
 }
 .identity {
   display: flex;
@@ -159,6 +182,17 @@ onBeforeUnmount(() => {
   font-weight: 650;
   letter-spacing: 0.14em;
   text-transform: uppercase;
+}
+.nav-link.contact {
+  padding-inline: 18px;
+  border: 1px solid var(--color-line);
+}
+.nav-link.contact::after {
+  display: none;
+}
+.nav-link.contact:is(:hover, [aria-current='page']) {
+  border-color: var(--color-cyan);
+  color: var(--color-cyan);
 }
 html[dir='rtl'] .nav-link {
   font-size: 15px;
@@ -268,7 +302,7 @@ html[dir='rtl'] .nav-link[aria-current='page']::after {
   border-bottom: 1px solid var(--color-line);
 }
 .panel-link .display {
-  font-size: clamp(56px, 17vw, 96px);
+  font-size: clamp(44px, 13vw, 84px);
 }
 .panel-link[aria-current='page'] .display {
   color: var(--color-cyan);

@@ -40,10 +40,12 @@ Playwright downloads Chromium; where that is unavailable, use an installed brows
 
 | Path                                      | Purpose                                                                                        |
 | ----------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| `app/content/games.ts`                    | **Single source of truth** for games: permanent URLs, status, facts, logos                     |
+| `app/content/games.ts`                    | **Single source of truth** for games: names, facts, logos, contact                             |
+| `app/content/products.ts`                 | Product registry: type, operator, lifecycle, destinations, actions                             |
 | `app/content/copy.ts`                     | All English and Persian copy (type-checked parity)                                             |
 | `app/composables/`                        | `useLocale` (routing/locale), `useSeo` (meta, hreflang, JSON-LD), `useMotion` (GSAP lifecycle) |
-| `app/components/home/`                    | Homepage chapters: hero, work, Dooma, Chista, YariZan, belief, contact                         |
+| `app/components/journey/`                 | Homepage journey: stage, Dooma board, orbit                                                    |
+| `app/components/home/`                    | Homepage editorial sections: studio, contact                                                   |
 | `app/pages/`                              | Pages; Persian twins are generated under `/fa/` by `nuxt.config.ts`                            |
 | `app/assets/css/main.css`                 | Design tokens and base typography                                                              |
 | `public/media/`                           | Approved brand assets (see `assets/asset-manifest.json`)                                       |

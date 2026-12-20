@@ -49,11 +49,11 @@ test.describe('keyboard', () => {
     test.skip(info.project.name !== 'desktop', 'desktop navigation is replaced by the menu button on small screens')
     await page.goto('/')
     const order: string[] = []
-    for (let i = 0; i < 6; i++) {
+    for (let i = 0; i < 7; i++) {
       await page.keyboard.press('Tab')
       order.push(await page.evaluate(() => (document.activeElement as HTMLElement).innerText?.trim() || ''))
     }
-    for (const label of ['GAMES', 'ABOUT', 'CONTACT', 'فارسی']) expect(order.join('|').toUpperCase()).toContain(label)
+    for (const label of ['GAMES', 'BOARD GAMES', 'STUDIO', 'CONTACT', 'فارسی']) expect(order.join('|').toUpperCase()).toContain(label)
   })
 })
 
@@ -86,7 +86,7 @@ test.describe('mobile menu', () => {
     await page.getByRole('button', { name: 'باز کردن منو' }).click()
     await page
       .getByRole('navigation', { name: 'منو' })
-      .getByRole('link', { name: /دربارهٔ ما/ })
+      .getByRole('link', { name: /استودیو/ })
       .click()
     await expect(page).toHaveURL('/fa/about/')
     await expect(page.getByRole('navigation', { name: 'منو' })).toBeHidden()

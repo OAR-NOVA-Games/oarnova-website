@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- Homepage: six-chapter cinematic journey (Origin, Dooma, Chista, YariZan, Meepluna, Nova) with orbital navigation, optional
+  playback and a "Skip to studio" link. Reduced motion, short screens and browsers without JavaScript get plain sections.
+- Product registry `app/content/products.ts`: type, operator, lifecycle, destinations, visibility and typed actions. The
+  external-link gate now reads it.
+- YariZan is shown as released for Windows, with links to its official store and download pages. No prices on this site.
+- Navigation: Board Games (Meepluna chapter) and Studio; the language switch keeps the current chapter. Contact offers
+  "Business & press" and "Game support".
+- Fixed: browser back and refresh lost the scroll position on pages with motion.
 - Chista page: «Gifts and offers» section with public CHISTA campaigns read at runtime from the same-origin feed
   `/feeds/chista/promotions.json`: title, description, dates and state; a copyable public code; a link to the game and
   how to redeem it. 404 (no feed route yet) shows nothing; other failures show a short fallback note. CSP unchanged.

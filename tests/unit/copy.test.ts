@@ -26,12 +26,12 @@ describe('localized copy', () => {
     expect(shape(copy.fa as unknown as Json)).toEqual(shape(copy.en as unknown as Json))
   })
 
-  it('has no empty strings (except the deliberately empty Persian connective)', () => {
+  it('has no empty strings', () => {
     for (const lang of ['en', 'fa'] as const) {
       const empty = strings(copy[lang] as unknown as Json)
         .filter(([, s]) => !s.trim())
         .map(([p]) => p)
-      expect(empty).toEqual(lang === 'fa' ? ['home.work[2]'] : [])
+      expect(empty).toEqual([])
     }
   })
 
@@ -48,6 +48,7 @@ describe('localized copy', () => {
     for (const lang of ['en', 'fa'] as const) {
       for (const [p, s] of strings(copy[lang] as unknown as Json)) {
         if (p.endsWith('.note')) continue // the notes say what is *not* available
+        if (p === 'home.actions.download') continue // rendered only for a product with a verified download page
         expect(s, p).not.toMatch(banned)
       }
     }

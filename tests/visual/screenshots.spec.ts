@@ -5,6 +5,8 @@ const name = (route: string) => (route === '/' ? 'home' : route.replace(/^\/|\/$
 
 for (const route of [...allRoutes, '/missing-page/', '/fa/missing-page/']) {
   test(`capture ${route}`, async ({ page }, info) => {
+    // The journey is one pinned stage; a full-page capture needs its plain sections.
+    if (route === '/' || route === '/fa/') await page.emulateMedia({ reducedMotion: 'reduce' })
     await page.goto(route, { waitUntil: 'networkidle' })
     // Let every scroll-driven reveal play, then capture the composed final state.
     const h = await page.evaluate(() => document.documentElement.scrollHeight)
@@ -22,7 +24,7 @@ for (const route of [...allRoutes, '/missing-page/', '/fa/missing-page/']) {
     await page.evaluate(() => {
       // Scrubbed effects follow scroll position; pin them at rest for a full-page capture.
       window.scrollTo(0, 0)
-      document.querySelectorAll<HTMLElement>('[style*="clip-path"], .c-scene img, .orbit, .hero-copy').forEach((el) => {
+      document.querySelectorAll<HTMLElement>('[style*="clip-path"], .c-scene img').forEach((el) => {
         el.style.clipPath = 'none'
         el.style.transform = 'none'
       })

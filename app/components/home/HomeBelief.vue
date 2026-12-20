@@ -1,5 +1,5 @@
 <script setup lang="ts">
-const { t } = useLocale()
+const { t, link } = useLocale()
 const root = ref<HTMLElement | null>(null)
 
 // One still statement. Lines rise once; the underline under the key word is drawn last.
@@ -15,7 +15,7 @@ useMotion(root, ({ gsap }) => {
 </script>
 
 <template>
-  <section ref="root" class="belief wrap" aria-labelledby="belief-title">
+  <section id="studio" ref="root" class="belief wrap" tabindex="-1" aria-labelledby="belief-title">
     <div class="grid">
       <p class="eyebrow label">{{ t.home.beliefLabel }}</p>
       <h2 id="belief-title" class="display title">
@@ -25,7 +25,10 @@ useMotion(root, ({ gsap }) => {
       </h2>
     </div>
     <div class="foot">
-      <p>{{ t.home.beliefBody }}</p>
+      <div class="intro">
+        <p>{{ t.home.beliefBody }}</p>
+        <NuxtLink :to="link('/about/')" class="cta">{{ t.home.journey.meet }} <span class="arrow" aria-hidden="true">↗</span></NuxtLink>
+      </div>
       <p class="meta note">{{ t.home.beliefNote[0] }}<br />{{ t.home.beliefNote[1] }}</p>
     </div>
   </section>
@@ -85,7 +88,13 @@ html[dir='rtl'] .b-rule {
   justify-content: space-between;
   gap: 40px;
 }
-.foot p:first-child {
+.belief:focus {
+  outline: none;
+}
+.intro .cta {
+  margin-top: 20px;
+}
+.intro p {
   font-size: clamp(17px, 1.5vw, 21px);
   line-height: 1.55;
   max-width: 460px;

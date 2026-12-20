@@ -12,7 +12,7 @@ useMotion(root, ({ gsap, intro }) => {
 })
 
 const channels = computed(() => [
-  { key: 'info', title: t.value.contact.general, body: t.value.contact.generalBody, href: `mailto:${contact.info}`, text: contact.info },
+  { key: 'business', title: t.value.contact.general, body: t.value.contact.generalBody, href: `mailto:${contact.info}`, text: contact.info },
   { key: 'support', title: t.value.contact.support, body: t.value.contact.supportBody, href: `mailto:${contact.support}`, text: contact.support },
   { key: 'phone', title: t.value.contact.phone, body: t.value.contact.phoneBody, href: `tel:${contact.phone}`, text: num(contact.phoneDisplay) },
 ])
@@ -22,7 +22,7 @@ const channels = computed(() => [
   <div ref="root">
     <PageIntro :label="t.contact.label" :lines="t.contact.title" :lede="t.contact.intro" />
     <section class="channels wrap">
-      <div v-for="(c, i) in channels" :key="c.key" class="channel" data-intro>
+      <div v-for="(c, i) in channels" :id="c.key" :key="c.key" class="channel" data-intro>
         <h2 class="meta">{{ num(`0${i + 1}`) }} · {{ c.title }}</h2>
         <a :href="c.href" class="mail" dir="ltr" :lang="c.key === 'phone' ? undefined : 'en'">{{ c.text }}<span aria-hidden="true">↗</span></a>
         <p class="desc">{{ c.body }}</p>

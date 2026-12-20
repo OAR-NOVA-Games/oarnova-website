@@ -22,14 +22,20 @@ declare global {
   }
 }
 
+// Refresh and leaving the site are the browser's job again. One shared function: repeated listeners collapse into one.
+const restoreNatively = () => {
+  history.scrollRestoration = 'auto'
+}
+
 /**
  * Scoped GSAP choreography for one component.
  * - GSAP is loaded lazily on the client only (never during prerender).
  * - Everything created in `setup` lives in one gsap.context and is reverted on
  *   unmount, so ScrollTriggers never leak across route or locale changes.
+ * - `setup` may return a cleanup function for what GSAP does not own (listeners, shared state).
  * - With prefers-reduced-motion nothing runs: content is already in its final state.
  */
-export function useMotion(root: Ref<HTMLElement | null>, setup: (kit: MotionKit) => void) {
+export function useMotion(root: Ref<HTMLElement | null>, setup: (kit: MotionKit) => unknown) {
   let ctx: gsap.Context | undefined
   let alive = true
 
@@ -39,6 +45,10 @@ export function useMotion(root: Ref<HTMLElement | null>, setup: (kit: MotionKit)
     const [{ gsap }, { ScrollTrigger }] = await Promise.all([import('gsap'), import('gsap/ScrollTrigger')])
     if (!alive || !root.value) return
     gsap.registerPlugin(ScrollTrigger)
+    // ScrollTrigger writes the value it found at load ('auto') back after every refresh. vue-router saves scroll
+    // positions only under 'manual', so browser back inside the site would lose the visitor's place.
+    ScrollTrigger.clearScrollMemory('manual')
+    window.addEventListener('pagehide', restoreNatively)
     const el = root.value
     const compact = window.matchMedia('(max-width: 767px)').matches
     const intro = !compact && (html.classList.contains('motion-ready') || performance.now() < 2800)

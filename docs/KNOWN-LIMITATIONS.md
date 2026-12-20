@@ -7,8 +7,15 @@
    stay excluded.
 2. **Copy** — design and bilingual editorial content approved for v1.0.0. Taglines: _Different worlds. One spark._ /
    «جهان‌ها گوناگون‌اند؛ جرقه یکی است.» (the earlier provisional Persian line is not used).
-3. **Game statuses** — Dooma "In development", Chista "In development", YariZan "Coming soon". No CTA promises
-   availability; external links go only to the permanent game sites.
+3. **Statuses** — Dooma, Chista and Meepluna "In development"; YariZan "Released" (since 2026-12-20). "Get" and
+   "Download" exist only for YariZan and lead to its own site.
+
+## Homepage journey (Phase 1)
+
+- Scene plates are provisional flattened art; parallax and scene effects need layered files.
+- Meepluna has no page and no external link. Its site answered 404 on 2026-12-20; the planned scope opens in place.
+- The YariZan site is in Persian only, so its links lead English visitors to a Persian page.
+- The Mobile Lighthouse figures below predate the journey and must be measured again before release.
 
 ## Technical
 

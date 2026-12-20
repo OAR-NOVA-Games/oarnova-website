@@ -19,6 +19,8 @@ E2E suites:
   no other external links, contact `mailto:` links visible, no forms, footer addresses.
 - `static.spec.ts` — EN/FA 404 status and content, unknown game slug, 308 redirect, robots/sitemap,
   page-specific OG and JSON-LD, cache headers.
+- `journey.spec.ts` — chapters, orbit, anchors, back/refresh, language switch, playback, layout shift, trigger cleanup, axe,
+  and the plain-section fallbacks.
 - `motion.spec.ts` — GSAP actually runs (contexts, `motion-ready`, inline transforms that settle at rest),
   ScrollTriggers destroyed on client navigation and language switch, no scroll hijacking/pinning,
   reduced-motion path, no-JS path, gate fallback when bundles are blocked.

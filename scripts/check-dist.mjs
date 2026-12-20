@@ -3,13 +3,21 @@
 //  - a page lacks lang/dir, title, description, canonical or hreflang alternates
 //  - an executable inline <script> remains (production CSP is script-src 'self')
 //  - a local href/src/srcset does not resolve to a file
-//  - an external URL other than the permanent game sites appears in a page
+//  - an external URL other than the product destinations in app/content/products.ts appears in a page
 import { readdir, readFile, stat } from 'node:fs/promises'
 import { join } from 'node:path'
+import { productActions, products } from '../app/content/products.ts'
 import { allRoutes, siteUrl } from './routes.mjs'
 
 const out = process.argv[2] ?? '.output/public'
-const allowedExternal = new Set(['https://dooma.oarnova.games', 'https://chista.oarnova.games', 'https://yarizan.oarnova.games'])
+const allowedExternal = new Set(
+  Object.values(products).flatMap((p) => [
+    ...(p.site.state === 'none' ? [] : [p.site.url]),
+    ...productActions(p)
+      .filter((a) => a.external)
+      .map((a) => a.href),
+  ]),
+)
 const errors = []
 const fail = (msg) => errors.push(msg)
 const exists = async (p) => (await stat(p).catch(() => null))?.isFile() ?? false
@@ -53,7 +61,7 @@ for (const [route, file] of pages) {
   }
 
   const refs = new Set()
-  for (const m of html.matchAll(/\s(?:href|src)="([^"#]+)"/g)) refs.add(m[1])
+  for (const m of html.matchAll(/\s(?:href|src)="([^"#]+)(?:#[^"]*)?"/g)) refs.add(m[1])
   for (const m of html.matchAll(/\ssrcset="([^"]+)"/g)) for (const part of m[1].split(',')) refs.add(part.trim().split(/\s+/)[0])
   for (const ref of refs) {
     if (ref.startsWith('mailto:')) {

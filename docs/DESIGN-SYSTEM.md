@@ -37,10 +37,10 @@ from Fontsource.
 ## Composition rules
 
 - Asymmetric editorial grids; text and art share the frame but DOM order stays logical.
-- Each chapter has its own structure, not a shared card: Dooma — 3×3 board with a single 45° cut;
-  Chista — full-bleed night scene with bottom-anchored title; YariZan — warm paper, stacked sheets and grade tabs.
-- One CTA style site-wide (`.cta`: uppercase label + drawn rule). External game links show their real host.
-- Status is always a labelled chip (`In development`, `Coming soon`), never colour alone.
+- Homepage journey: art on the physical left, text column and orbit on the physical right in **both** languages; on
+  portrait screens art on top, text below. Each chapter sets `--base` (scene), `--tone` (accent) and `--on-tone`.
+- Editorial CTAs use `.cta` (uppercase label + drawn rule); product actions in the journey are pills, at least 44 px high. External game links show their real host.
+- Status is always a labelled chip (`In development`, `Released`), never colour alone.
 - Persian is composed, not mirrored: logical properties everywhere, separate type scale, decorative
   geometry is not flipped, Persian digits in Persian pages, Latin brand/e-mail strings isolated with `dir="ltr"`.
 - Mobile layouts are re-composed (art first, logo overlapping the art edge, title below), not shrunk.
