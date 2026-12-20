@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { contact, gameList, gameSlugs, games, siteUrl } from '~/content/games'
+import { stories } from '../../scripts/news.mjs'
 import * as routes from '../../scripts/routes.mjs'
 
 describe('game manifest', () => {
@@ -40,7 +41,7 @@ describe('game manifest', () => {
   it('keeps scripts/routes.mjs in sync with the manifest', () => {
     expect(routes.gameSlugs).toEqual([...gameSlugs])
     expect(routes.siteUrl).toBe(siteUrl)
-    expect(routes.allRoutes).toHaveLength(14)
+    expect(routes.allRoutes).toHaveLength(16 + 2 * (stories.length ? stories.length + 1 : 0))
     for (const r of routes.allRoutes) expect(r.endsWith('/')).toBe(true)
   })
 })

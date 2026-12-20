@@ -29,6 +29,15 @@ export async function scrollThrough(page: Page) {
   }
 }
 
+/** Below 900px the navigation is behind the menu button. */
+export async function openMenu(page: Page) {
+  const button = page.getByRole('button', { name: 'Open menu' })
+  if (await button.isVisible()) await button.click()
+}
+
+/** The language link of the header; the footer repeats it. */
+export const switcher = (page: Page, name: string) => page.locator('header.header').getByRole('link', { name, exact: true })
+
 /** Count of [data-intro] elements that are not fully visible. */
 export const hiddenIntro = (page: Page) =>
   page.locator('[data-intro]').evaluateAll((els) => els.filter((e) => parseFloat(getComputedStyle(e).opacity) < 0.5).length)

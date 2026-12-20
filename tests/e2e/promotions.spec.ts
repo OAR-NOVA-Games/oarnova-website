@@ -36,7 +36,8 @@ const feed = {
 const serve = (page: Page, body: unknown, status = 200) =>
   page.route(FEED, (route) => route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(body) }))
 
-test('shows the public campaigns with a copyable code and a link to the game (English)', async ({ page, context }) => {
+test('shows the public campaigns with a copyable code and a link to the game (English)', async ({ page, context, browserName }) => {
+  test.skip(browserName !== 'chromium', 'only Chromium lets a test read the clipboard')
   await context.grantPermissions(['clipboard-read', 'clipboard-write'])
   const errors = watchErrors(page)
   await serve(page, feed)

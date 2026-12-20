@@ -1,15 +1,15 @@
 import { expect, test } from '@playwright/test'
-import { enRoutes, hydrated, watchErrors } from './helpers'
+import { enRoutes, hydrated, switcher, watchErrors } from './helpers'
 
 test.describe('language switch', () => {
   for (const route of enRoutes) {
     test(`preserves the page: ${route}`, async ({ page }) => {
       await page.goto(route)
       const fa = route === '/' ? '/fa/' : `/fa${route}`
-      await page.getByRole('link', { name: 'فارسی', exact: true }).click()
+      await switcher(page, 'فارسی').click()
       await expect(page).toHaveURL(fa)
       await expect(page.locator('html')).toHaveAttribute('dir', 'rtl')
-      await page.getByRole('link', { name: 'English', exact: true }).click()
+      await switcher(page, 'English').click()
       await expect(page).toHaveURL(route)
       await expect(page.locator('html')).toHaveAttribute('lang', 'en')
     })
@@ -17,12 +17,12 @@ test.describe('language switch', () => {
 
   test('falls back to the other home page from a missing route', async ({ page }) => {
     await page.goto('/does-not-exist/')
-    await expect(page.getByRole('link', { name: 'فارسی', exact: true })).toHaveAttribute('href', '/fa/')
+    await expect(switcher(page, 'فارسی')).toHaveAttribute('href', '/fa/')
   })
 
   test('browser back/forward restores language and content', async ({ page }) => {
     await page.goto('/games/')
-    await page.getByRole('link', { name: 'فارسی', exact: true }).click()
+    await switcher(page, 'فارسی').click()
     await expect(page.locator('html')).toHaveAttribute('lang', 'fa')
     await page.goBack()
     await expect(page).toHaveURL('/games/')
@@ -34,7 +34,8 @@ test.describe('language switch', () => {
 })
 
 test.describe('keyboard', () => {
-  test('skip link is the first stop and moves focus to main', async ({ page }, info) => {
+  test('skip link is the first stop and moves focus to main', async ({ page, browserName }, info) => {
+    test.skip(browserName === 'webkit', 'Safari moves Tab to links only with a system setting')
     test.skip(info.project.name === 'mobile', 'no hardware keyboard on the phone profile')
     await page.goto('/')
     await page.keyboard.press('Tab')
@@ -94,7 +95,7 @@ test.describe('mobile menu', () => {
 
   test('touch targets are at least 44px', async ({ page }) => {
     await page.goto('/')
-    for (const loc of [page.getByRole('button', { name: 'Open menu' }), page.getByRole('link', { name: 'فارسی', exact: true })]) {
+    for (const loc of [page.getByRole('button', { name: 'Open menu' }), switcher(page, 'فارسی')]) {
       const box = (await loc.boundingBox())!
       expect(box.width).toBeGreaterThanOrEqual(44)
       expect(box.height).toBeGreaterThanOrEqual(44)

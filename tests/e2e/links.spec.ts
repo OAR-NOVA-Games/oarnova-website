@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test'
 
 import { productActions, products } from '../../app/content/products'
+import { hydrated } from './helpers'
 
 const destinations = Object.values(products).flatMap((p) => productActions(p).filter((a) => a.external))
 const sites = {
@@ -25,8 +26,11 @@ for (const route of ['/', '/fa/']) {
       expect(destinations.map((d) => d.href)).toContain(await a.getAttribute('href'))
       await expect(a).toHaveAttribute('rel', /noopener/)
     }
-    // Meepluna has no verified site yet: its planned scope opens in place, nothing leaves the page.
-    await expect(page.locator('#tabletop a')).toHaveCount(0)
+    // Pages in another language say so on the link.
+    await expect(page.locator('#yarizan small')).toHaveText(fa ? [] : ['Persian storefront', 'Download page in Persian'])
+    // Meepluna has no verified site yet: it leads to its page here and nowhere else.
+    await expect(page.locator('#tabletop .text a')).toHaveCount(1)
+    await expect(href('tabletop', 'explore')).toHaveAttribute('href', `${fa}/platforms/meepluna/`)
     await expect(page.locator('a[href*="meepluna.oarnova"]')).toHaveCount(0)
   })
 }
@@ -41,7 +45,7 @@ for (const route of ['/games/', '/fa/games/']) {
       await expect(link).toHaveAttribute('rel', /noopener/)
     }
     const hrefs = await page.locator('a[href^="http"]').evaluateAll((as) => as.map((a) => a.getAttribute('href')))
-    for (const h of hrefs) expect(Object.values(sites)).toContain(h)
+    for (const h of hrefs) expect([...Object.values(sites), ...destinations.map((d) => d.href)]).toContain(h)
   })
 }
 
@@ -50,6 +54,7 @@ for (const [slug, url] of Object.entries(sites)) {
     for (const prefix of ['', '/fa']) {
       await page.goto(`${prefix}/games/${slug}/`)
       await expect(page.locator(`a[data-game-url="${slug}"]`)).toHaveAttribute('href', url)
+      await expect(page.locator(`a[href="${prefix}/#${slug}"]`)).toHaveCount(1)
     }
   })
 }
@@ -84,5 +89,36 @@ test('footer carries both addresses and the phone number', async ({ page }) => {
     await expect(page.locator('footer a[href="mailto:info@oarnova.games"]')).toHaveCount(1)
     await expect(page.locator('footer a[href="mailto:support@oarnova.games"]')).toHaveCount(1)
     await expect(page.locator('footer a[href="tel:+989369642754"]')).toHaveCount(1)
+  }
+})
+
+test('the platform page offers no way to play yet', async ({ page }) => {
+  for (const prefix of ['', '/fa']) {
+    await page.goto(`${prefix}/platforms/meepluna/`)
+    await expect(page.locator('main a[href^="http"], main button, main form')).toHaveCount(0)
+    await expect(page.locator('main')).toContainText(prefix ? 'هنوز نمی‌شود در آن بازی کرد' : 'cannot be played yet')
+    await expect(page.locator(`main a[href="${prefix}/#tabletop"]`)).toBeVisible()
+  }
+})
+
+test('contact details can be copied, and the result is announced', async ({ page, context, browserName }) => {
+  test.skip(browserName !== 'chromium', 'only Chromium lets a test read the clipboard')
+  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+  await page.goto('/fa/contact/')
+  await hydrated(page)
+  await page.getByRole('button', { name: /support@oarnova\.games/ }).click()
+  await expect(page.getByRole('status')).toHaveText('کپی شد')
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('support@oarnova.games')
+})
+
+test('the parent group is introduced in one place and linked from every page', async ({ page }) => {
+  for (const [route, target] of [
+    ['/', '/about/#group'],
+    ['/fa/games/', '/fa/about/#group'],
+  ] as const) {
+    await page.goto(route)
+    await page.locator(`footer a[href="${target}"]`).click()
+    await expect(page).toHaveURL(target)
+    await expect(page.locator('#group-title')).toBeInViewport()
   }
 })

@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { allRoutes } from './helpers'
 
 test.describe('static hosting behaviour', () => {
   test.beforeEach(({ page: _ }, info) => test.skip(info.project.name !== 'desktop', 'server behaviour is viewport independent'))
@@ -18,9 +19,9 @@ test.describe('static hosting behaviour', () => {
     await expect(page.locator('h1')).toContainText('این جهان')
   })
 
-  test('unknown game slug is a 404', async ({ page }) => {
-    const res = await page.goto('/games/unknown/')
-    expect(res?.status()).toBe(404)
+  test('unknown game, platform and story slugs are a 404', async ({ page }) => {
+    for (const path of ['/games/unknown/', '/platforms/unknown/', '/news/unknown/', '/fa/news/unknown/'])
+      expect((await page.goto(path))?.status(), path).toBe(404)
   })
 
   test('directory without trailing slash redirects to the canonical URL', async ({ request }) => {
@@ -33,9 +34,9 @@ test.describe('static hosting behaviour', () => {
     const robots = await (await request.get('/robots.txt')).text()
     expect(robots).toContain('Sitemap: https://oarnova.games/sitemap.xml')
     const sitemap = await (await request.get('/sitemap.xml')).text()
-    expect(sitemap.match(/<loc>/g)).toHaveLength(14)
+    expect(sitemap.match(/<loc>/g)).toHaveLength(allRoutes.length)
     expect(sitemap).toContain('hreflang="fa" href="https://oarnova.games/fa/games/yarizan/"')
-    expect(sitemap.match(/<lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/g)).toHaveLength(14)
+    expect(sitemap.match(/<lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/g)).toHaveLength(allRoutes.length)
   })
 
   test('home page declares the organization and the bilingual website', async ({ page }) => {

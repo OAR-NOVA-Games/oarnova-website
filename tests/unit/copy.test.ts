@@ -48,9 +48,15 @@ describe('localized copy', () => {
     for (const lang of ['en', 'fa'] as const) {
       for (const [p, s] of strings(copy[lang] as unknown as Json)) {
         if (p.endsWith('.note')) continue // the notes say what is *not* available
-        if (p === 'home.actions.download') continue // rendered only for a product with a verified download page
+        if (p === 'home.actions.download' || p === 'home.persian.download') continue // rendered only for a product with a verified download page
         expect(s, p).not.toMatch(banned)
       }
     }
+  })
+
+  it('counts no identities and quotes no price', () => {
+    for (const lang of ['en', 'fa'] as const)
+      for (const [p, s] of strings(copy[lang] as unknown as Json))
+        expect(s, p).not.toMatch(/three (identities|games,|worlds)|سه (هویت|جهان)|\/\s*0\d|تومان|ریال|[$€]/i)
   })
 })

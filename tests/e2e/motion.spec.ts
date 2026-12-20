@@ -1,17 +1,17 @@
 import { expect, test } from '@playwright/test'
-import { AT_REST, hiddenIntro, hydrated, scrollThrough, watchErrors } from './helpers'
+import { AT_REST, hiddenIntro, hydrated, openMenu, scrollThrough, switcher, watchErrors } from './helpers'
 
 test.describe('GSAP motion', () => {
   test('runs on the game page and settles every animated element', async ({ page }) => {
     const errors = watchErrors(page)
     await page.goto('/games/dooma/', { waitUntil: 'networkidle' })
     await hydrated(page)
-    const first = page.locator('h1 .h-line > span').first()
+    const first = page.locator('h1[data-intro]')
     if (test.info().project.name === 'mobile') {
       // Phones skip the entrance (fast LCP): the hero is never touched by GSAP.
       await expect(first).not.toHaveAttribute('style', /transform/)
     } else {
-      // The hero lines were driven by GSAP (inline transform) and came to rest.
+      // The heading was driven by GSAP (inline transform) and came to rest.
       await expect(first).toHaveAttribute('style', /transform/)
       await expect.poll(() => first.evaluate((el) => getComputedStyle(el).transform)).toMatch(AT_REST)
     }
@@ -25,14 +25,16 @@ test.describe('GSAP motion', () => {
     await page.goto('/', { waitUntil: 'networkidle' })
     await page.waitForFunction(() => (window.__oarMotion?.contexts ?? 0) >= 3)
     expect(await page.evaluate(() => window.__oarMotion!.triggers())).toBeGreaterThan(0)
+    await openMenu(page)
     await page
       .locator('header')
       .getByRole('link', { name: /^studio$/i })
+      .filter({ visible: true })
       .click()
     await expect(page).toHaveURL('/about/')
     await page.waitForTimeout(800)
     expect(await page.evaluate(() => window.__oarMotion!.orphans())).toBe(0)
-    await page.getByRole('link', { name: 'فارسی', exact: true }).click()
+    await switcher(page, 'فارسی').click()
     await expect(page).toHaveURL('/fa/about/')
     await page.waitForTimeout(800)
     expect(await page.evaluate(() => window.__oarMotion!.orphans())).toBe(0)
