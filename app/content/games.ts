@@ -119,4 +119,7 @@ export const contact = {
   phoneDisplay: '0936-964-2754',
 } as const
 
+/** Official accounts, added only once the owner has confirmed them. The footer shows the row when there is one. */
+export const social: { name: string; url: string }[] = []
+
 export const siteUrl = 'https://oarnova.games'

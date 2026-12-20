@@ -26,7 +26,7 @@ export interface Product {
   /** Internal showcase page (locale-neutral path); null while there is none. */
   showcase: string | null
   /** Storefront pages on the product site, verified by hand. Prices and stock live only there. */
-  store?: { get: string; download: string; support: string; gradeOne: string }
+  store?: { get: string; download: string; support: string; gradeOne: string; legal: string }
   /** Separate products of the same brand, with their own pages on the product site. Names stay in the product's language. */
   editions?: { id: string; name: string; url: string }[]
   /** Where the studio site presents the product, independent of who operates it. */
@@ -70,6 +70,7 @@ export const products: Record<ProductKey, Product> = {
       download: 'https://yarizan.oarnova.games/download',
       support: 'https://yarizan.oarnova.games/support',
       gradeOne: 'https://yarizan.oarnova.games/products/grade-1',
+      legal: 'https://yarizan.oarnova.games/legal',
     },
     editions: [
       { id: 'number-builder', name: 'عددساز کوچولو', url: 'https://yarizan.oarnova.games/special-products/number-builder' },

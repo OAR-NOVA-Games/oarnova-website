@@ -200,7 +200,7 @@ const playLabel = computed(() => t.value.home.journey[playing.value ? 'stop' : a
   z-index: 1;
   width: 29%;
   margin: 0 11% 0 60%; /* physical sides: the same column in both directions */
-  padding-block: calc(var(--header-h) + 16px) 88px;
+  padding-block: calc(var(--header-h) + var(--float) + 20px) 88px;
 }
 .label {
   color: var(--tone);

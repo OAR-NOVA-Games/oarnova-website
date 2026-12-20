@@ -49,7 +49,7 @@ const paths = computed(() => [
         </div>
       </section>
     </div>
-    <p class="wrap privacy meta">{{ t.contact.privacy }}</p>
+    <p id="privacy" class="wrap privacy meta">{{ t.contact.privacy }}</p>
     <span class="sr-only" role="status" aria-live="polite">{{ copied ? t.contact.copied : '' }}</span>
   </div>
 </template>
