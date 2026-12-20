@@ -1,5 +1,5 @@
 <script setup lang="ts">
-const { t, link, switchPath, other, num } = useLocale()
+const { t, link, switchPath, other } = useLocale()
 const route = useRoute()
 const journeyHash = useJourneyHash()
 const home = computed(() => basePath(route.path) === '/' && !route.meta.notFound)
@@ -12,10 +12,13 @@ const open = ref(false)
 const button = ref<HTMLButtonElement | null>(null)
 const panel = ref<HTMLElement | null>(null)
 
+const { cards } = useNews()
 const items = computed(() => [
   { to: link('/games/'), label: t.value.nav.games, base: '/games/' },
-  { to: link('/#tabletop'), label: t.value.nav.tabletop, base: '#tabletop' },
+  { to: link('/platforms/meepluna/'), label: t.value.nav.tabletop, base: '/platforms/meepluna/' },
   { to: link('/about/'), label: t.value.nav.about, base: '/about/' },
+  // News appears with the first story.
+  ...(cards.length ? [{ to: link('/news/'), label: t.value.nav.news, base: '/news/' }] : []),
   { to: link('/contact/'), label: t.value.nav.contact, base: '/contact/' },
 ])
 const current = (base: string) => basePath(route.path).startsWith(base)
@@ -97,35 +100,30 @@ onBeforeUnmount(() => {
 
     <div id="mobile-menu" ref="panel" class="panel" :hidden="!open">
       <nav :aria-label="t.menu">
-        <NuxtLink v-for="(item, i) in items" :key="item.base" :to="item.to" class="panel-link" :aria-current="current(item.base) ? 'page' : undefined">
-          <span class="meta">{{ num(`0${i + 1}`) }}</span>
-          <span class="display">{{ item.label }}</span>
+        <NuxtLink v-for="item in items" :key="item.base" :to="item.to" class="panel-link" :aria-current="current(item.base) ? 'page' : undefined">
+          <span class="h-section">{{ item.label }}</span>
         </NuxtLink>
       </nav>
-      <p class="meta panel-foot" lang="en">OAR NOVA Games Studio</p>
+      <p class="meta panel-foot">{{ t.spark }}</p>
     </div>
   </header>
 </template>
 
 <style scoped>
+/* Dense enough for AA contrast over the light YariZan scene. */
 .header {
-  position: relative;
+  position: sticky;
+  top: 0;
   z-index: 40;
   height: var(--header-h);
   display: flex;
   align-items: center;
-  gap: 24px;
+  gap: clamp(16px, 2vw, 32px);
   padding-inline: var(--gutter);
-  background: var(--color-ink);
+  background: rgb(7 11 18 / 0.95);
   border-bottom: 1px solid var(--color-line);
 }
-/* Homepage: the header stays over the journey. Dense enough for AA contrast over the light YariZan scene. */
-.header.home {
-  position: sticky;
-  top: 0;
-  background: rgb(16 16 15 / 0.94);
-}
-.header.home.open {
+.header.open {
   background: var(--color-ink);
 }
 .identity {
@@ -144,16 +142,18 @@ onBeforeUnmount(() => {
   flex-direction: column;
   line-height: 1;
   direction: ltr;
+  white-space: nowrap;
 }
 .word b {
-  font-stretch: 75%;
+  font-stretch: 78%;
   font-weight: 800;
   font-size: 16px;
-  letter-spacing: 0.08em;
-  white-space: nowrap;
+  letter-spacing: 0.06em;
 }
 .word span {
-  white-space: nowrap;
+  margin-top: 5px;
+  font-size: 12px;
+  color: var(--color-mute);
 }
 /* Smallest phones: keep the wordmark on one line; the mark carries the rest. */
 @media (max-width: 359px) {
@@ -164,80 +164,60 @@ onBeforeUnmount(() => {
     font-size: 14px;
   }
 }
-.word span {
-  margin-top: 5px;
-  font-size: 8.5px;
-  letter-spacing: 0.32em;
-  text-transform: uppercase;
-  color: var(--color-mute);
-}
 .nav {
   display: flex;
-  gap: clamp(20px, 2.6vw, 44px);
+  align-items: center;
+  gap: clamp(18px, 2.3vw, 38px);
 }
 .nav-link {
   position: relative;
-  padding-block: 14px;
-  font-size: 12px;
-  font-weight: 650;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-}
-.nav-link.contact {
-  padding-inline: 18px;
-  border: 1px solid var(--color-line);
-}
-.nav-link.contact::after {
-  display: none;
-}
-.nav-link.contact:is(:hover, [aria-current='page']) {
-  border-color: var(--color-cyan);
-  color: var(--color-cyan);
-}
-html[dir='rtl'] .nav-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   font-size: 15px;
-  letter-spacing: 0;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: color 0.25s;
 }
-.nav-link::after {
+.nav-link:hover {
+  color: var(--color-gold);
+}
+/* Active page: a small spark under the word. */
+.nav-link[aria-current='page']:not(.contact)::after {
   content: '';
   position: absolute;
-  inset-inline: 0;
-  bottom: 8px;
-  height: 1px;
-  background: var(--color-cyan);
-  transform: scaleX(0);
-  transform-origin: var(--o, right);
-  transition: transform 0.5s var(--ease-out-expo);
+  left: 50%;
+  bottom: 3px;
+  width: 6px;
+  height: 6px;
+  margin-left: -3px;
+  border-radius: 50%;
+  background: var(--color-gold);
+  box-shadow: 0 0 10px 2px rgb(236 192 122 / 0.55);
 }
-html[dir='rtl'] .nav-link::after {
-  --o: left;
+.contact {
+  padding-inline: 20px;
+  border: 1px solid rgb(236 192 122 / 0.55);
+  border-radius: 24px;
 }
-.nav-link:hover::after,
-.nav-link[aria-current='page']::after {
-  transform: scaleX(1);
-  transform-origin: var(--o2, left);
-}
-html[dir='rtl'] .nav-link:hover::after,
-html[dir='rtl'] .nav-link[aria-current='page']::after {
-  --o2: right;
+.contact[aria-current='page'] {
+  border-color: var(--color-gold);
+  color: var(--color-gold);
 }
 .actions {
-  display: flex;
+  flex-wrap: nowrap;
   align-items: center;
   gap: 8px;
 }
+/* Same width in both languages, so the bar does not move when the language changes. */
 .lang {
   display: inline-grid;
   place-items: center;
-  min-width: 64px;
+  width: 76px;
   min-height: 44px;
-  padding-inline: 12px;
-  border: 1px solid var(--color-line);
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 600;
-  transition:
-    border-color 0.3s,
-    color 0.3s;
+  transition: color 0.25s;
 }
 /* English pages show «فارسی» in a system Persian face: loading the 46 KB Vazirmatn subset
    for five letters would compete with the hero font on every English first visit. */
@@ -246,19 +226,16 @@ html[dir='rtl'] .nav-link[aria-current='page']::after {
 }
 .lang[lang='en'] {
   font-family: var(--font-sans);
-  letter-spacing: 0.08em;
-  font-size: 12px;
-  text-transform: uppercase;
 }
 .lang:hover {
-  border-color: var(--color-cyan);
-  color: var(--color-cyan);
+  color: var(--color-gold);
 }
 .menu-btn {
   display: none;
   width: 48px;
   height: 48px;
   border: 1px solid var(--color-line);
+  border-radius: 50%;
   background: none;
   color: inherit;
   cursor: pointer;
@@ -285,10 +262,11 @@ html[dir='rtl'] .nav-link[aria-current='page']::after {
   position: fixed;
   inset: var(--header-h) 0 0;
   background: var(--color-ink);
-  padding: 32px var(--gutter);
+  padding: 24px var(--gutter) 32px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+  gap: 24px;
   overflow-y: auto;
 }
 .panel[hidden] {
@@ -296,35 +274,36 @@ html[dir='rtl'] .nav-link[aria-current='page']::after {
 }
 .panel-link {
   display: flex;
-  align-items: baseline;
-  gap: 18px;
-  padding-block: 14px;
+  align-items: center;
+  min-height: 64px;
+  padding-block: 10px;
   border-bottom: 1px solid var(--color-line);
 }
-.panel-link .display {
-  font-size: clamp(44px, 13vw, 84px);
-}
-.panel-link[aria-current='page'] .display {
-  color: var(--color-cyan);
+.panel-link[aria-current='page'] {
+  color: var(--color-gold);
 }
 .panel-foot {
   color: var(--color-mute);
-  padding-top: 24px;
 }
 
-@media (max-width: 767px) {
-  :root {
-    --header-h: 72px;
-  }
+@media (max-width: 899px) {
   .nav {
     display: none;
   }
   .menu-btn {
     display: block;
   }
+}
+@media (max-width: 767px) {
   .mark {
     width: 40px;
     height: 40px;
+  }
+}
+/* Short landscape screens keep their height for the content. */
+@media (max-height: 480px) {
+  .header:not(.open) {
+    position: relative;
   }
 }
 </style>

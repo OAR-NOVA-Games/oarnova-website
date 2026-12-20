@@ -1,6 +1,18 @@
 <script setup lang="ts">
 // Dooma's board: CSS 3D, rendered on the server in its final pose. JourneyStage's timeline builds it up from scroll.
 // The pieces are illustrative and show no winning line.
+const lines = [
+  'M50 33.3H99',
+  'M50 33.3H1',
+  'M50 66.7H99',
+  'M50 66.7H1',
+  'M33.3 50V1',
+  'M33.3 50V99',
+  'M66.7 50V1',
+  'M66.7 50V99',
+  'M50 1H99V99H50',
+  'M50 1H1V99H50',
+]
 const cells = ['o', 'x', '', 'x', 'o', 'x', '', 'o', '']
 </script>
 
@@ -11,6 +23,12 @@ const cells = ['o', 'x', '', 'x', 'o', 'x', '', 'o', '']
       <div v-for="(c, i) in cells" :key="i" class="tile" :style="{ left: `${0.8 + (i % 3) * 33.15}%`, top: `${0.8 + Math.floor(i / 3) * 33.15}%` }">
         <div v-if="c" class="piece" :class="c"><i v-for="z in 7" :key="z" class="layer" :style="{ transform: `translateZ(${2 * z}px)` }" /></div>
       </div>
+      <!-- The opening spark draws the grid from its centre; only the timeline makes it visible. -->
+      <svg class="trace" viewBox="0 0 100 100">
+        <path v-for="d in lines" :key="d" pathLength="1" :d="d" />
+      </svg>
+      <!-- Grid crossings: measured by utils/journeyTransit.ts, never painted. -->
+      <i v-for="n in 16" :key="n" class="node" :style="{ left: `${((n - 1) % 4) * 33.333}%`, top: `${Math.floor((n - 1) / 4) * 33.333}%` }" />
     </div>
   </div>
 </template>
@@ -41,6 +59,25 @@ const cells = ['o', 'x', '', 'x', 'o', 'x', '', 'o', '']
     0 0 60px #00aaff55,
     0 0 4px #dffbff;
   transform: rotate(-11deg) rotateX(35deg);
+}
+.trace {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+  opacity: 0;
+  transform: translateZ(8px);
+}
+.trace path {
+  fill: none;
+  stroke: #ffe3a6;
+  stroke-width: 0.7;
+  stroke-dasharray: 1;
+  filter: drop-shadow(0 0 1.5px #ffb03b);
+}
+.node {
+  position: absolute;
+  width: 0;
+  height: 0;
 }
 .base {
   position: absolute;

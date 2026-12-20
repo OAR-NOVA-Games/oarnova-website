@@ -4,15 +4,21 @@ useSeo(() => ({ title: t.value.seo.notFound.title, description: t.value.seo.notF
 </script>
 
 <template>
-  <section class="nf wrap" aria-labelledby="nf-title">
-    <p class="code display" aria-hidden="true">{{ t.notFound.code }}</p>
-    <h1 id="nf-title" class="display title">
-      <span v-for="(l, i) in t.notFound.title" :key="i">{{ l }}</span>
-    </h1>
-    <p class="body">{{ t.notFound.body }}</p>
-    <div class="links">
-      <NuxtLink :to="link('/')" class="cta">{{ t.notFound.home }} <span class="arrow" aria-hidden="true">↗</span></NuxtLink>
-      <NuxtLink :to="link('/games/')" class="cta">{{ t.notFound.games }} <span class="arrow" aria-hidden="true">↗</span></NuxtLink>
+  <section class="nf" aria-labelledby="nf-title">
+    <!-- An orbit with nobody on it. -->
+    <svg viewBox="0 0 600 600" aria-hidden="true">
+      <ellipse cx="300" cy="300" rx="280" ry="120" transform="rotate(-18 300 300)" />
+      <circle class="gap" cx="300" cy="300" r="92" />
+      <circle class="spark" cx="566" cy="214" r="6" />
+    </svg>
+    <div class="wrap">
+      <h1 id="nf-title" class="h-page">{{ t.notFound.title }}</h1>
+      <p class="lede">{{ t.notFound.body }}</p>
+      <div class="actions">
+        <NuxtLink :to="link('/')" class="act primary">{{ t.notFound.home }}</NuxtLink>
+        <NuxtLink :to="link('/games/')" class="act">{{ t.notFound.games }}</NuxtLink>
+        <NuxtLink :to="link('/contact/#support')" class="act">{{ t.notFound.contact }}</NuxtLink>
+      </div>
     </div>
   </section>
 </template>
@@ -21,46 +27,42 @@ useSeo(() => ({ title: t.value.seo.notFound.title, description: t.value.seo.notF
 .nf {
   position: relative;
   overflow: hidden;
-  min-height: calc(100svh - var(--header-h));
   display: flex;
-  flex-direction: column;
-  justify-content: center;
+  align-items: center;
+  min-height: calc(100svh - var(--header-h));
   padding-block: 80px;
 }
-.code {
+.wrap {
+  position: relative;
+  display: grid;
+  gap: 24px;
+}
+h1 {
+  max-width: 9em;
+}
+svg {
   position: absolute;
-  inset-inline-end: -0.04em;
-  bottom: -0.12em;
-  font-size: clamp(220px, 40vw, 640px);
-  color: transparent;
-  -webkit-text-stroke: 1px rgb(236 232 221 / 0.18);
-  pointer-events: none;
-  line-height: 1;
+  inset-inline-end: -4%;
+  top: 50%;
+  width: min(64vw, 760px);
+  translate: 0 -50%;
 }
-.title {
-  position: relative;
-  font-size: clamp(64px, 9vw, 160px);
+svg * {
+  fill: none;
+  stroke: var(--tone);
+  stroke-opacity: 0.5;
 }
-html[lang='fa'] .title {
-  font-size: clamp(52px, 7vw, 120px);
+.gap {
+  stroke-dasharray: 3 10;
 }
-.title span {
-  display: block;
+svg .spark {
+  fill: #fff3d6;
+  stroke-opacity: 1;
+  filter: drop-shadow(0 0 12px #ffb545);
 }
-.title span:last-child {
-  color: var(--color-cyan);
-}
-.body {
-  position: relative;
-  margin-top: 32px;
-  max-width: 460px;
-  color: #c8c5bb;
-}
-.links {
-  position: relative;
-  margin-top: 24px;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 40px;
+@media (max-width: 900px) {
+  svg {
+    opacity: 0.3;
+  }
 }
 </style>

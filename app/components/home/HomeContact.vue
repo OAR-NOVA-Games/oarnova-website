@@ -1,115 +1,81 @@
 <script setup lang="ts">
 import { contact } from '~/content/games'
 
+// Two clear ways in: the same two that open the contact page.
 const { t, link } = useLocale()
 const root = ref<HTMLElement | null>(null)
-
-useMotion(root, ({ gsap }) => {
-  gsap.fromTo(
-    '.k-line > span',
-    { yPercent: 108 },
-    { yPercent: 0, duration: 1.1, stagger: 0.1, ease: 'power4.out', scrollTrigger: { trigger: root.value, start: 'top 70%', once: true } },
-  )
-})
+useReveal(root)
+const paths = computed(() => [
+  { key: 'business', title: t.value.home.contact.business, body: t.value.home.contact.businessBody, mail: contact.info },
+  { key: 'support', title: t.value.home.contact.support, body: t.value.home.contact.supportBody, mail: contact.support },
+])
 </script>
 
 <template>
-  <section ref="root" class="contact wrap" aria-labelledby="contact-title">
-    <p class="eyebrow label">{{ t.home.contactLabel }}</p>
-    <h2 id="contact-title" class="display title">
-      <span v-for="(l, i) in t.home.contactTitle" :key="i" class="k-line"
-        ><span>{{ l }}</span></span
-      >
-    </h2>
-    <div class="bottom">
-      <p class="body">{{ t.home.contactBody }}</p>
-      <ul class="mails">
-        <li>
-          <NuxtLink :to="link('/contact/#business')" class="cta">{{ t.home.business }} <span class="arrow" aria-hidden="true">↗</span></NuxtLink>
-          <a :href="`mailto:${contact.info}`" dir="ltr" lang="en">{{ contact.info }}</a>
-        </li>
-        <li>
-          <NuxtLink :to="link('/contact/#support')" class="cta">{{ t.home.support }} <span class="arrow" aria-hidden="true">↗</span></NuxtLink>
-          <a :href="`mailto:${contact.support}`" dir="ltr" lang="en">{{ contact.support }}</a>
-        </li>
-      </ul>
+  <section id="contact" ref="root" class="contact surface" aria-labelledby="contact-title">
+    <div class="wrap band">
+      <div class="head" data-reveal>
+        <h2 id="contact-title" class="h-section">{{ t.home.contact.title }}</h2>
+        <p class="lede">{{ t.home.contact.body }}</p>
+      </div>
+      <div class="paths" data-reveal>
+        <div v-for="p in paths" :key="p.key" class="path">
+          <h3 class="h-item">
+            <NuxtLink :to="link(`/contact/#${p.key}`)">{{ p.title }}</NuxtLink>
+          </h3>
+          <p class="prose">{{ p.body }}</p>
+          <a :href="`mailto:${p.mail}`" class="text-link" dir="ltr" lang="en">{{ p.mail }}</a>
+        </div>
+      </div>
     </div>
   </section>
 </template>
 
 <style scoped>
-.contact {
-  background: var(--color-ink);
-  padding-block: clamp(96px, 10vw, 150px) 96px;
-}
-.label {
-  color: #bdb1a0;
-}
-.title {
-  margin-block: 48px 48px;
-  font-size: clamp(78px, 13vw, 228px);
-}
-html[lang='fa'] .title {
-  font-size: clamp(60px, 9.4vw, 168px);
-}
-.k-line {
-  display: block;
-  overflow: hidden;
-  padding-bottom: 0.03em;
-}
-.k-line > span {
-  display: block;
-}
-.bottom {
+.wrap {
   display: grid;
-  grid-template-columns: 1fr auto;
-  align-items: end;
-  gap: 24px 56px;
-  border-top: 1px solid var(--color-line);
-  padding-top: 36px;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  gap: clamp(40px, 7vw, 130px);
 }
-.body {
-  max-width: 380px;
-  color: var(--color-mute);
-}
-.mails {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 24px 56px;
-}
-.mails li {
+.head {
   display: grid;
+  gap: 18px;
+  align-content: start;
+}
+.paths {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+.path {
+  display: grid;
+  gap: 12px;
+  align-content: start;
   justify-items: start;
+  padding-inline: clamp(20px, 2.6vw, 48px);
+  border-inline-start: 1px solid var(--rule);
 }
-.mails a:not(.cta) {
+.path h3 a {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
-  font-size: clamp(17px, 1.5vw, 22px);
-  font-family: var(--font-sans);
-  border-bottom: 1px solid transparent;
-  transition:
-    color 0.3s,
-    border-color 0.3s;
 }
-.mails a:not(.cta):hover {
-  color: var(--color-cyan);
-  border-color: currentColor;
+.path h3 a:hover {
+  color: var(--tone);
+}
+.path .text-link {
+  margin-top: 8px;
+  font-family: var(--font-sans);
+  font-size: 18px;
 }
 @media (max-width: 1023px) {
-  .bottom {
+  .wrap {
     grid-template-columns: 1fr;
   }
 }
-@media (max-width: 767px) {
-  .title {
-    font-size: clamp(60px, 18.5vw, 104px);
-  }
-  html[lang='fa'] .title {
-    font-size: clamp(48px, 14vw, 80px);
+@media (max-width: 640px) {
+  .paths {
+    grid-template-columns: 1fr;
+    gap: 36px;
   }
 }
 </style>

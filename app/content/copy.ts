@@ -1,9 +1,8 @@
 // Localized site copy. `fa` must match the shape of `en` exactly (enforced by the type
-// and by tests/unit/copy.test.ts). Game facts and URLs live in ./games.ts.
+// and by tests/unit/copy.test.ts). Game facts and URLs live in ./games.ts and ./products.ts.
 import type { GameSlug, Locale } from './games'
 
 interface Chapter {
-  category: string
   tagline: string
   body: string
 }
@@ -22,9 +21,7 @@ const en = {
   // Both written in the target language, because the link carries that language's `lang`.
   switchLabel: 'خواندن این صفحه به فارسی',
   skip: 'Skip to content',
-  brand: 'OAR NOVA',
-  brandSub: 'Games Studio',
-  nav: { games: 'Games', tabletop: 'Board Games', about: 'Studio', contact: 'Contact' },
+  nav: { games: 'Games', tabletop: 'Board Games', about: 'Studio', news: 'News', contact: 'Contact' },
   navLabel: 'Main',
   menuOpen: 'Open menu',
   menuClose: 'Close menu',
@@ -32,10 +29,13 @@ const en = {
   status: { 'in-development': 'In development', released: 'Released' },
   officialSite: 'Official site',
   opensNewTab: 'opens in a new tab',
+  spark: 'Different worlds. One spark.',
+  group: 'Part of OAR NOVA Group',
   footer: {
-    line: 'Independent game studio.',
     games: 'Games',
+    platform: 'Platform',
     studio: 'Studio',
+    group: 'Our group',
     write: 'Get in touch',
     rights: 'OAR NOVA Games Studio',
     top: 'Back to top',
@@ -43,22 +43,18 @@ const en = {
 
   home: {
     heroLabel: 'Worlds in motion.',
-    tagline: 'Different worlds. One spark.',
     lead: 'Strategy, wonder and playful learning. We build games around one idea each, and give every idea a world of its own.',
     explore: 'Explore the games',
     chapters: {
       dooma: {
-        category: 'Questions become moves',
         tagline: 'Every answer claims the board.',
         body: 'A head-to-head contest where knowledge and position collide. Answer well to take a cell; complete a line to win. The answer is only half the move.',
       },
       chista: {
-        category: 'Think. React. Discover.',
         tagline: 'Wonder, under pressure.',
         body: 'A Persian-first mind game of short, sharp rounds — speed, memory, precision and nerve, set inside a night-lit world of its own.',
       },
       yarizan: {
-        category: 'Learning through play',
         tagline: 'Curiosity has no age.',
         body: 'Educational mini-games for primary school children, arranged grade by grade like the pages of a book. Small discoveries, lasting confidence.',
       },
@@ -66,7 +62,7 @@ const en = {
     journey: {
       orbit: 'Chapters',
       origin: 'Origin',
-      nova: 'One studio',
+      nova: 'Nova',
       skip: 'Skip to studio',
       play: 'Play the journey',
       stop: 'Pause the journey',
@@ -74,43 +70,57 @@ const en = {
       still: 'Pause effects',
       move: 'Resume effects',
       novaTitle: 'One spark',
+      novaLead: 'Choose a world to revisit.',
       meet: 'Meet the studio',
     },
     meepluna: {
       name: 'Meepluna',
       tagline: 'One table, wherever you are.',
-      body: 'A platform for board games and party games, played online with friends. It is in development and cannot be played yet.',
-      plannedTitle: 'What we are planning',
-      planned: ['Board games for the same table, from different places.', 'Party games for friends and groups.', 'English and Persian from the start.'],
+      body: 'We’re building a place to play board games and party games online with friends.',
     },
     discover: 'Discover',
-    actions: { learn: 'Learn more', website: 'Visit website', get: 'Get YariZan', download: 'Download', explore: 'Explore Meepluna', enter: 'Enter Meepluna' },
-    beliefLabel: 'Who is behind these worlds?',
-    belief: ['Good games', 'make you', 'feel', 'something.'],
-    beliefBody: 'A clever move. An unexpected answer. A discovery that stays with you. We build for those moments.',
-    beliefNote: ['Not one formula.', 'Three identities. One studio.'],
-    contactLabel: 'A conversation starts here',
-    contactTitle: ['Let’s make', 'something', 'matter.'],
-    contactBody: 'For collaboration, publishing conversations or questions about our games.',
-    business: 'Business & press',
-    support: 'Game support',
+    actions: {
+      learn: 'Learn more',
+      website: 'Visit website',
+      get: 'Get YariZan',
+      download: 'Download',
+      support: 'YariZan support',
+      explore: 'Explore Meepluna',
+      enter: 'Enter Meepluna',
+    },
+    // Shown on links whose destination exists in Persian only.
+    persian: { get: 'Persian storefront', download: 'Download page in Persian', other: 'Page in Persian' },
+    studio: {
+      title: 'Behind the worlds',
+      lead: 'Every game starts with one decision that shapes all the others.',
+      body: 'In YariZan, that decision was the book. The Grade 1 collection opens as two facing pages, and each game sits on a picture of a textbook page. A child turns pages and picks a picture, instead of reading through a menu.',
+      caption: 'One line: a board, a star, a book and a seat at the table.',
+      link: 'About the studio',
+    },
+    latest: { title: 'Latest', all: 'All stories' },
+    contact: {
+      title: 'Start a conversation',
+      body: 'Two ways to reach us. Choose the one that fits.',
+      business: 'Business & press',
+      businessBody: 'Collaboration, publishing, press and questions about the studio.',
+      support: 'Game support',
+      supportBody: 'Help with installing, activating or playing one of our games.',
+    },
   },
 
   games: {
-    label: 'Index / 03 worlds',
-    title: ['Three games.', 'Three vocabularies', 'of play.'],
-    intro:
-      'Each project is built by the same studio and shares none of its look. Below is where each one stands today — stated plainly, without dates we cannot yet promise.',
-    stage: 'Stage',
-    read: 'Read the story',
+    title: 'Games, each in its own world',
+    intro: 'One studio makes them, and none of them looks like the next. Here is what each game is about and where it stands today.',
+    platformLabel: 'Also in the making: a platform',
   },
 
   game: {
-    back: 'All games',
+    all: 'All games',
+    journey: 'See it in the journey',
     factsTitle: 'At a glance',
     statusTitle: 'Where it stands',
-    visit: 'Visit the official site',
-    next: 'Next world',
+    newsTitle: 'From the game',
+    next: 'Next project',
     stories: {
       dooma: {
         lead: 'Tic-tac-toe, rewired by knowledge. In Dooma every cell has to be earned with a correct answer before it can be claimed.',
@@ -129,20 +139,52 @@ const en = {
           'The game is Persian-first in language and atmosphere. Its world is drawn from moonlit gardens, lanterns and reflecting water: calm to look at, demanding to play.',
         ],
         howLabel: 'What a round asks of you',
-        how: ['Read the board in an instant.', 'Act before the moment passes.', 'Keep your nerve as the pressure builds.'],
+        how: ['Can you read the board in an instant?', 'Can you act before the moment passes?', 'Can you keep your nerve as the pressure builds?'],
         note: 'Chista is in active development for the web, with an Android version planned. It has not been publicly released.',
       },
       yarizan: {
         lead: 'YariZan is a collection of Persian educational mini-games for primary school, organised grade by grade like a well-loved book.',
         story: [
-          'Every grade opens its own book of games. Children turn the pages, choose a game and learn by playing — reading, numbers, science and more, in their own language.',
+          'Every grade opens its own book of games. Children turn the pages, choose a game and learn by playing, in their own language.',
           'The tone is warm and encouraging rather than academic. The aim is simple: small wins that add up to real confidence.',
         ],
         howLabel: 'How it is organised',
         how: ['One book per school grade.', 'Short games, each with clear instructions.', 'Designed for Windows PCs at home or school.'],
-        note: 'Grade 1 and several standalone games are released for Windows. The other grades are still to come. The official site has current availability, requirements, licences and support.',
+        note: 'Grade 1 and three standalone games are released for Windows. The other grades are still to come. The official site has current availability, requirements, licences and support.',
       },
     } satisfies Record<GameSlug, GameStory>,
+    question: 'How calm can you stay when every second counts?',
+    yarizan: {
+      gradeTitle: 'Grade 1: a book of games',
+      gradeBody:
+        'The first YariZan book is out. It opens as two facing pages, with six pictures of textbook pages on each side. Choose a picture, read the short instruction and play.',
+      gradeLink: 'See Grade 1',
+      editionsTitle: 'Three standalone games',
+      editionsBody: 'Each one is a separate product with its own licence. They are not part of the Grade 1 collection.',
+      editions: {
+        'number-builder': 'Build a number from ones, tens, hundreds and thousands, and see what each digit is worth.',
+        'bundle-builder': 'Put cubes, rods, plates and blocks together on an open canvas to make two-, three- and four-digit numbers.',
+        'combination-land': 'Combine letters and vowels, make syllables and join them into words to read aloud.',
+      } as Record<string, string>,
+      editionLink: 'View on the YariZan site',
+    },
+  },
+
+  platform: {
+    title: 'Meepluna',
+    tagline: 'One table, wherever you are.',
+    lead: 'We’re building a place to play board games and party games online with friends.',
+    sections: [
+      {
+        title: 'Board Games',
+        body: 'The calm of a shared table: pieces, turns and time to think, even when the players are in different places.',
+      },
+      {
+        title: 'Party Games',
+        body: 'Games that live on conversation: hidden roles, quick suspicion and the moment somebody gives themselves away. Mafia and Spy are two examples we are planning.',
+      },
+    ],
+    note: 'Meepluna is in development and cannot be played yet. These are our plans, and they may still change.',
   },
 
   promotions: {
@@ -164,71 +206,104 @@ const en = {
   },
 
   about: {
-    label: 'About the studio',
-    title: ['A studio', 'for distinct', 'worlds.'],
-    intro:
-      'OAR NOVA Games Studio is an independent game studio. We make games that start from a single, clear idea — and we let that idea decide everything else.',
-    principlesLabel: 'How we work',
-    principles: [
+    title: 'A studio for distinct worlds',
+    intro: 'OAR NOVA Games makes games that start from a single, clear idea, and lets that idea decide everything else.',
+    originTitle: 'Where we started',
+    origin: [
+      'Our first games speak Persian natively. YariZan, a collection of educational games for primary school, is released for Windows. Dooma, a strategy game of questions and answers, and Chista, a fast mind game, are in development.',
+      'They share a studio, not a style. Dooma is precise and strategic, Chista is atmospheric and quick, YariZan is warm and playful. Each world looks the way its idea plays.',
+    ],
+    processTitle: 'From idea to playtest',
+    processIntro: 'The principles we design by, with an example from a game for each.',
+    process: [
       {
-        title: 'One idea, fully followed',
-        body: 'A game should be about something. We choose the idea first and let the mechanics, the art and the sound serve it.',
+        title: 'Find the one idea',
+        body: 'We want to be able to say the game in one sentence. If it needs a second one, the idea is not clear enough yet.',
+        example: 'Dooma: a right answer earns you a move.',
       },
       {
-        title: 'Each world its own',
-        body: 'Our games do not share a house style. Dooma is precise and strategic, Chista is atmospheric and fast, YariZan is warm and playful.',
+        title: 'Build the smallest version',
+        body: 'A prototype needs only the parts that carry the idea. Art, sound and extra modes can wait until the core holds up.',
+        example: 'Dooma: nine cells, two marks and a question.',
       },
       {
-        title: 'Persian at heart, open to all',
-        body: 'Our first games speak Persian natively. We design for that audience with care, and for clarity anyone can read.',
-      },
-      {
-        title: 'Honest about progress',
-        body: 'We share what is real. Our games are labelled with where they actually stand, and we do not announce dates we cannot keep.',
+        title: 'Watch people play',
+        body: 'A playtest is for finding hesitation, not applause. Wherever a player stops to work out the interface, it should get simpler.',
+        example: 'YariZan: choose a picture on a page, not an entry in a list.',
       },
     ],
-    closing:
-      'YariZan is out, and more worlds are in the making. If you want to collaborate, publish or simply follow the work, we would like to hear from you.',
-    closingCta: 'Contact the studio',
+    workLink: 'See the games',
+    groupTitle: 'OAR NOVA Group',
+    group:
+      'OAR NOVA Group is the holding group behind OAR NOVA Games. Our studio brings the group’s focus on innovation, hope and creation to the games we make.',
+    ctaTitle: 'Make something with us',
+    ctaBody: 'For collaboration, publishing or press, write to the studio directly.',
+    cta: 'Contact the studio',
+  },
+
+  news: {
+    title: 'News',
+    intro: 'Notes from the studio and from inside the games.',
+    back: 'All stories',
+    home: 'Home',
+    breadcrumb: 'Breadcrumb',
+    related: 'Keep reading',
+    preview: 'Preview, not published',
+    gradeOne: 'YariZan Grade 1',
+    gradeOneBody: 'A separate product: the first book of the collection.',
+    productLink: 'See the game page',
+    storeLink: 'View this game on the YariZan site',
+    categories: { studio: 'Studio', releases: 'Releases', development: 'Development', events: 'Events', gameplay: 'Inside the game' },
   },
 
   contact: {
-    label: 'Contact',
-    title: ['Talk', 'to us.'],
-    intro: 'There is no form and no account to create. Choose the address that fits and your email client will open, or call us.',
-    general: 'General & collaboration',
-    generalBody: 'Partnerships, publishing, press and everything else about the studio.',
-    support: 'Player support',
-    supportBody: 'Questions about one of our games.',
-    phone: 'Phone',
-    phoneBody: 'For a quick conversation with the studio.',
+    title: 'Talk to us',
+    intro: 'There is no form and no account to create. Choose the address that fits, or call the studio.',
+    business: 'Business & press',
+    businessBody: 'Partnerships, publishing, press and everything else about the studio.',
+    phone: 'Or call the studio',
+    support: 'Game support',
+    supportBody: 'Questions about one of our games. Tell us which game, and what you see on the screen.',
+    help: 'Installation, activation and licence help for YariZan is on its own site.',
+    copy: 'Copy',
+    copied: 'Copied',
+    copyMail: 'Copy the e-mail address',
+    copyPhone: 'Copy the phone number',
     privacy: 'We only use what you send to reply to you.',
   },
 
   notFound: {
-    code: '404',
-    title: ['This world', 'does not exist', '— yet.'],
+    title: 'This world does not exist yet',
     body: 'The page you were looking for is not here. It may have moved, or the address may be mistyped.',
     home: 'Return home',
     games: 'See the games',
+    contact: 'Tell us about it',
   },
 
   seo: {
     home: {
       title: 'OAR NOVA Games Studio — Worlds in Motion',
-      description: 'Independent game studio behind Dooma, Chista and YariZan. Different worlds, one spark.',
+      description: 'The game studio behind Dooma, Chista, YariZan and the Meepluna platform. Different worlds, one spark.',
     },
     games: {
       title: 'Games — OAR NOVA Games Studio',
-      description: 'Dooma, Chista and YariZan: three games, three different vocabularies of play, and where each one stands today.',
+      description: 'Dooma, Chista and YariZan: what each game is about and where it stands today, plus the Meepluna platform.',
     },
     about: {
-      title: 'About — OAR NOVA Games Studio',
-      description: 'An independent game studio building distinct worlds, each from one clear idea.',
+      title: 'Studio — OAR NOVA Games Studio',
+      description: 'How OAR NOVA Games builds distinct worlds, each from one clear idea. Part of OAR NOVA Group.',
+    },
+    news: {
+      title: 'News — OAR NOVA Games Studio',
+      description: 'Stories from OAR NOVA Games Studio and from inside its games.',
     },
     contact: {
       title: 'Contact — OAR NOVA Games Studio',
       description: 'Contact OAR NOVA Games Studio at info@oarnova.games, support@oarnova.games or 0936-964-2754.',
+    },
+    meepluna: {
+      title: 'Meepluna — OAR NOVA Games Studio',
+      description: 'Meepluna: a platform for board games and party games, online with friends. In development.',
     },
     notFound: { title: 'Page not found — OAR NOVA Games Studio', description: 'This page does not exist.' },
     game: {
@@ -255,9 +330,7 @@ const fa: Copy = {
   switchTo: 'English',
   switchLabel: 'Read this page in English',
   skip: 'پرش به محتوای اصلی',
-  brand: 'اوآر نوا',
-  brandSub: 'استودیو بازی‌سازی',
-  nav: { games: 'بازی‌ها', tabletop: 'بازی‌های رومیزی', about: 'استودیو', contact: 'تماس با ما' },
+  nav: { games: 'بازی‌ها', tabletop: 'بازی‌های رومیزی', about: 'استودیو', news: 'اخبار', contact: 'تماس با ما' },
   navLabel: 'اصلی',
   menuOpen: 'باز کردن منو',
   menuClose: 'بستن منو',
@@ -265,10 +338,13 @@ const fa: Copy = {
   status: { 'in-development': 'در دست ساخت', released: 'منتشر شده' },
   officialSite: 'وب‌سایت رسمی',
   opensNewTab: 'در زبانه‌ای تازه باز می‌شود',
+  spark: 'جهان‌های گوناگون، یک جرقه',
+  group: 'عضوی از گروه اورنگ آفرینان رامش',
   footer: {
-    line: 'استودیوی مستقل بازی‌سازی.',
     games: 'بازی‌ها',
+    platform: 'پلتفرم',
     studio: 'استودیو',
+    group: 'گروه ما',
     write: 'تماس با ما',
     rights: 'استودیو بازی‌سازی اوآر نوا',
     top: 'برگشت به بالا',
@@ -276,22 +352,18 @@ const fa: Copy = {
 
   home: {
     heroLabel: 'جهان‌هایی در حرکت.',
-    tagline: 'جهان‌ها گوناگون‌اند؛ جرقه یکی است.',
     lead: 'از رقابت فکری تا شگفتی و یادگیری با بازی. هر بازی ما از یک ایده متولد می‌شود و همان ایده، جهان خودش را می‌سازد.',
     explore: 'سری به بازی‌ها بزنید',
     chapters: {
       dooma: {
-        category: 'وقتی جواب، حرکت می‌شود',
         tagline: 'هر جواب درست، یک خانه از صفحه.',
         body: 'رقابتی دونفره که دانستن و جای‌گیری را کنار هم می‌نشاند. درست جواب بدهید تا خانه را بگیرید و یک خط را کامل کنید تا ببرید. دانستن جواب، تازه نیمی از حرکت است.',
       },
       chista: {
-        category: 'فکر کن، واکنش نشان بده، کشف کن.',
         tagline: 'شگفتی، در تنگنای زمان.',
         body: 'بازی فکری با دورهای کوتاه و نفس‌گیر؛ سرعت، حافظه، دقت و خونسردی، در جهانی شبانه با حال‌وهوای ایرانی.',
       },
       yarizan: {
-        category: 'یاد گرفتن با بازی',
         tagline: 'کنجکاوی سن نمی‌شناسد.',
         body: 'بازی‌های آموزشی کوتاه برای بچه‌های دبستان که پایه به پایه، مثل صفحه‌های یک کتاب، کنار هم چیده شده‌اند. کشف‌های کوچک، اعتمادبه‌نفس ماندگار.',
       },
@@ -299,7 +371,7 @@ const fa: Copy = {
     journey: {
       orbit: 'فصل‌ها',
       origin: 'سرآغاز',
-      nova: 'یک استودیو',
+      nova: 'نوا',
       skip: 'رفتن به معرفی استودیو',
       play: 'پخش سفر',
       stop: 'توقف سفر',
@@ -307,14 +379,13 @@ const fa: Copy = {
       still: 'توقف جلوه‌ها',
       move: 'ادامهٔ جلوه‌ها',
       novaTitle: 'یک جرقه',
+      novaLead: 'به کدام جهان برمی‌گردی؟',
       meet: 'با استودیو آشنا شوید',
     },
     meepluna: {
       name: 'میپلونا',
       tagline: 'یک میز، هر جا که باشید.',
-      body: 'سکویی برای بازی‌های رومیزی و دورهمی، آنلاین و کنار دوستان. در دست ساخت است و هنوز نمی‌شود در آن بازی کرد.',
-      plannedTitle: 'آنچه در برنامه داریم',
-      planned: ['بازی‌های رومیزی دور یک میز مشترک، از جاهای مختلف.', 'بازی‌های دورهمی برای دوستان و جمع‌ها.', 'فارسی و انگلیسی، از همان ابتدا.'],
+      body: 'داریم جایی برای بازی‌های رومیزی و دورهمی آنلاین با دوستان می‌سازیم.',
     },
     discover: 'آشنایی با',
     actions: {
@@ -322,35 +393,42 @@ const fa: Copy = {
       website: 'دیدن وب‌سایت',
       get: 'تهیهٔ یاریزان',
       download: 'دانلود',
+      support: 'پشتیبانی یاریزان',
       explore: 'آشنایی با میپلونا',
       enter: 'ورود به میپلونا',
     },
-    beliefLabel: 'پشت این جهان‌ها چه کسانی هستند؟',
-    belief: ['بازی خوب', 'حسی', 'ماندگار', 'به جا می‌گذارد.'],
-    beliefBody: 'یک حرکت زیرکانه، یک جواب غافلگیرکننده، کشفی که از ذهن بیرون نمی‌رود. ما برای همین لحظه‌ها بازی می‌سازیم.',
-    beliefNote: ['فرمول تکراری نداریم.', 'سه هویت مستقل، یک استودیو.'],
-    contactLabel: 'شروع یک گفت‌وگو',
-    contactTitle: ['بیایید', 'چیزی ماندنی', 'بسازیم.'],
-    contactBody: 'برای همکاری، نشر بازی یا هر پرسشی دربارهٔ بازی‌هایمان، با ما در تماس باشید.',
-    business: 'همکاری و رسانه',
-    support: 'پشتیبانی بازی‌ها',
+    persian: { get: 'فروشگاه فارسی', download: 'صفحهٔ دانلود به فارسی', other: 'صفحهٔ فارسی' },
+    studio: {
+      title: 'پشت این جهان‌ها',
+      lead: 'هر بازی با یک تصمیم شروع می‌شود؛ تصمیمی که به بقیهٔ چیزها شکل می‌دهد.',
+      body: 'در یاریزان، آن تصمیم «کتاب» بود. مجموعهٔ پایهٔ اول مثل دو صفحهٔ روبه‌روی هم باز می‌شود و هر بازی روی تصویر یکی از صفحه‌های کتاب درسی نشسته است. بچه‌ها به‌جای خواندن منو، ورق می‌زنند و یک تصویر را انتخاب می‌کنند.',
+      caption: 'یک خط پیوسته: صفحهٔ بازی، ستاره، کتاب و جایی دور میز.',
+      link: 'دربارهٔ استودیو',
+    },
+    latest: { title: 'تازه‌ها', all: 'همهٔ نوشته‌ها' },
+    contact: {
+      title: 'شروع یک گفت‌وگو',
+      body: 'دو راه برای رسیدن به ما. هر کدام را که به کارتان می‌آید انتخاب کنید.',
+      business: 'همکاری و رسانه',
+      businessBody: 'همکاری، نشر بازی، رسانه و هر پرسشی دربارهٔ استودیو.',
+      support: 'پشتیبانی بازی‌ها',
+      supportBody: 'کمک برای نصب، فعال‌سازی یا بازی کردن یکی از بازی‌هایمان.',
+    },
   },
 
   games: {
-    label: 'فهرست / سه جهان',
-    title: ['سه بازی،', 'سه جهان', 'متفاوت.'],
-    intro:
-      'هر سه را یک استودیو می‌سازد، اما هیچ‌کدام شبیه دیگری نیست. اینجا می‌بینید هر بازی امروز به کجا رسیده است؛ بی‌پرده و بی‌آنکه تاریخی وعده بدهیم که هنوز از آن مطمئن نیستیم.',
-    stage: 'مرحله',
-    read: 'بیشتر بخوانید',
+    title: 'بازی‌ها، هر کدام در جهان خودش',
+    intro: 'همه را یک استودیو می‌سازد و هیچ‌کدام شبیه دیگری نیست. اینجا می‌بینید هر بازی دربارهٔ چیست و امروز به کجا رسیده است.',
+    platformLabel: 'یک پلتفرم هم در دست ساخت است',
   },
 
   game: {
-    back: 'همهٔ بازی‌ها',
+    all: 'همهٔ بازی‌ها',
+    journey: 'دیدن این جهان در سفر',
     factsTitle: 'در یک نگاه',
     statusTitle: 'به کجا رسیده‌ایم',
-    visit: 'رفتن به وب‌سایت رسمی',
-    next: 'جهان بعدی',
+    newsTitle: 'از دل بازی',
+    next: 'پروژهٔ بعدی',
     stories: {
       dooma: {
         lead: 'همان دوز آشنا، این بار با چاشنی دانش. در دوما هیچ خانه‌ای را بدون جواب درست نمی‌شود گرفت.',
@@ -368,21 +446,53 @@ const fa: Copy = {
           'هر دور کوتاه است و سرنوشت‌ساز. چیستا فقط چند ثانیه تمام حواستان را می‌خواهد و بعد جوابش را می‌دهد؛ ریتمی که بیشتر به ورزش شبیه است تا جدول و معما.',
           'زبان و حال‌وهوای چیستا ایرانی است. جهانش را باغ‌های مهتابی، فانوس‌ها و آب‌های آینه‌گون ساخته‌اند: دیدنش آرامتان می‌کند و بازی‌کردنش به چالشتان می‌کشد.',
         ],
-        howLabel: 'هر دور از شما چه می‌خواهد',
-        how: ['صفحه را در یک نگاه بخوانید.', 'پیش از آنکه فرصت بگذرد، دست به کار شوید.', 'وقتی فشار بالا می‌رود، خونسرد بمانید.'],
+        howLabel: 'هر دور از شما چه می‌پرسد',
+        how: ['می‌توانید صفحه را در یک نگاه بخوانید؟', 'پیش از آنکه فرصت بگذرد، دست به کار می‌شوید؟', 'وقتی فشار بالا می‌رود، خونسرد می‌مانید؟'],
         note: 'نسخهٔ وب چیستا در دست ساخت است و نسخهٔ اندروید هم در برنامه قرار دارد. این بازی هنوز به‌طور عمومی منتشر نشده است.',
       },
       yarizan: {
         lead: 'یاریزان مجموعه‌ای از بازی‌های آموزشی فارسی برای دورهٔ دبستان است که پایه به پایه، مثل یک کتاب دوست‌داشتنی، کنار هم آمده‌اند.',
         story: [
-          'هر پایه کتاب بازی خودش را دارد. بچه‌ها ورق می‌زنند، بازی دلخواهشان را انتخاب می‌کنند و با بازی یاد می‌گیرند؛ فارسی، ریاضی، علوم و درس‌های دیگر، به زبان خودشان.',
+          'هر پایه کتاب بازی خودش را دارد. بچه‌ها ورق می‌زنند، بازی دلخواهشان را انتخاب می‌کنند و با بازی یاد می‌گیرند، به زبان خودشان.',
           'لحن یاریزان گرم و دلگرم‌کننده است، نه خشک و کتابی. هدفش ساده است: موفقیت‌های کوچکی که کم‌کم به اعتمادبه‌نفس واقعی می‌رسند.',
         ],
         howLabel: 'چطور چیده شده',
         how: ['برای هر پایه، یک کتاب.', 'بازی‌های کوتاه با راهنمای ساده.', 'مناسب رایانه‌های ویندوزی، در خانه یا مدرسه.'],
-        note: 'پایهٔ اول و چند بازی مستقل برای ویندوز منتشر شده‌اند و پایه‌های دیگر در راه‌اند. وضعیت عرضه، نیازمندی‌ها، مجوز و پشتیبانی را در وب‌سایت رسمی ببینید.',
+        note: 'پایهٔ اول و سه بازی مستقل برای ویندوز منتشر شده‌اند و پایه‌های دیگر در راه‌اند. وضعیت عرضه، نیازمندی‌ها، مجوز و پشتیبانی را در وب‌سایت رسمی ببینید.',
       },
     },
+    question: 'وقتی هر ثانیه مهم است، چقدر خونسرد می‌مانید؟',
+    yarizan: {
+      gradeTitle: 'پایهٔ اول: یک کتاب پر از بازی',
+      gradeBody:
+        'نخستین کتاب یاریزان منتشر شده است. مثل دو صفحهٔ روبه‌روی هم باز می‌شود و هر طرف، شش تصویر از صفحه‌های کتاب درسی دارد. یک تصویر را انتخاب کنید، راهنمای کوتاهش را بخوانید و بازی کنید.',
+      gradeLink: 'دیدن پایهٔ اول',
+      editionsTitle: 'سه بازی مستقل',
+      editionsBody: 'هر کدام محصولی جداگانه با مجوز خودش است و بخشی از مجموعهٔ پایهٔ اول نیست.',
+      editions: {
+        'number-builder': 'با یکان، دهگان، صدگان و هزارگان عدد بسازید و ببینید هر رقم چقدر می‌ارزد.',
+        'bundle-builder': 'مکعب، میله، صفحه و بلوک را کنار هم بگذارید و عددهای دو، سه و چهار رقمی بسازید.',
+        'combination-land': 'نشانه‌ها و صداها را ترکیب کنید، بخش بسازید و بخش‌ها را کنار هم بگذارید تا کلمه بخوانید.',
+      },
+      editionLink: 'دیدن در وب‌سایت یاریزان',
+    },
+  },
+
+  platform: {
+    title: 'میپلونا',
+    tagline: 'یک میز، هر جا که باشید.',
+    lead: 'داریم جایی برای بازی‌های رومیزی و دورهمی آنلاین با دوستان می‌سازیم.',
+    sections: [
+      {
+        title: 'بازی‌های رومیزی',
+        body: 'آرامش یک میز مشترک: مهره‌ها، نوبت‌ها و فرصتی برای فکر کردن، حتی وقتی بازیکن‌ها کنار هم نیستند.',
+      },
+      {
+        title: 'بازی‌های دورهمی',
+        body: 'بازی‌هایی که با گفت‌وگو زنده‌اند: نقش‌های پنهان، شک‌های ناگهانی و لحظه‌ای که یک نفر خودش را لو می‌دهد. مافیا و جاسوس دو نمونه از برنامه‌های ما هستند.',
+      },
+    ],
+    note: 'میپلونا در دست ساخت است و هنوز نمی‌شود در آن بازی کرد. این‌ها برنامه‌های ماست و ممکن است تغییر کند.',
   },
 
   promotions: {
@@ -404,69 +514,104 @@ const fa: Copy = {
   },
 
   about: {
-    label: 'دربارهٔ استودیو',
-    title: ['استودیویی', 'برای جهان‌های', 'گوناگون.'],
-    intro: 'اوآر نوا یک استودیوی مستقل بازی‌سازی است. هر بازی را از یک ایدهٔ روشن شروع می‌کنیم و می‌گذاریم همان ایده دربارهٔ همه‌چیز تصمیم بگیرد.',
-    principlesLabel: 'شیوهٔ کار ما',
-    principles: [
+    title: 'استودیویی برای جهان‌های گوناگون',
+    intro: 'در اوآر نوا هر بازی را از یک ایدهٔ روشن شروع می‌کنیم و می‌گذاریم همان ایده دربارهٔ بقیهٔ چیزها تصمیم بگیرد.',
+    originTitle: 'از کجا شروع کردیم',
+    origin: [
+      'نخستین بازی‌های ما به زبان فارسی ساخته شده‌اند. یاریزان، مجموعهٔ بازی‌های آموزشی دورهٔ دبستان، برای ویندوز منتشر شده است. دوما، بازی راهبردی پرسش و پاسخ، و چیستا، بازی فکری پرسرعت، در دست ساخت‌اند.',
+      'استودیویشان یکی است، سبکشان نه. دوما دقیق و راهبردی است، چیستا رازآلود و سریع، و یاریزان گرم و بازیگوش. ظاهر هر جهان از شیوهٔ بازی کردنش می‌آید.',
+    ],
+    processTitle: 'از ایده تا آزمون بازی',
+    processIntro: 'اصولی که با آن‌ها طراحی می‌کنیم، هر کدام با نمونه‌ای از یک بازی.',
+    process: [
       {
-        title: 'یک ایده، تا آخر',
-        body: 'هر بازی باید حرفی برای گفتن داشته باشد. اول ایده را انتخاب می‌کنیم و بعد سازوکار، تصویر و صدا را در خدمتش می‌گذاریم.',
+        title: 'پیدا کردن آن یک ایده',
+        body: 'می‌خواهیم بشود بازی را در یک جمله گفت. اگر به جملهٔ دوم نیاز داشت، ایده هنوز به اندازهٔ کافی روشن نیست.',
+        example: 'دوما: جواب درست، حق یک حرکت را به شما می‌دهد.',
       },
       {
-        title: 'هر جهان، مستقل',
-        body: 'بازی‌های ما قرار نیست شبیه هم باشند. دوما دقیق و راهبردی است، چیستا رازآلود و سریع، و یاریزان گرم و بازیگوش.',
+        title: 'ساختن کوچک‌ترین نسخه',
+        body: 'نمونهٔ اولیه فقط به بخش‌هایی نیاز دارد که بار ایده را می‌کشند. تصویر، صدا و حالت‌های اضافه می‌توانند منتظر بمانند تا هستهٔ بازی جواب بدهد.',
+        example: 'دوما: نُه خانه، دو نشانه و یک سؤال.',
       },
       {
-        title: 'ریشه در فارسی، روشن برای همه',
-        body: 'نخستین بازی‌های ما به زبان فارسی ساخته شده‌اند. برای مخاطب فارسی‌زبان با دقت طراحی می‌کنیم، طوری که برای همه خوانا و روشن باشد.',
-      },
-      {
-        title: 'روراست دربارهٔ مسیر',
-        body: 'فقط از آنچه واقعی است حرف می‌زنیم. وضعیت هر بازی را همان‌طور که هست می‌گوییم و تاریخی اعلام نمی‌کنیم که از آن مطمئن نباشیم.',
+        title: 'تماشای بازی کردن دیگران',
+        body: 'آزمون بازی برای پیدا کردن مکث‌هاست، نه شنیدن تشویق. هر جا بازیکن برای فهمیدن صفحه بایستد، همان‌جا باید ساده‌تر شود.',
+        example: 'یاریزان: انتخاب تصویر از روی صفحه، نه گزینه‌ای از یک فهرست.',
       },
     ],
-    closing: 'یاریزان منتشر شده و جهان‌های دیگر در راه‌اند. اگر برای همکاری، نشر یا فقط دنبال‌کردن کارهایمان مشتاقید، خوشحال می‌شویم با ما در تماس باشید.',
-    closingCta: 'تماس با استودیو',
+    workLink: 'دیدن بازی‌ها',
+    groupTitle: 'گروه اورنگ آفرینان رامش',
+    group:
+      'اورنگ آفرینان رامش (OAR NOVA Group) هلدینگ مادر استودیوی OAR NOVA Games است. در استودیو، «نوآوری، امید و آفرینش» را از نخستین ایده تا تجربهٔ بازی دنبال می‌کنیم.',
+    ctaTitle: 'بیایید با هم چیزی بسازیم',
+    ctaBody: 'برای همکاری، نشر بازی یا رسانه، مستقیم به استودیو بنویسید.',
+    cta: 'تماس با استودیو',
+  },
+
+  news: {
+    title: 'اخبار',
+    intro: 'نوشته‌هایی از استودیو و از دل بازی‌ها.',
+    back: 'همهٔ نوشته‌ها',
+    home: 'صفحهٔ اصلی',
+    breadcrumb: 'مسیر صفحه',
+    related: 'باز هم بخوانید',
+    preview: 'پیش‌نمایش، منتشر نشده',
+    gradeOne: 'یاریزان پایهٔ اول',
+    gradeOneBody: 'محصولی جداگانه: نخستین کتاب این مجموعه.',
+    productLink: 'دیدن صفحهٔ بازی',
+    storeLink: 'دیدن این بازی در وب‌سایت یاریزان',
+    categories: { studio: 'استودیو', releases: 'انتشار', development: 'ساخت بازی', events: 'رویدادها', gameplay: 'از دل بازی' },
   },
 
   contact: {
-    label: 'تماس با ما',
-    title: ['با ما', 'در تماس باشید.'],
-    intro: 'فرم یا ثبت‌نامی در کار نیست. نشانی مناسب را انتخاب کنید تا برنامهٔ ایمیلتان باز شود، یا با ما تماس بگیرید.',
-    general: 'ارتباط عمومی و همکاری',
-    generalBody: 'همکاری، نشر، رسانه و هر موضوع دیگری دربارهٔ استودیو.',
-    support: 'پشتیبانی بازیکنان',
-    supportBody: 'هر پرسشی دربارهٔ بازی‌هایمان.',
-    phone: 'تماس تلفنی',
-    phoneBody: 'برای گفت‌وگوی کوتاه با استودیو.',
+    title: 'با ما در تماس باشید',
+    intro: 'فرم یا ثبت‌نامی در کار نیست. نشانی مناسب را انتخاب کنید یا با استودیو تماس بگیرید.',
+    business: 'همکاری و رسانه',
+    businessBody: 'همکاری، نشر، رسانه و هر موضوع دیگری دربارهٔ استودیو.',
+    phone: 'یا با استودیو تماس بگیرید',
+    support: 'پشتیبانی بازی‌ها',
+    supportBody: 'هر پرسشی دربارهٔ بازی‌هایمان. بنویسید کدام بازی است و روی صفحه چه می‌بینید.',
+    help: 'راهنمای نصب، فعال‌سازی و مجوز یاریزان در وب‌سایت خودش است.',
+    copy: 'کپی',
+    copied: 'کپی شد',
+    copyMail: 'کپی نشانی ایمیل',
+    copyPhone: 'کپی شمارهٔ تلفن',
     privacy: 'آنچه برایمان می‌فرستید فقط برای پاسخ دادن به خودتان به کار می‌رود.',
   },
 
   notFound: {
-    code: '۴۰۴',
-    title: ['این جهان', 'هنوز', 'ساخته نشده.'],
+    title: 'این جهان هنوز ساخته نشده',
     body: 'صفحه‌ای که دنبالش هستید اینجا نیست. شاید جابه‌جا شده باشد یا نشانی را اشتباه وارد کرده باشید.',
     home: 'برگشت به صفحهٔ اصلی',
     games: 'دیدن بازی‌ها',
+    contact: 'به ما خبر بدهید',
   },
 
   seo: {
     home: {
       title: 'استودیو بازی‌سازی اوآر نوا — جهان‌هایی در حرکت',
-      description: 'اوآر نوا، استودیوی مستقل سازندهٔ دوما، چیستا و یاریزان. جهان‌ها گوناگون‌اند؛ جرقه یکی است.',
+      description: 'اوآر نوا، استودیوی سازندهٔ دوما، چیستا، یاریزان و پلتفرم میپلونا. جهان‌های گوناگون، یک جرقه.',
     },
     games: {
       title: 'بازی‌ها — استودیو بازی‌سازی اوآر نوا',
-      description: 'دوما، چیستا و یاریزان: سه بازی با سه حال‌وهوای متفاوت، و اینکه هر کدام امروز به کجا رسیده است.',
+      description: 'دوما، چیستا و یاریزان: هر بازی دربارهٔ چیست و امروز به کجا رسیده است، به‌همراه پلتفرم میپلونا.',
     },
     about: {
-      title: 'دربارهٔ ما — استودیو بازی‌سازی اوآر نوا',
-      description: 'استودیویی مستقل که هر بازی‌اش را از یک ایدهٔ روشن می‌سازد.',
+      title: 'استودیو — استودیو بازی‌سازی اوآر نوا',
+      description: 'اوآر نوا چطور از یک ایدهٔ روشن، جهانی مستقل می‌سازد. عضوی از گروه اورنگ آفرینان رامش.',
+    },
+    news: {
+      title: 'اخبار — استودیو بازی‌سازی اوآر نوا',
+      description: 'نوشته‌هایی از استودیو بازی‌سازی اوآر نوا و از دل بازی‌هایش.',
     },
     contact: {
       title: 'تماس با ما — استودیو بازی‌سازی اوآر نوا',
       description: 'برای تماس با استودیو بازی‌سازی اوآر نوا به info@oarnova.games یا support@oarnova.games ایمیل بزنید یا با ۰۹۳۶-۹۶۴-۲۷۵۴ تماس بگیرید.',
+    },
+    meepluna: {
+      title: 'میپلونا — استودیو بازی‌سازی اوآر نوا',
+      description: 'میپلونا: پلتفرمی برای بازی‌های رومیزی و دورهمی، آنلاین و کنار دوستان. در دست ساخت.',
     },
     notFound: { title: 'صفحه پیدا نشد — استودیو بازی‌سازی اوآر نوا', description: 'این صفحه وجود ندارد.' },
     game: {

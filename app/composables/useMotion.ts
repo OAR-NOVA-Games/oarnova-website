@@ -70,3 +70,22 @@ export function useMotion(root: Ref<HTMLElement | null>, setup: (kit: MotionKit)
     ctx = undefined
   })
 }
+
+/**
+ * Quiet entrance of the editorial pages: [data-intro] elements of the first screen, then [data-reveal] blocks once as
+ * they come into view. Opacity and a short rise only.
+ */
+export const useReveal = (root: Ref<HTMLElement | null>) =>
+  useMotion(root, ({ gsap, root: el, intro }) => {
+    if (intro && el.querySelector('[data-intro]'))
+      gsap.fromTo('[data-intro]', { opacity: 0, y: 22 }, { opacity: 1, y: 0, duration: 0.9, stagger: 0.09, ease: 'power3.out', delay: 0.05 })
+    gsap.utils
+      .toArray<HTMLElement>('[data-reveal]')
+      .forEach((block) =>
+        gsap.fromTo(
+          block,
+          { opacity: 0, y: 26 },
+          { opacity: 1, y: 0, duration: 0.9, ease: 'power3.out', scrollTrigger: { trigger: block, start: 'top 88%', once: true } },
+        ),
+      )
+  })

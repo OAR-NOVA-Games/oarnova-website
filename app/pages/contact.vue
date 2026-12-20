@@ -1,86 +1,138 @@
 <script setup lang="ts">
 import { contact } from '~/content/games'
+import { products } from '~/content/products'
 
-const { t, num } = useLocale()
+const { t, num, locale } = useLocale()
+const { copied, copy } = useCopy()
 const root = ref<HTMLElement | null>(null)
-
+useReveal(root)
 useSeo(() => ({ title: t.value.seo.contact.title, description: t.value.seo.contact.description, path: '/contact/' }))
 
-useMotion(root, ({ gsap, intro }) => {
-  if (intro)
-    gsap.fromTo('.channel', { clipPath: 'inset(0 0 100% 0)' }, { clipPath: 'inset(0 0 0% 0)', duration: 1.1, stagger: 0.15, ease: 'power3.inOut', delay: 0.4 })
-})
-
-const channels = computed(() => [
-  { key: 'business', title: t.value.contact.general, body: t.value.contact.generalBody, href: `mailto:${contact.info}`, text: contact.info },
-  { key: 'support', title: t.value.contact.support, body: t.value.contact.supportBody, href: `mailto:${contact.support}`, text: contact.support },
-  { key: 'phone', title: t.value.contact.phone, body: t.value.contact.phoneBody, href: `tel:${contact.phone}`, text: num(contact.phoneDisplay) },
+const paths = computed(() => [
+  { key: 'business', title: t.value.contact.business, body: t.value.contact.businessBody, mail: contact.info },
+  { key: 'support', title: t.value.contact.support, body: t.value.contact.supportBody, mail: contact.support },
 ])
 </script>
 
 <template>
-  <div ref="root">
-    <PageIntro :label="t.contact.label" :lines="t.contact.title" :lede="t.contact.intro" />
-    <section class="channels wrap">
-      <div v-for="(c, i) in channels" :id="c.key" :key="c.key" class="channel" data-intro>
-        <h2 class="meta">{{ num(`0${i + 1}`) }} · {{ c.title }}</h2>
-        <a :href="c.href" class="mail" dir="ltr" :lang="c.key === 'phone' ? undefined : 'en'">{{ c.text }}<span aria-hidden="true">↗</span></a>
-        <p class="desc">{{ c.body }}</p>
-      </div>
-      <p class="privacy meta">{{ t.contact.privacy }}</p>
-    </section>
+  <div ref="root" class="page">
+    <header class="intro wrap">
+      <h1 class="h-page" data-intro>{{ t.contact.title }}</h1>
+      <p class="lede" data-intro>{{ t.contact.intro }}</p>
+    </header>
+
+    <div class="paths wrap">
+      <section v-for="p in paths" :id="p.key" :key="p.key" class="path" :aria-labelledby="`${p.key}-title`" data-intro>
+        <h2 :id="`${p.key}-title`" class="h-section">{{ p.title }}</h2>
+        <p class="prose">{{ p.body }}</p>
+        <div class="line">
+          <a :href="`mailto:${p.mail}`" class="address" dir="ltr" lang="en">{{ p.mail }}</a>
+          <button type="button" class="act" :aria-label="`${t.contact.copyMail}: ${p.mail}`" @click="copy(p.mail)">
+            {{ copied === p.mail ? t.contact.copied : t.contact.copy }}
+          </button>
+        </div>
+        <div v-if="p.key === 'business'" class="extra">
+          <p>{{ t.contact.phone }}</p>
+          <div class="line">
+            <a :href="`tel:${contact.phone}`" class="address" dir="ltr">{{ num(contact.phoneDisplay) }}</a>
+            <button type="button" class="act" :aria-label="t.contact.copyPhone" @click="copy(contact.phone)">
+              {{ copied === contact.phone ? t.contact.copied : t.contact.copy }}
+            </button>
+          </div>
+        </div>
+        <div v-else class="extra">
+          <p>{{ t.contact.help }}</p>
+          <a :href="products.yarizan.store!.support" class="text-link" target="_blank" rel="noopener"
+            >{{ t.home.actions.support }}<span class="sr-only"> ({{ t.opensNewTab }})</span> <span aria-hidden="true">↗</span></a
+          >
+          <span v-if="locale !== 'fa'" class="meta">{{ t.home.persian.other }}</span>
+        </div>
+      </section>
+    </div>
+    <p class="wrap privacy meta">{{ t.contact.privacy }}</p>
+    <span class="sr-only" role="status" aria-live="polite">{{ copied ? t.contact.copied : '' }}</span>
   </div>
 </template>
 
 <style scoped>
-.channels {
-  padding-bottom: clamp(80px, 9vw, 140px);
+.page {
+  background: radial-gradient(ellipse 70% 60% at 50% 0, #2a2118, transparent 75%);
 }
-.channel {
-  border-top: 1px solid var(--color-line);
-  padding-block: 40px 48px;
+.intro {
   display: grid;
-  gap: 14px;
+  gap: 24px;
+  padding-block: clamp(64px, 8vw, 130px) clamp(48px, 5vw, 80px);
 }
-.channel .meta {
-  color: var(--color-mute);
+.paths {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
 }
-.mail {
+.path {
+  display: grid;
+  grid-template-rows: auto auto auto 1fr;
+  gap: 18px;
+  align-content: start;
+  padding-block: clamp(28px, 4vw, 64px);
+  border-top: 1px solid var(--rule);
+}
+.path:first-child {
+  padding-inline-end: clamp(24px, 4vw, 80px);
+}
+.path:last-child {
+  padding-inline-start: clamp(24px, 4vw, 80px);
+  border-inline-start: 1px solid var(--rule);
+}
+.line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 20px;
+}
+.address {
   display: inline-flex;
-  align-items: baseline;
-  gap: 0.3em;
-  justify-self: start;
-  font-family: var(--font-sans);
-  font-stretch: 70%;
-  font-weight: 750;
-  font-size: clamp(36px, 6.6vw, 118px);
-  line-height: 1.05;
-  letter-spacing: -0.02em;
+  align-items: center;
+  min-height: 48px;
+  font-size: clamp(20px, 2vw, 32px);
+  font-weight: 700;
   overflow-wrap: anywhere;
-  transition: color 0.35s;
 }
-.mail span {
-  font-size: 0.4em;
-  transition: transform 0.5s var(--ease-out-expo);
+.address[lang='en'] {
+  font-family: var(--font-sans);
+  font-stretch: 85%;
 }
-.mail:hover {
-  color: var(--color-cyan);
+.address:hover {
+  color: var(--tone);
 }
-.mail:hover span {
-  transform: translate(6px, -6px);
+.line .act {
+  min-width: 92px;
+  align-items: center;
 }
-.desc {
-  color: #c8c5bb;
-  max-width: 480px;
+.extra {
+  align-self: end;
+  display: grid;
+  gap: 6px;
+  justify-items: start;
+  padding-top: 22px;
+  color: var(--soft);
+}
+.extra .address,
+.extra .text-link,
+.extra .act {
+  color: var(--fg);
 }
 .privacy {
+  padding-block: 24px clamp(56px, 6vw, 96px);
   color: var(--color-mute);
-  border-top: 1px solid var(--color-line);
-  padding-top: 24px;
 }
-@media (max-width: 767px) {
-  .mail {
-    font-size: clamp(28px, 9vw, 48px);
+@media (max-width: 800px) {
+  .paths,
+  .path {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .path:first-child,
+  .path:last-child {
+    padding-inline: 0;
+    border-inline-start: 0;
   }
 }
 </style>

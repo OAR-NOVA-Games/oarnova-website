@@ -1,5 +1,5 @@
 // Ambient light over the journey: drifting particles, the golden spark on its orbit and water glints at Origin.
-// Decorative only; ported from the approved prototype. Provisional until the Phase 2 scene effects.
+// Decorative only; the props that link two chapters live in journeyTransit.ts.
 const seed = (i: number) => Math.abs(Math.sin(i * 717.47) * 973.943) % 1
 const TAU = Math.PI * 2
 

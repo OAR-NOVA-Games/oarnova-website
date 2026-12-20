@@ -4,7 +4,7 @@ import { products, type ProductKey } from '~/content/products'
 
 // Six cinematic stops. Server-rendered as ordinary sections; CSS gives each one a sticky scene on a scroll track, and
 // useJourney adds the cross-fades. Reduced motion, short screens and browsers without JavaScript keep plain sections.
-const { t, link, locale, num } = useLocale()
+const { t, link, locale } = useLocale()
 const root = ref<HTMLElement | null>(null)
 const canvas = ref<HTMLCanvasElement | null>(null)
 
@@ -18,7 +18,7 @@ const product = (key: Exclude<ProductKey, 'meepluna'>) => ({
 const chapters = computed(() => {
   const h = t.value.home
   return [
-    { id: 'origin', name: h.journey.origin, label: t.value.footer.rights, title: h.heroLabel, lead: h.tagline, body: h.lead, product: null },
+    { id: 'origin', name: h.journey.origin, label: t.value.footer.rights, title: h.heroLabel, lead: t.value.spark, body: h.lead, product: null },
     { id: 'dooma', name: games.dooma.name[locale.value], ...product('dooma') },
     { id: 'chista', name: games.chista.name[locale.value], ...product('chista') },
     { id: 'yarizan', name: games.yarizan.name[locale.value], ...product('yarizan') },
@@ -31,7 +31,7 @@ const chapters = computed(() => {
       body: h.meepluna.body,
       product: products.meepluna,
     },
-    { id: 'nova', name: h.journey.nova, label: h.journey.nova, title: h.journey.novaTitle, lead: h.tagline, body: '', product: null },
+    { id: 'nova', name: h.journey.nova, label: '', title: h.journey.novaTitle, lead: h.journey.novaLead, body: '', product: null },
   ]
 })
 const art: Record<string, string> = { origin: 'origin', chista: 'chista', yarizan: 'yarizan', tabletop: 'meepluna' }
@@ -56,6 +56,7 @@ const playLabel = computed(() => t.value.home.journey[playing.value ? 'stop' : a
     <div class="overlay">
       <div class="hud">
         <canvas v-show="live && !still" ref="canvas" class="field" aria-hidden="true" />
+        <JourneyTransit />
         <div class="bar">
           <a href="#studio" class="pill skip-studio">{{ t.home.journey.skip }}</a>
           <template v-if="live">
@@ -66,7 +67,6 @@ const playLabel = computed(() => t.value.home.journey[playing.value ? 'stop' : a
               <button type="button" class="pill effects" :aria-label="still ? t.home.journey.move : t.home.journey.still" @click="still = !still">
                 <span aria-hidden="true">{{ still ? '▷' : 'Ⅱ' }}</span>
               </button>
-              <span class="count" aria-hidden="true">{{ num(`0${current + 1} / 0${chapters.length}`) }}</span>
             </span>
           </template>
         </div>
@@ -102,32 +102,22 @@ const playLabel = computed(() => t.value.home.journey[playing.value ? 'stop' : a
         <JourneyBoard v-else-if="c.id === 'dooma'" />
         <div v-else class="orrery">
           <svg viewBox="0 0 100 100" aria-hidden="true">
-            <ellipse cx="50" cy="50" rx="39" ry="35.5" />
-            <ellipse cx="50" cy="50" rx="25" ry="25" />
+            <ellipse class="outer" cx="50" cy="50" rx="39" ry="35.5" />
+            <ellipse class="inner" cx="50" cy="50" rx="25" ry="25" />
           </svg>
           <img class="mark" src="/media/studio/oar-nova-logo-512.webp" width="512" height="512" alt="" loading="lazy" decoding="async" />
-          <NuxtLink v-for="p in chapters.slice(1, 5)" :key="p.id" :to="`${link('/')}#${p.id}`" class="planet" :class="`p-${p.id}`" :aria-label="p.name">
+          <NuxtLink v-for="p in chapters.slice(1, 5)" :key="p.id" :to="`${link('/')}#${p.id}`" class="planet" :class="`p-${p.id}`">
             <img :src="`/media/journey/planet-${p.product!.key}.webp`" width="512" height="512" alt="" loading="lazy" decoding="async" />
+            <span>{{ p.name }}</span>
           </NuxtLink>
         </div>
 
         <div class="text">
-          <p class="meta label">{{ num(`0${i}`) }} / {{ c.label }}</p>
+          <p v-if="c.label" class="meta label">{{ c.label }}</p>
           <component :is="i ? 'h2' : 'h1'" :id="`${c.id}-title`" class="display title">{{ c.title }}</component>
           <p class="lead">{{ c.lead }}</p>
           <p v-if="c.body" class="body">{{ c.body }}</p>
-          <ProductActions v-if="c.product" :product="c.product" :name="c.title">
-            <!-- Until the platform page exists, the planned scope opens in place. -->
-            <details v-if="c.id === 'tabletop' && !c.product.showcase" class="planned">
-              <summary class="act primary">{{ t.home.actions.explore }}</summary>
-              <div class="plan">
-                <p class="meta">{{ t.home.meepluna.plannedTitle }}</p>
-                <ul>
-                  <li v-for="p in t.home.meepluna.planned" :key="p">{{ p }}</li>
-                </ul>
-              </div>
-            </details>
-          </ProductActions>
+          <ProductActions v-if="c.product" :product="c.product" :name="c.title" />
           <div v-else class="actions">
             <a v-if="i" href="#studio" class="act primary">{{ t.home.journey.meet }}</a>
             <NuxtLink :to="link('/games/')" class="act" :class="{ primary: !i }">{{ t.home.explore }}</NuxtLink>
@@ -243,12 +233,8 @@ html[lang='fa'] .body {
   line-height: 1.9;
 }
 .text :deep(.actions) {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
   margin-top: 26px;
 }
-.text :deep(.act),
 .pill {
   display: inline-flex;
   align-items: center;
@@ -256,55 +242,17 @@ html[lang='fa'] .body {
   gap: 8px;
   min-height: 44px;
   padding: 8px 20px;
-  border: 1px solid color-mix(in srgb, currentColor 45%, transparent);
+  border: 1px solid #c0dcff66;
   border-radius: 32px;
+  background: #08121d;
+  color: #fff;
   font: inherit;
   font-size: 14px;
   font-weight: 650;
   line-height: 1.3;
   cursor: pointer;
+  pointer-events: auto;
   transition: background-color 0.25s;
-}
-.text :deep(.act:hover) {
-  background: color-mix(in srgb, currentColor 14%, transparent);
-}
-.text :deep(.act.primary) {
-  background: var(--tone);
-  border-color: var(--tone);
-  color: var(--on-tone);
-}
-.text :deep(.act.primary:hover) {
-  background: color-mix(in srgb, var(--tone) 85%, #fff);
-}
-.c-yarizan .text :deep(.act.primary:hover) {
-  background: color-mix(in srgb, var(--tone) 85%, #000);
-}
-.planned {
-  position: relative;
-}
-.planned summary {
-  list-style: none;
-}
-.planned summary::-webkit-details-marker {
-  display: none;
-}
-.plan {
-  position: absolute;
-  z-index: 2;
-  bottom: calc(100% + 10px);
-  inset-inline-start: 0;
-  width: min(340px, 70vw);
-  padding: 18px 20px;
-  border: 1px solid var(--tone);
-  border-radius: 16px;
-  background: #160a2a;
-}
-.plan ul {
-  margin: 8px 0 0;
-  padding-inline-start: 18px;
-  list-style: disc;
-  font-size: 15px;
-  line-height: 1.6;
 }
 
 .orrery {
@@ -346,6 +294,18 @@ html[lang='fa'] .body {
 .planet:is(:hover, :focus-visible) img {
   transform: scale(1.1);
 }
+.planet span {
+  position: absolute;
+  top: 88%;
+  left: 50%;
+  translate: -50% 0;
+  padding: 2px 12px;
+  border-radius: 14px;
+  background: #060a14d9;
+  font-size: 14px;
+  font-weight: 650;
+  white-space: nowrap;
+}
 .p-dooma {
   left: 11%;
 }
@@ -354,6 +314,10 @@ html[lang='fa'] .body {
 }
 .p-yarizan {
   left: 89%;
+}
+/* Saturn's ring leaves more empty space under this one. */
+.p-tabletop span {
+  top: 76%;
 }
 .p-tabletop {
   width: 33%;
@@ -392,12 +356,6 @@ html[lang='fa'] .body {
   gap: 8px;
   direction: ltr;
 }
-.pill {
-  background: #08121d;
-  border-color: #c0dcff66;
-  color: #fff;
-  pointer-events: auto;
-}
 .pill:hover {
   background: #1a2a3c;
 }
@@ -421,14 +379,6 @@ html[lang='fa'] .pill {
   width: 44px;
   padding: 0;
 }
-.count {
-  padding: 7px 12px;
-  border-radius: 20px;
-  background: #071425;
-  font-size: 12px;
-  letter-spacing: 0.12em;
-  white-space: nowrap;
-}
 /* Without the live stage there is nothing to play: the skip link shows when focused. */
 .journey:not(.live) .skip-studio:not(:focus) {
   opacity: 0;
@@ -448,7 +398,7 @@ html[lang='fa'] .pill {
     inset-inline: 0;
     top: calc(var(--i) * var(--unit));
     height: calc(var(--unit) + 100svh);
-    scroll-margin-top: -24px; /* cancels html { scroll-padding-top } */
+    scroll-margin-top: calc(-1 * var(--header-h) - 24px); /* cancels html { scroll-padding-top } */
   }
   .c-nova {
     height: 100svh;
@@ -469,7 +419,7 @@ html[lang='fa'] .pill {
   .live .chapter:not(.c-origin) {
     top: calc((var(--i) - 1) * var(--unit));
     height: calc(2 * var(--unit) + 100svh);
-    scroll-margin-top: calc(-1 * var(--unit) - 24px);
+    scroll-margin-top: calc(-1 * var(--unit) - var(--header-h) - 24px);
   }
   .live .c-nova:not(.c-origin) {
     height: calc(var(--unit) + 100svh);
@@ -506,8 +456,8 @@ html[lang='fa'] .pill {
   }
   .text {
     width: auto;
-    margin: 0 78px 0 20px;
-    padding-block: 46svh 84px;
+    margin: 46svh 78px 0 20px; /* margin, not padding: the worlds behind it must stay tappable */
+    padding-block: 0 80px;
   }
   .title,
   html[lang='fa'] .title {
@@ -529,15 +479,25 @@ html[lang='fa'] .pill {
     gap: 8px;
   }
   .text :deep(.act) {
-    padding-inline: 16px;
+    padding: 6px 16px;
+    font-size: 14px;
   }
   .orrery {
     left: 42%;
     top: calc(var(--header-h) + 20svh);
     width: min(70vw, 37svh);
   }
+  /* Playback has its own row: it never covers a scene, its text or the orbit. */
   .bar {
-    inset: auto 12px 16px;
+    inset: auto 0 0;
+    min-height: 60px;
+    padding: 8px 12px max(8px, env(safe-area-inset-bottom));
+    background: #070b12;
+    border-top: 1px solid #ecc07a40;
+  }
+  .journey:not(.live) .bar {
+    background: none;
+    border: 0;
   }
   .pill {
     padding-inline: 13px;
@@ -545,9 +505,6 @@ html[lang='fa'] .pill {
   }
   .effects {
     padding: 0;
-  }
-  .count {
-    display: none;
   }
 }
 </style>

@@ -1,60 +1,71 @@
 <script setup lang="ts">
 import { contact, gameList } from '~/content/games'
+import { products } from '~/content/products'
 
-const { t, link, locale, num } = useLocale()
+const { t, link, locale, num, switchPath, other } = useLocale()
+const { cards } = useNews()
 const year = 2026
 </script>
 
 <template>
-  <footer class="footer wrap">
-    <div class="top">
+  <footer class="footer surface">
+    <div class="wrap top">
       <div class="sign">
-        <img src="/media/studio/oar-nova-logo-192.webp" width="192" height="192" alt="OAR NOVA Games" lang="en" loading="lazy" class="logo" />
-        <p>{{ t.footer.line }}</p>
+        <img src="/media/studio/oar-nova-logo-512.webp" width="512" height="512" alt="OAR NOVA Games" lang="en" loading="lazy" class="logo" />
+        <p class="h-item">{{ t.spark }}</p>
       </div>
       <nav class="col" :aria-label="t.footer.games">
         <h2 class="meta">{{ t.footer.games }}</h2>
         <NuxtLink v-for="g in gameList" :key="g.slug" :to="link(`/games/${g.slug}/`)">{{ g.name[locale] }}</NuxtLink>
+        <h2 class="meta second">{{ t.footer.platform }}</h2>
+        <NuxtLink :to="link(products.meepluna.showcase!)">{{ t.home.meepluna.name }}</NuxtLink>
       </nav>
       <nav class="col" :aria-label="t.footer.studio">
         <h2 class="meta">{{ t.footer.studio }}</h2>
-        <NuxtLink :to="link('/about/')">{{ t.nav.about }}</NuxtLink>
+        <NuxtLink :to="link('/about/')">{{ t.home.studio.link }}</NuxtLink>
+        <NuxtLink v-if="cards.length" :to="link('/news/')">{{ t.nav.news }}</NuxtLink>
         <NuxtLink :to="link('/contact/')">{{ t.nav.contact }}</NuxtLink>
       </nav>
-      <div class="col">
+      <div class="col write">
         <h2 class="meta">{{ t.footer.write }}</h2>
         <a :href="`mailto:${contact.info}`" dir="ltr" lang="en">{{ contact.info }}</a>
         <a :href="`mailto:${contact.support}`" dir="ltr" lang="en">{{ contact.support }}</a>
         <a :href="`tel:${contact.phone}`" dir="ltr">{{ num(contact.phoneDisplay) }}</a>
       </div>
+      <div class="parent">
+        <GroupMark />
+      </div>
     </div>
-    <div class="bottom meta">
+    <div class="wrap bottom meta">
       <span>© {{ num(year) }} {{ t.footer.rights }}</span>
-      <a href="#main">{{ t.footer.top }} ↑</a>
+      <NuxtLink :to="switchPath" :hreflang="other" :lang="other" :title="t.switchLabel" class="lang">{{ t.switchTo }}</NuxtLink>
+      <a href="#main">{{ t.footer.top }} <span aria-hidden="true">↑</span></a>
     </div>
   </footer>
 </template>
 
 <style scoped>
 .footer {
-  background: var(--color-ink);
-  border-top: 1px solid var(--color-line);
-  padding-top: 64px;
-  padding-bottom: 32px;
+  --bg: #04070d;
+  border-top: 1px solid var(--rule);
 }
 .top {
   display: grid;
-  grid-template-columns: 1.6fr 1fr 1fr 1.3fr;
-  gap: 40px;
+  grid-template-columns: 1.5fr 1fr 1fr 1.3fr;
+  gap: 48px 40px;
+  padding-block: clamp(56px, 6vw, 96px) 48px;
+}
+.sign {
+  display: grid;
+  gap: 20px;
+  align-content: start;
 }
 .sign p {
-  margin-top: 18px;
-  color: var(--color-mute);
-  max-width: 260px;
+  max-width: 12em;
 }
 .logo {
-  width: 92px;
-  height: 92px;
+  width: 120px;
+  height: 120px;
 }
 .col {
   display: flex;
@@ -63,32 +74,50 @@ const year = 2026
 }
 .col h2 {
   color: var(--color-mute);
-  margin-bottom: 10px;
+  margin-bottom: 6px;
+}
+.col .second {
+  margin-top: 18px;
 }
 .col a {
   min-height: 44px;
   display: inline-flex;
   align-items: center;
-  transition: color 0.3s;
+  font-weight: 550;
+  transition: color 0.25s;
 }
-.col a:hover {
-  color: var(--color-cyan);
+.col a[lang='en'] {
+  font-family: var(--font-sans);
+}
+.footer a:hover {
+  color: var(--color-gold);
+}
+.parent {
+  grid-column: 1 / -1;
+  padding-top: 32px;
+  border-top: 1px solid var(--rule);
 }
 .bottom {
-  margin-top: 56px;
-  padding-top: 24px;
-  border-top: 1px solid var(--color-line);
   display: flex;
-  justify-content: space-between;
-  gap: 16px;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 32px;
+  padding-bottom: 24px;
   color: var(--color-mute);
+}
+.bottom span:first-child {
+  margin-inline-end: auto;
 }
 .bottom a {
   min-height: 44px;
   display: inline-flex;
   align-items: center;
+  gap: 6px;
 }
-@media (max-width: 900px) {
+.lang[lang='fa'] {
+  font-family: Tahoma, 'Segoe UI', system-ui, sans-serif;
+}
+@media (max-width: 1023px) {
   .top {
     grid-template-columns: 1fr 1fr;
   }
@@ -98,10 +127,10 @@ const year = 2026
 }
 @media (max-width: 480px) {
   .top {
-    grid-template-columns: 1fr;
+    gap: 36px 16px;
   }
-  .bottom {
-    flex-direction: column;
+  .write {
+    grid-column: 1 / -1;
   }
 }
 </style>

@@ -1,512 +1,544 @@
 <script setup lang="ts">
-import { organizations, products } from '~/content/products'
+import { gallery } from '#build/news-cards.mjs'
 import { gameSlugs, games, type GameSlug } from '~/content/games'
+import { organizations, products, type ProductKey } from '~/content/products'
 
 definePageMeta({
   validate: (route) => gameSlugs.includes(route.params.slug as GameSlug),
 })
 
 const route = useRoute()
-const { t, link, locale, num } = useLocale()
-const slug = computed(() => route.params.slug as GameSlug)
-const game = computed(() => games[slug.value])
-const product = computed(() => products[slug.value])
-const story = computed(() => t.value.game.stories[slug.value])
-const next = computed(() => games[gameSlugs[(gameSlugs.indexOf(slug.value) + 1) % gameSlugs.length]!])
-const root = ref<HTMLElement | null>(null)
-
-// The hero art is the LCP element on Dooma and Chista pages: let the browser fetch the
-// rendition for the current viewport before it has parsed CSS and fonts.
-const heroArt: Partial<Record<GameSlug, { media: string; srcset: string; sizes: string }[]>> = {
-  dooma: [{ media: 'all', srcset: '/media/dooma/field-480.webp 480w, /media/dooma/field-941.webp 941w', sizes: '(max-width: 767px) 100vw, 44vw' }],
-  chista: [
-    { media: '(max-width: 767px)', srcset: '/media/chista/night-portrait-540.webp 540w, /media/chista/night-portrait-720.webp 720w', sizes: '100vw' },
-    { media: '(min-width: 768px)', srcset: '/media/chista/night-960.webp 960w, /media/chista/night-1920.webp 1920w', sizes: '50vw' },
-  ],
-}
-useHead(() => ({
-  link: (heroArt[slug.value] ?? []).map((a, i) => ({
-    key: `hero-art-${i}`,
-    rel: 'preload' as const,
-    as: 'image' as const,
-    fetchpriority: 'high' as const,
-    media: a.media,
-    imagesrcset: a.srcset,
-    imagesizes: a.sizes,
-  })),
+const { t, link, locale } = useLocale()
+const { cards } = useNews()
+// Fixed for the life of the page: another game is another page instance.
+const slug = route.params.slug as GameSlug
+const game = games[slug]
+const product = products[slug]
+const story = computed(() => t.value.game.stories[slug])
+const related = cards.filter((s) => s.product === slug).slice(0, 3)
+const order: ProductKey[] = ['dooma', 'chista', 'yarizan', 'meepluna']
+const nextKey = order[(order.indexOf(slug) + 1) % order.length]!
+const next = computed(() => ({
+  to: link(products[nextKey].showcase!),
+  name: nextKey === 'meepluna' ? t.value.home.meepluna.name : games[nextKey].name[locale.value],
+  line: nextKey === 'meepluna' ? t.value.home.meepluna.tagline : t.value.home.chapters[nextKey].tagline,
 }))
+const grade = gallery['grade-1'] ?? []
+const root = ref<HTMLElement | null>(null)
+useReveal(root)
 
 useSeo(() => ({
-  title: t.value.seo.game[slug.value].title,
-  description: t.value.seo.game[slug.value].description,
-  path: `/games/${slug.value}/`,
-  image: game.value.ogImage,
+  title: t.value.seo.game[slug].title,
+  description: t.value.seo.game[slug].description,
+  path: `/games/${slug}/`,
+  image: game.ogImage,
   jsonLd: {
     '@context': 'https://schema.org',
     '@type': 'VideoGame',
-    name: game.value.name.en,
-    alternateName: game.value.name.fa,
-    url: game.value.url,
+    name: game.name.en,
+    alternateName: game.name.fa,
+    url: game.url,
     inLanguage: 'fa',
-    description: t.value.seo.game[slug.value].description,
-    author: { '@type': 'Organization', ...organizations[product.value.operator] },
+    description: t.value.seo.game[slug].description,
+    author: { '@type': 'Organization', ...organizations[product.operator] },
   },
 }))
-
-useMotion(root, ({ gsap, compact, intro }) => {
-  const tl = gsap.timeline({ defaults: { ease: 'power4.out' } })
-  if (intro)
-    tl.fromTo('.h-line > span', { yPercent: 110 }, { yPercent: 0, duration: 1.15, stagger: 0.1 }, 0.1)
-      .fromTo('.art', { clipPath: 'inset(100% 0 0 0)' }, { clipPath: 'inset(0% 0 0 0)', duration: 1.3, ease: 'power3.inOut' }, 0)
-      .fromTo('[data-fade]', { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.8, stagger: 0.08, ease: 'power2.out' }, 0.55)
-  if (!compact) {
-    gsap.to('.art-img', { yPercent: 8, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: 0.6 } })
-  }
-  gsap.utils.toArray<HTMLElement>('.reveal').forEach((el) => {
-    gsap.fromTo(
-      el,
-      { opacity: 0, y: 28 },
-      { opacity: 1, y: 0, duration: 0.9, ease: 'power2.out', scrollTrigger: { trigger: el, start: 'top 88%', once: true } },
-    )
-  })
-  gsap.fromTo(
-    '.steps li',
-    { opacity: 0, x: locale.value === 'fa' ? 24 : -24 },
-    { opacity: 1, x: 0, duration: 0.7, stagger: 0.12, ease: 'power2.out', scrollTrigger: { trigger: '.steps', start: 'top 85%', once: true } },
-  )
-})
 </script>
 
 <template>
-  <article ref="root" class="detail" :class="game.slug">
+  <article ref="root" class="detail surface" :class="[slug, `w-${slug}`]">
     <header class="hero">
-      <div class="hero-inner wrap">
-        <div class="hero-copy">
-          <NuxtLink :to="link('/games/')" class="back meta" data-intro data-fade>
-            <span aria-hidden="true">{{ locale === 'fa' ? '→' : '←' }}</span> {{ t.game.back }}
-          </NuxtLink>
-          <p class="meta idx" data-intro data-fade>
-            {{ num(game.index) }} / {{ num('03') }} · <span class="status-chip">{{ t.status[game.status] }}</span>
-          </p>
-          <h1 class="display name">
-            <span class="h-line"
-              ><span data-intro>{{ game.name[locale] }}</span></span
-            >
-            <span class="h-line"
-              ><span class="accent tagline" data-intro>{{ t.home.chapters[game.slug].tagline }}</span></span
-            >
-          </h1>
-          <p class="lead" data-intro data-fade>{{ story.lead }}</p>
+      <ProductArt :product="slug" eager class="art" sizes="(max-width: 900px) 130vw, 100vw" />
+      <div class="wrap hero-inner">
+        <div class="copy">
+          <span class="status-chip" :class="game.status" data-intro>{{ t.status[game.status] }}</span>
+          <h1 class="h-page name" data-intro>{{ game.name[locale] }}</h1>
+          <p class="h-item" data-intro>{{ t.home.chapters[slug].tagline }}</p>
+          <p class="lede" data-intro>{{ story.lead }}</p>
+          <ProductActions :product="product" :name="game.name[locale]" :only="['get', 'download', 'website']" data-intro />
         </div>
-
-        <div class="art" data-intro aria-hidden="true">
-          <img
-            v-if="game.slug === 'dooma'"
-            class="art-img"
-            src="/media/dooma/field-941.webp"
-            srcset="/media/dooma/field-480.webp 480w, /media/dooma/field-941.webp 941w"
-            sizes="(max-width: 767px) 100vw, 44vw"
-            width="941"
-            height="1672"
-            alt=""
-            fetchpriority="high"
-          />
-          <picture v-else-if="game.slug === 'chista'">
-            <source
-              media="(max-width: 767px)"
-              srcset="/media/chista/night-portrait-540.webp 540w, /media/chista/night-portrait-720.webp 720w"
-              sizes="100vw"
-              width="540"
-              height="960"
-            />
-            <img
-              class="art-img"
-              src="/media/chista/night-1920.webp"
-              srcset="/media/chista/night-960.webp 960w, /media/chista/night-1920.webp 1920w"
-              sizes="(max-width: 767px) 100vw, 50vw"
-              width="1920"
-              height="1080"
-              alt=""
-              fetchpriority="high"
-            />
-          </picture>
-          <div v-else class="art-img sheets"><i /><i /><i /></div>
-        </div>
-        <OImg class="hero-logo" :image="game.logo" :alt="game.logoAlt[locale]" :eager="true" sizes="(max-width: 767px) 200px, 280px" data-intro data-fade />
       </div>
     </header>
 
-    <section class="facts-band wrap" :aria-label="t.game.factsTitle">
-      <h2 class="meta band-title">{{ t.game.factsTitle }}</h2>
+    <section class="wrap facts-band" :aria-label="t.game.factsTitle">
       <dl class="facts">
-        <div v-for="f in game.facts[locale]" :key="f.label" class="fact reveal">
+        <div v-for="f in game.facts[locale]" :key="f.label">
           <dt class="meta">{{ f.label }}</dt>
           <dd>{{ f.value }}</dd>
         </div>
       </dl>
     </section>
 
-    <ChistaPromotions v-if="game.slug === 'chista'" />
+    <section v-if="slug === 'dooma'" class="wrap band" aria-labelledby="how-title">
+      <h2 id="how-title" class="h-section" data-reveal>{{ story.howLabel }}</h2>
+      <ol class="moves">
+        <li v-for="(s, i) in story.how" :key="i" data-reveal>
+          <svg viewBox="0 0 120 120" aria-hidden="true">
+            <path class="grid" d="M41 4v112M79 4v112M4 41h112M4 79h112" />
+            <circle class="o" cx="22" cy="22" r="11" />
+            <path class="x" d="M51 13l18 18m0-18l-18 18M13 89l18 18m0-18l-18 18" />
+            <text v-if="i === 0" x="60" y="69" text-anchor="middle">{{ locale === 'fa' ? '؟' : '?' }}</text>
+            <circle v-else class="o" :class="{ fresh: i === 1 }" cx="60" cy="60" r="11" />
+            <template v-if="i === 2">
+              <circle class="o fresh" cx="98" cy="98" r="11" />
+              <path class="win" d="M10 10L110 110" />
+            </template>
+          </svg>
+          <p class="h-item">{{ s }}</p>
+        </li>
+      </ol>
+    </section>
 
-    <section class="story wrap">
-      <div class="story-text">
-        <p v-for="(p, i) in story.story" :key="i" class="reveal" :class="{ first: i === 0 }">{{ p }}</p>
-      </div>
-      <div class="how reveal">
-        <h2 class="meta">{{ story.howLabel }}</h2>
-        <ol class="steps">
-          <li v-for="(s, i) in story.how" :key="i">
-            <span class="display step-n" aria-hidden="true">{{ num(`0${i + 1}`) }}</span>
-            <span>{{ s }}</span>
-          </li>
-        </ol>
+    <section v-else-if="slug === 'chista'" class="question" aria-labelledby="how-title">
+      <div class="wrap band">
+        <p class="h-page ask" data-reveal>{{ t.game.question }}</p>
+        <div data-reveal>
+          <h2 id="how-title" class="h-item">{{ story.howLabel }}</h2>
+          <ul class="asks">
+            <li v-for="(s, i) in story.how" :key="i">{{ s }}</li>
+          </ul>
+        </div>
       </div>
     </section>
 
-    <section class="status wrap" aria-labelledby="status-title">
-      <div class="status-inner reveal">
-        <h2 id="status-title" class="meta">{{ t.game.statusTitle }}</h2>
-        <p class="status-chip">{{ t.status[game.status] }}</p>
-        <p class="note">{{ story.note }}</p>
-        <ProductActions class="store" :product="product" :name="game.name[locale]" :only="['get', 'download']" />
-        <GameLinks :game="game" external-only />
+    <ChistaPromotions v-if="slug === 'chista'" />
+
+    <template v-if="slug === 'yarizan'">
+      <section class="wrap band grade" :class="{ pictured: grade.length }" aria-labelledby="grade-title">
+        <div class="grade-text" data-reveal>
+          <h2 id="grade-title" class="h-section">{{ t.game.yarizan.gradeTitle }}</h2>
+          <p class="prose">{{ t.game.yarizan.gradeBody }}</p>
+          <ul class="points">
+            <li v-for="(s, i) in story.how" :key="i">{{ s }}</li>
+          </ul>
+          <a :href="product.store!.gradeOne" class="act" target="_blank" rel="noopener">
+            <span
+              >{{ t.game.yarizan.gradeLink }}<span class="sr-only"> ({{ t.opensNewTab }})</span> <span aria-hidden="true">↗</span></span
+            >
+            <small v-if="locale !== 'fa'">{{ t.home.persian.other }}</small>
+          </a>
+        </div>
+        <ShotFigure v-for="s in grade" :key="s.src" :shot="s" data-reveal />
+      </section>
+
+      <section class="editions" aria-labelledby="editions-title">
+        <div class="wrap band">
+          <div class="head" data-reveal>
+            <h2 id="editions-title" class="h-section">{{ t.game.yarizan.editionsTitle }}</h2>
+            <p class="prose">{{ t.game.yarizan.editionsBody }}</p>
+          </div>
+          <div v-for="(e, i) in product.editions" :key="e.id" class="edition" :class="{ flip: i % 2 }" data-reveal>
+            <div class="pictures">
+              <ShotFigure v-for="s in gallery[e.id] ?? []" :key="s.src" :shot="s" />
+              <EditionArt v-if="!gallery[e.id]" :edition="e.id" />
+            </div>
+            <div class="edition-text">
+              <h3 class="h-item" lang="fa">{{ e.name }}</h3>
+              <p class="prose">{{ t.game.yarizan.editions[e.id] }}</p>
+              <a :href="e.url" class="text-link" target="_blank" rel="noopener"
+                >{{ t.game.yarizan.editionLink }}<span class="sr-only"> ({{ t.opensNewTab }})</span> <span aria-hidden="true">↗</span></a
+              >
+              <span v-if="locale !== 'fa'" class="meta">{{ t.home.persian.other }}</span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </template>
+
+    <section class="wrap band story">
+      <p class="h-section quiet" data-reveal>{{ story.story[0] }}</p>
+      <p class="prose" data-reveal>{{ story.story[1] }}</p>
+    </section>
+
+    <section v-if="related.length" class="related" aria-labelledby="related-title">
+      <div class="wrap band">
+        <h2 id="related-title" class="h-section">{{ t.game.newsTitle }}</h2>
+        <div class="cards" data-reveal>
+          <StoryCard v-for="s in related" :key="s.slug" :story="s" />
+        </div>
       </div>
     </section>
 
-    <NuxtLink :to="link(`/games/${next.slug}/`)" class="next wrap" :class="next.slug">
-      <span class="meta">{{ t.game.next }} · {{ num(next.index) }}</span>
-      <span class="display next-name"
-        >{{ next.name[locale] }} <span aria-hidden="true">{{ locale === 'fa' ? '←' : '→' }}</span></span
-      >
-    </NuxtLink>
+    <section class="wrap band status" aria-labelledby="status-title">
+      <h2 id="status-title" class="h-item" data-reveal>{{ t.game.statusTitle }}</h2>
+      <div data-reveal>
+        <p class="status-chip" :class="game.status">{{ t.status[game.status] }}</p>
+        <p class="lede">{{ story.note }}</p>
+        <ProductActions :product="product" :name="game.name[locale]" :only="['download', 'support']" />
+        <a :href="game.url" class="text-link" target="_blank" rel="noopener" :data-site="slug"
+          >{{ t.officialSite }}: <span dir="ltr" lang="en">{{ game.host }}</span
+          ><span class="sr-only"> ({{ t.opensNewTab }})</span></a
+        >
+      </div>
+    </section>
+
+    <nav class="after" :aria-label="t.game.next">
+      <div class="wrap">
+        <NuxtLink :to="next.to" class="next">
+          <span class="meta">{{ t.game.next }}</span>
+          <span class="h-section"
+            >{{ next.name }} <span aria-hidden="true">{{ locale === 'fa' ? '←' : '→' }}</span></span
+          >
+          <span>{{ next.line }}</span>
+        </NuxtLink>
+        <div class="back">
+          <NuxtLink :to="link(`/#${slug}`)" class="text-link">{{ t.game.journey }}</NuxtLink>
+          <NuxtLink :to="link('/games/')" class="text-link">{{ t.game.all }}</NuxtLink>
+        </div>
+      </div>
+    </nav>
   </article>
 </template>
 
 <style scoped>
-.detail {
-  --bg: var(--color-ink);
-  --fg: var(--color-cream);
-  --accent: var(--color-cyan);
-  --soft: #c8c5bb;
-}
-.detail.dooma {
-  --bg: var(--color-dooma);
-  --fg: var(--color-dooma-text);
-  --accent: #cfe9ea;
-  --soft: #c4d6d6;
-}
-.detail.chista {
-  --bg: var(--color-chista);
-  --fg: var(--color-chista-text);
-  --accent: var(--color-chista-gold);
-  --soft: #d9d6cc;
-}
-.detail.yarizan {
-  --bg: var(--color-yz-paper);
-  --fg: var(--color-yz-petrol);
-  --accent: var(--color-yz-teal);
-  --soft: #31485a;
-}
-.detail {
-  background: var(--bg);
-  color: var(--fg);
+.dooma {
+  background:
+    linear-gradient(rgb(128 215 255 / 0.05) 1px, transparent 1px) 0 0 / 100% 88px,
+    linear-gradient(90deg, rgb(128 215 255 / 0.05) 1px, transparent 1px) 50% 0 / 88px 100%,
+    var(--bg);
 }
 .hero {
   position: relative;
+  isolation: isolate;
   overflow: hidden;
 }
 .hero-inner {
-  display: grid;
-  grid-template-columns: 1.1fr 0.9fr;
-  gap: 6%;
-  align-items: center;
-  min-height: max(640px, calc(100svh - var(--header-h)));
-  padding-block: 48px 72px;
-  position: relative;
-}
-.back {
-  display: inline-flex;
-  gap: 10px;
-  align-items: center;
-  min-height: 44px;
-  opacity: 0.85;
-}
-.back:hover {
-  opacity: 1;
-}
-.idx {
   display: flex;
   align-items: center;
-  gap: 14px;
-  margin-top: 28px;
+  min-height: min(calc(100svh - var(--header-h)), 860px);
+  padding-block: 56px;
+}
+.copy {
+  display: grid;
+  gap: 18px;
+  justify-items: start;
+  width: min(46%, 640px);
 }
 .name {
-  margin-top: 28px;
-  font-size: clamp(96px, 13vw, 236px);
+  font-size: clamp(64px, 9vw, 150px);
 }
 html[lang='fa'] .name {
-  font-size: clamp(80px, 10vw, 176px);
+  font-size: clamp(54px, 7vw, 116px);
 }
-.h-line {
-  display: block;
-  overflow: hidden;
-  padding-bottom: 0.04em;
-}
-.h-line > span {
-  display: block;
-}
-.tagline {
-  font-size: 0.2em;
-  line-height: 1.15;
-  color: var(--accent);
-}
-html[lang='fa'] .tagline {
-  font-size: 0.24em;
-  line-height: 1.6;
-}
-.lead {
-  margin-top: 32px;
-  max-width: 520px;
-  font-size: clamp(17px, 1.4vw, 20px);
-  line-height: 1.6;
-  color: var(--soft);
+.copy .actions {
+  margin-top: 12px;
 }
 .art {
-  position: relative;
-  height: min(78vh, 720px);
-  overflow: hidden;
-}
-.art-img {
-  width: 100%;
-  height: 112%;
-  margin-top: -6%;
-  object-fit: cover;
-}
-.art picture {
-  display: block;
-  height: 100%;
-}
-.dooma .art {
-  border: 1px solid rgb(92 200 216 / 0.3);
-  mask: linear-gradient(225deg, transparent 40px, #000 40px);
-}
-.chista .art-img {
-  object-position: 62% 40%;
-}
-.sheets {
-  position: relative;
-  margin: 0;
-  height: 100%;
-}
-.sheets i {
   position: absolute;
-  inset: 12% 14%;
-  background: var(--color-yz-sheet);
-  border: 1px solid rgb(6 63 115 / 0.12);
-  box-shadow: 0 30px 60px -30px rgb(6 63 115 / 0.35);
+  inset: 0;
+  z-index: -1;
 }
-.sheets i:nth-child(1) {
-  background: #f6e7c4;
-  transform: rotate(-6deg);
+/* Dooma: the board plays on the far side of the text. */
+.dooma .art {
+  inset-inline-start: 44%;
 }
-.sheets i:nth-child(2) {
-  background: #e4f1ec;
-  transform: rotate(4deg);
+/* Chista: the whole city, with night behind the words. */
+.chista .hero-inner {
+  align-items: flex-end;
 }
-.hero-copy {
-  grid-column: 1;
-  grid-row: 1;
+.chista .art::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(transparent 55%, var(--bg)), linear-gradient(var(--to, 90deg), rgb(5 13 31 / 0.94) 22%, rgb(5 13 31 / 0.55) 52%, transparent 78%);
 }
-.art {
-  grid-column: 2;
-  grid-row: 1;
+html[dir='rtl'] .chista .art::after {
+  --to: -90deg;
 }
-.hero-logo {
-  grid-column: 2;
-  grid-row: 1;
-  align-self: center;
-  justify-self: center;
-  position: relative;
-  z-index: 2;
-  width: min(280px, 60%);
-  height: auto;
-  filter: drop-shadow(0 24px 40px rgb(0 0 0 / 0.35));
+/* YariZan: the book lies on the physical left of its plate, the open wall on the right takes the text. */
+.yarizan .hero-inner {
+  direction: ltr;
+  justify-content: flex-end;
 }
-.yarizan .hero-logo {
-  filter: none;
+.yarizan .copy {
+  direction: ltr;
+  width: min(39%, 600px);
 }
+html[dir='rtl'] .yarizan .copy {
+  direction: rtl;
+}
+.yarizan .art :deep(img) {
+  object-position: left center;
+}
+.yarizan .art::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent 50%, #e7d2b5d9 72%);
+}
+
 .facts-band {
-  border-top: 1px solid color-mix(in srgb, var(--fg) 22%, transparent);
-  padding-block: 40px 56px;
-}
-.band-title {
-  opacity: 0.75;
-  margin-bottom: 20px;
+  padding-block: 34px;
+  border-block: 1px solid var(--rule);
 }
 .facts {
   margin: 0;
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 24px;
+  gap: 24px 32px;
 }
-.fact dt {
-  opacity: 0.75;
-}
-.fact dd {
-  margin: 6px 0 0;
-  font-size: 18px;
-  line-height: 1.4;
-}
-.story {
-  display: grid;
-  grid-template-columns: 1.3fr 1fr;
-  gap: 8%;
-  padding-block: clamp(64px, 8vw, 120px);
-}
-.story-text p {
-  max-width: 620px;
+.facts dt {
   color: var(--soft);
+}
+.facts dd {
+  margin: 4px 0 0;
   font-size: 17px;
+  font-weight: 600;
+  line-height: 1.5;
 }
-.story-text p + p {
-  margin-top: 22px;
-}
-.story-text .first {
-  color: var(--fg);
-  font-size: clamp(22px, 2vw, 30px);
-  line-height: 1.4;
-}
-html[lang='fa'] .story-text .first {
-  line-height: 1.8;
-}
-.how h2 {
-  opacity: 0.75;
-  margin-bottom: 18px;
-}
-.steps {
+
+.moves {
   list-style: none;
-  margin: 0;
+  margin: clamp(36px, 4vw, 64px) 0 0;
   padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: clamp(28px, 5vw, 90px);
 }
-.steps li {
-  display: flex;
-  gap: 22px;
-  align-items: baseline;
-  padding-block: 18px;
-  border-top: 1px solid color-mix(in srgb, var(--fg) 22%, transparent);
-  font-size: 17px;
+.moves li {
+  display: grid;
+  gap: 24px;
+  align-content: start;
 }
-.step-n {
-  font-size: 40px;
-  color: var(--accent);
-  min-width: 1.6em;
+.moves svg {
+  width: min(100%, 300px);
+  direction: ltr;
 }
-.status {
-  padding-bottom: clamp(64px, 8vw, 120px);
+.moves :is(path, circle) {
+  fill: none;
+  stroke-linecap: round;
 }
-.status-inner {
-  border: 1px solid color-mix(in srgb, var(--fg) 30%, transparent);
-  padding: clamp(28px, 4vw, 56px);
+.grid {
+  stroke: #2f7fb8;
+  stroke-width: 2;
+}
+.x {
+  stroke: var(--tone);
+  stroke-width: 5;
+}
+.o {
+  stroke: #d8a35c;
+  stroke-width: 5;
+}
+.o.fresh {
+  stroke: #ffe1a3;
+  filter: drop-shadow(0 0 5px #ffb545);
+}
+.win {
+  stroke: #ffe1a3;
+  stroke-width: 1.5;
+}
+.moves text {
+  fill: #ffe1a3;
+  font: 800 30px var(--font-sans);
+}
+html[lang='fa'] .moves text {
+  font-family: var(--font-fa);
+}
+
+.question {
+  background: linear-gradient(#050d1f, #0a1b3d 60%, #050d1f);
+}
+.question .wrap {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: clamp(40px, 7vw, 130px);
+  align-items: end;
+}
+.ask {
+  color: var(--tone);
+}
+.asks,
+.points {
+  margin: 18px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.asks li {
+  padding-block: 16px;
+  border-top: 1px solid var(--rule);
+  font-size: 18px;
+}
+
+.grade {
+  display: grid;
+  gap: clamp(32px, 5vw, 88px);
+}
+.grade.pictured {
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  align-items: center;
+}
+.grade-text {
   display: grid;
   gap: 18px;
   justify-items: start;
-  max-width: 860px;
 }
-.status-inner h2 {
-  opacity: 0.75;
+.points {
+  margin: 0;
 }
-.note {
-  font-size: clamp(17px, 1.5vw, 21px);
-  line-height: 1.55;
-  max-width: 640px;
-}
-.store {
+.points li {
   display: flex;
-  flex-wrap: wrap;
   gap: 12px;
+  padding-block: 5px;
 }
-.store :deep(.act) {
-  display: inline-flex;
+.points li::before {
+  content: '';
+  flex: none;
+  width: 9px;
+  height: 9px;
+  margin-top: 0.65em;
+  border-radius: 50%;
+  background: var(--tone);
+}
+html[lang='fa'] .points li::before {
+  margin-top: 0.8em;
+}
+.editions {
+  background: #ead9bd;
+}
+.head {
+  display: grid;
+  gap: 14px;
+}
+.edition {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  gap: clamp(28px, 5vw, 88px);
   align-items: center;
-  gap: 8px;
-  min-height: 48px;
-  padding: 10px 22px;
-  border: 1px solid currentColor;
-  font-weight: 650;
+  margin-top: clamp(48px, 6vw, 96px);
 }
-.store :deep(.primary) {
-  background: var(--fg);
-  border-color: var(--fg);
-  color: var(--bg);
+.edition.flip .pictures {
+  order: 1;
 }
-.next {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding-block: 64px 72px;
+.edition.flip {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+}
+.pictures svg {
+  border-radius: 12px;
+}
+.edition-text {
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+}
+.edition-text h3 {
+  font-family: var(--font-fa);
+  font-size: clamp(26px, 2.6vw, 42px);
+  line-height: 1.5;
+}
+
+.story {
+  display: grid;
+  gap: 28px;
+}
+.quiet {
+  max-width: 24em;
+  font-stretch: 88%;
+  font-weight: 600;
+  font-size: clamp(22px, 2.3vw, 36px);
+  letter-spacing: 0;
+  line-height: 1.35;
+  text-wrap: pretty;
+}
+html[lang='fa'] .quiet {
+  font-size: clamp(20px, 1.9vw, 30px);
+  line-height: 1.9;
+}
+.related {
+  border-top: 1px solid var(--rule);
+}
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: 40px 32px;
+  margin-top: 36px;
+}
+.status {
+  display: grid;
+  grid-template-columns: minmax(0, 0.5fr) minmax(0, 1fr);
+  gap: 24px clamp(32px, 6vw, 110px);
+  border-top: 1px solid var(--rule);
+}
+.status > div {
+  display: grid;
+  gap: 16px;
+  justify-items: start;
+}
+.after {
   background: var(--color-ink);
   color: var(--color-cream);
-  border-top: 1px solid var(--color-line);
+  --soft: #c6cad3;
+  --tone: var(--color-gold);
 }
-.next-name {
-  font-size: clamp(64px, 9vw, 160px);
-  transition:
-    color 0.4s,
-    transform 0.6s var(--ease-out-expo);
+.after .wrap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 32px;
+  padding-block: 64px;
 }
-.next:hover .next-name {
-  color: var(--color-cyan);
-  transform: translateX(12px);
+.next {
+  display: grid;
+  gap: 6px;
 }
-html[dir='rtl'] .next:hover .next-name {
-  transform: translateX(-12px);
+.next:hover .h-section {
+  color: var(--tone);
 }
-@media (max-width: 1023px) {
-  .facts {
-    grid-template-columns: repeat(2, 1fr);
-  }
-  .story {
-    grid-template-columns: 1fr;
-  }
+.next span:last-child,
+.next .meta {
+  color: var(--soft);
 }
-@media (max-width: 767px) {
-  .hero-inner {
-    grid-template-columns: 1fr;
+.next .h-section span {
+  color: inherit;
+}
+.back {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 28px;
+}
+@media (max-width: 900px) {
+  .hero-inner,
+  .yarizan .hero-inner {
+    display: block;
     min-height: 0;
-    padding-block: 24px 56px;
+    padding-block: 0 56px;
   }
-  .art {
-    grid-column: 1;
-    grid-row: 1;
-    height: 52vh;
-    margin-inline: calc(var(--gutter) * -1);
+  .copy,
+  .yarizan .copy {
+    width: auto;
   }
-  .hero-logo {
-    grid-column: 1;
-    grid-row: 1;
-    align-self: end;
-    justify-self: start;
-    width: 170px;
-    margin-bottom: -24px;
+  .art,
+  .dooma .art {
+    position: relative;
+    inset: auto;
+    height: min(84vw, 56svh);
+    margin-bottom: 12px;
+    mask-image: linear-gradient(#000 72%, transparent);
   }
-  .yarizan .hero-logo {
-    align-self: center;
-    justify-self: center;
-    margin: 0;
+  .yarizan .art::after,
+  .chista .art::after {
+    display: none;
   }
-  .hero-copy {
-    grid-column: 1;
-    grid-row: 2;
-  }
-  .name {
-    font-size: clamp(76px, 24vw, 120px);
-  }
-  html[lang='fa'] .name {
-    font-size: clamp(68px, 20vw, 100px);
+  .yarizan .art :deep(img) {
+    object-position: 14% center;
   }
   .facts {
+    grid-template-columns: 1fr 1fr;
+  }
+  .moves,
+  .question .wrap,
+  .grade.pictured,
+  .edition,
+  .edition.flip,
+  .status {
     grid-template-columns: 1fr;
-    gap: 16px;
+  }
+  .edition.flip .pictures {
+    order: 0;
+  }
+  .moves svg {
+    width: 200px;
   }
 }
 </style>

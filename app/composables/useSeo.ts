@@ -6,6 +6,8 @@ interface SeoInput {
   /** Locale-neutral path with trailing slash, e.g. "/games/dooma/". Omit for pages that must not be indexed. */
   path?: string
   image?: string
+  /** Publication time of an article; everything else is a website page. */
+  published?: string
   jsonLd?: Record<string, unknown>
 }
 
@@ -35,7 +37,8 @@ export function useSeo(input: () => SeoInput) {
     description: () => input().description,
     ogTitle: () => input().title,
     ogDescription: () => input().description,
-    ogType: 'website',
+    ogType: () => (input().published ? 'article' : 'website'),
+    articlePublishedTime: () => input().published,
     ogSiteName: 'OAR NOVA Games Studio',
     ogLocale: () => (locale.value === 'fa' ? 'fa_IR' : 'en_US'),
     ogLocaleAlternate: () => (locale.value === 'fa' ? 'en_US' : 'fa_IR'),

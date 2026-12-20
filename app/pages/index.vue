@@ -36,7 +36,8 @@ useSeo(() => ({
 <template>
   <div>
     <JourneyStage />
-    <HomeBelief />
+    <HomeStudio />
+    <HomeLatest />
     <HomeContact />
   </div>
 </template>

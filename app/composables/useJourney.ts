@@ -1,5 +1,6 @@
 import type { Ref } from 'vue'
 import { drawField } from '~/utils/journeyField'
+import { createTransit, windowClip } from '~/utils/journeyTransit'
 
 /** Same condition as the track layout in JourneyStage.vue. Everything else gets ordinary, unpinned sections. */
 export const JOURNEY_TRACK = '(prefers-reduced-motion: no-preference) and (min-height: 600px) and (scripting: enabled)'
@@ -73,7 +74,7 @@ export function useJourney(root: Ref<HTMLElement | null>, canvas: Ref<HTMLCanvas
     media.add(JOURNEY_TRACK, () => {
       const scenes = gsap.utils.toArray<HTMLElement>('.scene', el)
       const texts = scenes.map((s) => s.querySelector<HTMLElement>('.text')!)
-      const orrery = el.querySelector<HTMLElement>('.orrery')!
+      const transit = createTransit(el)
       // Read by Nuxt's scrollBehavior for same-page hash links (nuxt/dist/pages/runtime/router.options); not in its types.
       const behavior = useRouter().options as { scrollBehaviorType?: ScrollBehavior }
       const previousBehavior = behavior.scrollBehaviorType
@@ -82,22 +83,30 @@ export function useJourney(root: Ref<HTMLElement | null>, canvas: Ref<HTMLCanvas
       let flight: gsap.core.Tween | undefined
       let painted = 0
 
-      // Dooma's board assembles while Origin hands over, then tilts away towards Chista. One timeline unit = one chapter.
+      // The spark draws the grid, then Dooma's board assembles on it while Origin hands over, then tilts away towards Chista. One timeline unit = one chapter.
       const board = gsap
         .timeline({ paused: true, defaults: { ease: 'power2.out' } })
         .set('.board', { rotationY: 0 }, 0)
         .fromTo('.board', { rotationX: 72, rotationZ: -35, scale: 0.54 }, { rotationX: 35, rotationZ: -11, scale: 1, duration: 0.48 }, 0.34)
-        .fromTo('.tile', { z: 12, scale: 0.12, opacity: 0 }, { z: 2, scale: 1, opacity: 1, stagger: 0.018, duration: 0.16 }, 0.32)
+        .set('.trace', { opacity: 1 }, 0.26)
+        .fromTo('.trace path', { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.26, stagger: 0.008, ease: 'power1.inOut' }, 0.27)
+        .to('.trace', { opacity: 0, duration: 0.16 }, 0.68)
+        .fromTo('.tile', { z: 12, scale: 0.12, opacity: 0 }, { z: 2, scale: 1, opacity: 1, stagger: 0.018, duration: 0.16 }, 0.4)
         .fromTo('.piece', { z: 210, opacity: 0, rotationZ: 30 }, { z: 4, rotationZ: 0, opacity: 1, stagger: 0.043, duration: 0.125, ease: 'bounce.out' }, 0.57)
         .to('.board', { rotationZ: 12, rotationX: 52, scale: 0.86, duration: 0.56, ease: 'power1.inOut' }, 1.02)
 
       // How each chapter opens over the one before it (from the approved prototype).
+      const stage = scenes[0]!
+      const ringAt = () => {
+        const p = transit.place()
+        return `${p.x + 441 * p.k}px ${p.y + 455 * p.k}px`
+      }
       const reveal = [
         (v: number) => `circle(${v * 104}% at 31% 49%)`,
         (v: number) => `ellipse(${v * 105}% ${v * 130}% at 30% 34%)`,
-        (v: number) => `inset(${32 * (1 - v)}% ${70 * (1 - v)}% ${64 * (1 - v)}% ${27 * (1 - v)}% round ${(1 - v) * 12}%)`,
+        (v: number) => windowClip(stage.offsetWidth, stage.offsetHeight, transit.place(), v),
         (v: number) => `polygon(0 0, ${150 * v}% 0, ${150 * v - 50}% 100%, 0 100%)`,
-        (v: number) => `circle(${v * 110}% at 28% 22%)`,
+        (v: number) => `circle(${v * 115}% at ${ringAt()})`,
       ]
 
       function draw() {
@@ -115,8 +124,7 @@ export function useJourney(root: Ref<HTMLElement | null>, canvas: Ref<HTMLCanvas
           texts[j]!.style.opacity = String(1 - smooth((Math.abs(j - t) - 0.22) / 0.27))
           texts[j]!.style.transform = `translateY(${clamp((j - t + 1) / 2) * 46 - 23}%)`
         })
-        const arrive = smooth((t - last + 0.61) / 0.56)
-        orrery.style.transform = `translate(-50%, -50%) scale(${0.6 + 0.4 * arrive})`
+        transit.draw(t)
       }
 
       function tick() {
@@ -191,7 +199,8 @@ export function useJourney(root: Ref<HTMLElement | null>, canvas: Ref<HTMLCanvas
         gsap.ticker.remove(tick)
         behavior.scrollBehaviorType = previousBehavior
         live.value = false
-        for (const n of [...scenes, ...texts, orrery]) n.removeAttribute('style')
+        for (const n of [...scenes, ...texts]) n.removeAttribute('style')
+        transit.reset()
         nextTick(locate)
       }
     })

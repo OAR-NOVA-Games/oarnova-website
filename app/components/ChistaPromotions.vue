@@ -6,7 +6,7 @@ import type { PublicPromotion } from '~/content/promotions'
 
 const { t, locale } = useLocale()
 const state = usePromotions()
-const copied = ref<string | null>(null)
+const { copied, copy } = useCopy()
 const gameUrl = games.chista.url
 
 const formatter = computed(
@@ -17,19 +17,6 @@ const when = (iso: string) => formatter.value.format(new Date(iso))
 const titleOf = (p: PublicPromotion) => (locale.value === 'en' && p.title.en ? { text: p.title.en, lang: 'en' } : { text: p.title.fa, lang: 'fa' })
 const descriptionOf = (p: PublicPromotion) =>
   locale.value === 'en' && p.description.en ? { text: p.description.en, lang: 'en' } : p.description.fa ? { text: p.description.fa, lang: 'fa' } : null
-
-async function copy(code: string) {
-  try {
-    await navigator.clipboard.writeText(code)
-    copied.value = code
-    setTimeout(() => {
-      if (copied.value === code) copied.value = null
-    }, 2500)
-  } catch {
-    // Clipboard blocked: the code stays selectable on screen.
-    copied.value = null
-  }
-}
 </script>
 
 <template>
@@ -39,7 +26,7 @@ async function copy(code: string) {
     aria-labelledby="promos-title"
     data-testid="chista-promotions"
   >
-    <h2 id="promos-title" class="meta">{{ t.promotions.title }}</h2>
+    <h2 id="promos-title" class="h-section">{{ t.promotions.title }}</h2>
     <p v-if="state.status === 'unavailable'" class="note" data-testid="promotions-unavailable">
       {{ t.promotions.unavailable }}
       <a :href="gameUrl" target="_blank" rel="noopener"
@@ -95,7 +82,7 @@ async function copy(code: string) {
 }
 .note a,
 .open {
-  color: var(--accent);
+  color: var(--tone);
   text-decoration: underline;
   text-underline-offset: 0.25em;
 }
@@ -112,7 +99,7 @@ async function copy(code: string) {
   gap: 10px;
   align-content: start;
   padding: 22px;
-  border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+  border: 1px solid color-mix(in srgb, var(--tone) 45%, transparent);
   border-radius: 14px;
   background: color-mix(in srgb, var(--bg) 85%, #000);
 }
@@ -132,8 +119,8 @@ async function copy(code: string) {
   font-size: 0.8rem;
 }
 .chip.live {
-  border-color: var(--accent);
-  color: var(--accent);
+  border-color: var(--tone);
+  color: var(--tone);
 }
 .desc,
 .dates,
@@ -152,7 +139,7 @@ async function copy(code: string) {
 }
 .code code {
   padding: 6px 12px;
-  border: 1px dashed var(--accent);
+  border: 1px dashed var(--tone);
   border-radius: 8px;
   font-size: 1.1rem;
   font-weight: 700;
@@ -162,7 +149,7 @@ async function copy(code: string) {
 .copy {
   min-height: 44px;
   padding-inline: 16px;
-  border: 1px solid var(--accent);
+  border: 1px solid var(--tone);
   border-radius: 999px;
   background: transparent;
   color: var(--fg);
@@ -170,12 +157,12 @@ async function copy(code: string) {
   cursor: pointer;
 }
 .copy:hover {
-  background: color-mix(in srgb, var(--accent) 18%, transparent);
+  background: color-mix(in srgb, var(--tone) 18%, transparent);
 }
 .copy:focus-visible,
 .open:focus-visible,
 .note a:focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--tone);
   outline-offset: 3px;
 }
 .open {
