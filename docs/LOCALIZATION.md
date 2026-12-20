@@ -6,7 +6,8 @@
 | `<html>`   | `lang="en" dir="ltr"`        | `lang="fa" dir="rtl"`                                |
 | Copy       | `app/content/copy.ts` → `en` | same file → `fa` (typed as `Copy`, must match shape) |
 | Game facts | `games.ts` → `facts.en`      | `facts.fa`                                           |
-| Font       | Archivo / Instrument Serif   | Vazirmatn                                            |
+| News       | entry → `en`                 | same entry → `fa`, same slug, both required          |
+| Font       | Archivo                      | Vazirmatn                                            |
 | Digits     | Latin                        | Persian (`useLocale().num`)                          |
 
 - Every page exists in both languages and is prerendered (`scripts/routes.mjs`).
@@ -17,6 +18,8 @@
 - RTL is handled with logical CSS properties (`inset-inline`, `padding-inline-start`, …). Directional
   arrows switch (`→`/`←`); logos, the orbit and Dooma geometry are not mirrored.
 - Latin strings inside Persian (e-mail addresses, game hosts, the studio wordmark) carry `dir="ltr"`/`lang="en"`.
+- Product names keep their official script: «سرزمین ترکیب‌ها» stays Persian in English text. Links to Persian-only pages are
+  labelled on English pages ("Persian storefront").
 - Tests: `tests/unit/copy.test.ts` (shape parity, no empty strings, Persian script, banned claims),
   `tests/e2e/navigation.spec.ts` (switch preserves page, back/forward), `pages.spec.ts` (lang/dir per route).
 

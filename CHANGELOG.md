@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- Whole site redesigned in the direction of the journey: new header, footer, 404, studio, games, product and contact pages.
+- The journey's chapters are linked by moving props (grid, star, window, paper plane, orbit) that follow the scroll position.
+- New `/platforms/meepluna/` page. Meepluna stays in development, with no way to play and no external link.
+- YariZan: Grade 1 edition, three separate games, support link; links to Persian pages are labelled on English pages.
+- News: archive, stories, homepage section and related stories, built from `content/news`. Hidden until a story is published.
+- OAR NOVA Group is introduced on the studio page and named in the footer.
+- Contact details have copy buttons.
+- Fixed: a key or tap while the page was starting after a refresh could throw the visitor back to the URL's hash, and Safari
+  always did so.
 - Homepage: six-chapter cinematic journey (Origin, Dooma, Chista, YariZan, Meepluna, Nova) with orbital navigation, optional
   playback and a "Skip to studio" link. Reduced motion, short screens and browsers without JavaScript get plain sections.
 - Product registry `app/content/products.ts`: type, operator, lifecycle, destinations, visibility and typed actions. The

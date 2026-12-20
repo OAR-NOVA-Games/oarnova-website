@@ -62,6 +62,12 @@ at 512 px, orbit icons at 112 px. The direction is approved by the owner; the pl
 provisional**. Layered final artwork and a written publication approval per file are still open. Sources, transforms and
 checksums are in the manifest. Re-import only this set with `node scripts/import-assets.mjs <export-root> worlds`.
 
+### OAR NOVA Group and Meepluna (4 files)
+
+From the two brand kits version 1.0 (kept outside Git): `/media/group/horizontal.svg` and `fa-horizontal.svg` (Group lockup on
+dark, footer and about page), `/media/meepluna/horizontal.svg` (platform lockup on dark), all byte-identical, and
+`/media/og/meepluna.jpg` (share card, re-encoded). The kits themselves, letterheads and guides are never published.
+
 ## Reviewed and deliberately NOT published
 
 | Candidate                                                                         | Reason                                                                                                                                         | Needed to use it                                                                         |
@@ -69,6 +75,7 @@ checksums are in the manifest. Re-import only this set with `node scripts/import
 | Dooma `images/Banner.png`                                                         | Carries a "download now" call to action and Google Play / Cafe Bazaar badges. Publishing it would claim availability that does not exist.      | A marketing render without store badges, or explicit owner approval once the game ships. |
 | Dooma `images/Loading Screen.png`, `images/Logo Variants.png`                     | Composition studies; the Dooma visual identity kit is "ready for Art Director review, not artistically approved".                              | Art Director approval.                                                                   |
 | YariZan `docs/Images/phase4-premium/*` (incl. `20-home-1440.png`)                 | Development screenshots of the storefront showing prices and phone numbers; the brief marks them "development capture, owner review required". | Owner-approved, customer-safe screenshots.                                               |
+| YariZan `apps/web/public/products/*` @ `8bd5eb7` (game screens)                   | Real screens of the released games, used only in the local preview build from outside this repository. The earlier exclusion still stands.     | Owner approval per screen, then import through the manifest ([NEWS.md](NEWS.md)).        |
 | YariZan `docs/YariZan_Brand_Kit_v1/07_Banner/Persian Kids Learning Adventure.png` | Not listed in the brand kit README (folders 01–06 are documented); contains product claims.                                                    | Owner confirmation that the banner is approved for public marketing.                     |
 | Chista Core asset                                                                 | Marked provisional in `docs/brand/README.md`.                                                                                                  | Final Core pack.                                                                         |
 

@@ -10,11 +10,15 @@
 3. **Statuses** — Dooma, Chista and Meepluna "In development"; YariZan "Released" (since 2026-12-20). "Get" and
    "Download" exist only for YariZan and lead to its own site.
 
-## Homepage journey (Phase 1)
+## Before the redesign is released
 
-- Scene plates are provisional flattened art; parallax and scene effects need layered files.
-- Meepluna has no page and no external link. Its site answered 404 on 2026-12-20; the planned scope opens in place.
-- The YariZan site is in Persian only, so its links lead English visitors to a Persian page.
+- Scene plates are provisional flattened art. [MOTION.md](MOTION.md) lists the layers needed; the owner's written publication
+  approval per file is open.
+- The introduction of OAR NOVA Group and its wording need the owner's confirmation.
+- News is empty: drafts and the YariZan screenshots in them are reviewed outside this repository until approved. Without
+  approved screenshots the YariZan page shows illustrations only.
+- Meepluna's site answered 404 on 2026-12-20, so nothing links to it.
+- The YariZan site is in Persian only, so links from English pages are labelled.
 - The Mobile Lighthouse figures below predate the journey and must be measured again before release.
 
 ## Technical

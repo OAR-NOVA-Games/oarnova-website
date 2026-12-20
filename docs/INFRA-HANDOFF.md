@@ -24,7 +24,7 @@ Produced by `npm ci && npm run generate && npm run check:dist && npm run artifac
 (draft GitHub Release from a tag). Builds are reproducible: CI rebuilds from scratch and
 requires a byte-identical archive.
 
-Contents: `index.html` + `<route>/index.html` for 14 routes (EN at `/`, FA under `/fa/`),
+Contents: `index.html` + `<route>/index.html` for 16 routes, more with published news (EN at `/`, FA under `/fa/`),
 `404.html`, `fa/404.html`, `_nuxt/*` (content-hashed JS/CSS/fonts), `media/*`,
 `sitemap.xml`, `robots.txt`, `version.json`, `_payload.json` files.
 LF line endings only (checked), no symlinks, no executables.

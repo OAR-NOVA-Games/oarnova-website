@@ -1,0 +1,44 @@
+# News
+
+Stories are JSON files in `content/news/`, one per story, named `<slug>.json`. `scripts/news.mjs` loads and validates them
+and decides which are public. Routes, navigation, prerendering, sitemap, related stories, output checks and tests all read
+that one list. With an empty list the site has no News: no link, no route, no homepage section.
+
+## Entry
+
+| Field                | Rule                                                                                                                                                                                                                              |
+| -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `slug`               | Lowercase words with hyphens. Shared by both languages. Never change it after publication                                                                                                                                         |
+| `status`             | `draft` or `published`                                                                                                                                                                                                            |
+| `category`           | `studio`, `releases`, `development`, `events`, `gameplay`                                                                                                                                                                         |
+| `product`, `edition` | Optional. A key of `app/content/products.ts`, and one of its editions                                                                                                                                                             |
+| `publishedAt`        | Required when published: the real editorial publication time with an offset, e.g. `2026-12-28T10:00:00+03:30`. It is not a product release date                                                                                   |
+| `title`, `deck`      | `{ "en": …, "fa": … }`                                                                                                                                                                                                            |
+| `cover`              | `src` (1600×900), `small` (640×360), `share` (1200×630), `width`, `height`, bilingual `alt`                                                                                                                                       |
+| `body.en`, `body.fa` | Same sequence of blocks in both: `{type:"p",text}`, `{type:"h2",text}`, `{type:"list",items}`, `{type:"figure",src,width,height,alt,caption}`. Plain text only; a Latin or Persian name inside a sentence is marked automatically |
+
+An entry that is incomplete, unpublished, scheduled for later, uses preview media or repeats a slug is left out and named in
+the build log. A static site does not publish by itself: a scheduled story appears with the first build after its time.
+
+## Review before publication
+
+This repository is public, so **drafts and unapproved images never go into it**, not even on a branch. Keep them in a folder
+outside: `news/*.json`, `media/**` (referenced as `/media/preview/…`) and optionally `gallery.json` (product screenshots).
+
+```bash
+npm run generate:preview -- <folder>            # .output-preview/public
+node scripts/serve.mjs 4174 .output-preview/public
+```
+
+The preview build has its own folders, shows a preview label on every draft, has no dates on them and is `noindex`.
+`check-dist` fails a release that contains a draft or preview media, and `artifact` refuses a preview build. No URL
+parameter turns the preview on.
+
+## Publish
+
+1. The owner approves the text in both languages and the publication rights of every image.
+2. Add the images to `public/media/news/` through `scripts/import-assets.mjs`, so the manifest records source and status.
+3. Copy the JSON to `content/news/<slug>.json`, point it to the new paths, set `status` and `publishedAt`.
+4. `npm run generate && npm run check:dist`, then the usual pull request.
+
+`npm run test:news` builds the site with 1, 3 and 4 fixture stories and runs browser tests on them.

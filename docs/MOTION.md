@@ -15,7 +15,8 @@ sticky scenes, and only its ambient light loops; a button next to the chapter co
 - Below 768 px (`compact`) scrubbed parallax is skipped and offsets are reduced.
 - Scroll position: ScrollTrigger would reset `history.scrollRestoration` to `auto` after every refresh, and vue-router
   saves positions only under `manual`. `useMotion` pins `manual` inside the site and hands `auto` back on `pagehide`;
-  `app/router.options.ts` stops Nuxt from jumping to the URL's hash after a refresh. Back and refresh keep the place.
+  `app/router.options.ts` stops Nuxt from jumping to the URL's hash after a refresh, and keeps the place in
+  `sessionStorage` for Safari, which would go to the hash by itself. Back and refresh keep the place.
 - After `document.fonts.ready`, `ScrollTrigger.refresh()` recomputes positions once.
 
 ## Homepage journey (`JourneyStage.vue`, `useJourney.ts`)
@@ -36,11 +37,40 @@ Six chapters: Origin, Dooma, Chista, YariZan, Meepluna (`#tabletop`), Nova (`#no
 - `JOURNEY_TRACK` in `useJourney.ts` and the media query in `JourneyStage.vue` must stay identical.
 - Playback is opt-in, 5.5 s per chapter. Wheel, touch, pointer, keys, focus, hovering a chapter's actions, a hidden
   tab, "Skip to studio" and route changes end it.
-- Tabbing to a link in an off-screen chapter scrolls that chapter in. Focus is never moved by script.
+- Tabbing to a link in an off-screen chapter scrolls that chapter in. Focus is moved by script only by "Skip to studio".
 - The canvas (`utils/journeyField.ts`) is decorative, capped at about 30 fps and DPR 1.6, and idle when the journey is
   off screen or the tab is hidden.
-- **Provisional (Phase 1):** Origin, Chista, YariZan and Meepluna are flat plates with a reveal. Only Dooma's board has
-  its own scroll timeline.
+
+### Links between chapters (`utils/journeyTransit.ts`, `JourneyTransit.vue`)
+
+| From, to            | What moves                                                                                         |
+| ------------------- | -------------------------------------------------------------------------------------------------- |
+| Origin to Dooma     | The spark draws the board's grid lines                                                             |
+| Dooma to Chista     | The board's sixteen crossings rise and settle on the sixteen corners of the star above the dome    |
+| Chista to YariZan   | One window lights up and the book scene opens out of it                                            |
+| YariZan to Meepluna | A separate paper plane flies its path; its edge becomes the edge of the top card                   |
+| Meepluna to Nova    | The ring on the table opens into the orbit around the emblem, with four links back to the chapters |
+| Nova to the studio  | The last gold arc becomes the horizon line of the studio section; pinning ends before it           |
+
+These are independent SVG and HTML shapes over the plates. Every position is a function of the scroll position, so scrolling
+back runs them backwards, and nothing is visible at a chapter's stop. No plate is warped, moved or given fake parallax. The
+shapes are aligned to pixel coordinates of the current 1672×941 plates; replacing a plate means updating the constants at the
+top of `journeyTransit.ts` (an E2E test checks the lit window).
+
+### Artwork still needed
+
+The plates are flattened concept art, so only the shapes above move on their own. Real depth needs the layers below, each
+bottom-centre anchored on the same 3344×1882 canvas, with the area behind a removed object painted in.
+
+| Scene    | Layers (WebP or AVIF, sRGB)                                                                        | Alpha              | Anchor and crop                                                             | Intended motion                         |
+| -------- | -------------------------------------------------------------------------------------------------- | ------------------ | --------------------------------------------------------------------------- | --------------------------------------- |
+| All      | Portrait version 1440×2560                                                                         | no                 | Subject in the upper 58%, calm area below for text                          | none                                    |
+| Origin   | Spark and glow, reflection, haze                                                                   | yes, glow additive | Spark centre; reflection mirrored on the horizon                            | Glow breathes, haze drifts a few pixels |
+| Dooma    | Board without pieces, each piece separately, light edge                                            | yes                | Grid corners as coordinates                                                 | Pieces settle one by one                |
+| Chista   | Sky, star, dome, city front, window lights                                                         | yes                | Star centre (546, 124) and window (566–614, 445–586) in current coordinates | Three depths, windows light in turn     |
+| YariZan  | Book, pop-up mountains, trees and clouds, **page without the printed plane**, plane seen from side | yes                | Plane nose direction and start point (866, 312)                             | Pop-ups rise, the plane leaves the page |
+| Meepluna | Table, ring of light, cards, dice and pieces, moon                                                 | yes, ring additive | Ring ellipse centre (441, 455), radii 281 × 74, turned 20.5°                | Cards slide, ring lifts off             |
+| Nova     | Emblem without background (vector), four planets at 1024                                           | yes                | Square, centred                                                             | Planets orbit, emblem stays still       |
 
 ## No-JS, phones and failure fallback
 
@@ -53,14 +83,13 @@ so first paint and LCP do not wait for JavaScript; components skip their entranc
 
 ## Choreography
 
-| Section            | Mechanism                                                                                                                               | Rule                        |
-| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------- | --------------------------- |
-| Journey            | cross-fade with one clip shape per chapter; Dooma board: tilt, tiles, pieces (`bounce.out`), then tilts away                            | Scroll position, reversible |
-| Belief             | lines rise, underline under the key word drawn last                                                                                     | Once                        |
-| Contact            | lines rise                                                                                                                              | Once                        |
-| Inner pages        | masked title rise + fades; games index rows wipe in; detail art clip reveal + parallax; step list slides from reading start (RTL aware) | Once                        |
-| Micro-interactions | nav underline origin follows reading direction; CTA rule contracts and arrow nudges; menu bars morph                                    | CSS transitions             |
-| Page transitions   | CSS opacity/translate (`page` transition, out-in)                                                                                       | Disabled by reduced motion  |
+| Section            | Mechanism                                                                                                    | Rule                        |
+| ------------------ | ------------------------------------------------------------------------------------------------------------ | --------------------------- |
+| Journey            | cross-fade with one clip shape per chapter; Dooma board: tilt, tiles, pieces (`bounce.out`), then tilts away | Scroll position, reversible |
+| Links              | spark, crossings, window, plane, ring (see above)                                                            | Scroll position, reversible |
+| Inner pages        | `useReveal`: heading and art fade and rise by a few pixels                                                   | Once                        |
+| Micro-interactions | nav underline origin follows reading direction; CTA rule contracts and arrow nudges; menu bars morph         | CSS transitions             |
+| Page transitions   | CSS opacity/translate (`page` transition, out-in)                                                            | Disabled by reduced motion  |
 
 Animated properties are transforms, opacity and clip-path only; images have intrinsic sizes, so motion
 causes no layout shift.

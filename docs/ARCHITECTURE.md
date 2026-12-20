@@ -9,6 +9,7 @@ prerendered `_payload.json` files for client-side navigation.
 
 ```
 content (typed TS)  ─┐
+news (JSON)         ─┤
 copy EN/FA          ─┼─> Vue pages/components ─> nuxt generate ─> scripts/postbuild.mjs ─> .output/public ─> artifact
 media + manifest    ─┘                                               (404s, CSP, sitemap)
 ```
@@ -18,8 +19,9 @@ media + manifest    ─┘                                               (404s, 
 - Pages live once in `app/pages/`. The `pages:extend` hook in `nuxt.config.ts` clones every route
   under `/fa/` (`fa-<name>`). Locale is derived from the path (`useLocale`), never from a cookie or
   `Accept-Language`, so URLs are stable and shareable.
-- All routes are listed in `scripts/routes.mjs` (shared by Nuxt prerender, sitemap, checks and tests).
-  Canonical URLs use a trailing slash.
+- All routes are listed in `scripts/routes.mjs` (shared by Nuxt prerender, sitemap, checks and tests): 16 without news,
+  plus `/news/` and one page per story in both languages ([NEWS.md](NEWS.md)). Canonical URLs use a trailing slash.
+- `/platforms/meepluna/` is a platform page. Meepluna is never part of `gameSlugs`.
 - Unknown paths: `app/pages/[...slug].vue` (static server) and `app/error.vue` (client navigation)
   render the same `NotFound` view. Build-time copies become `/404.html` and `/fa/404.html`.
 
@@ -49,6 +51,17 @@ States are changed by hand after verification; builds never probe the network. `
 external links from this file, so an unapproved destination fails the build. The registry holds public facts only: this
 repository is public, and unannounced organizational plans do not belong here.
 
+YariZan additionally lists its `editions` (a grade package and separately sold games) and `site.language`, so actions that lead
+to a page in another language say so before the visitor leaves.
+
+## Build lanes
+
+| Build    | Command                                | Output             | Contains                               |
+| -------- | -------------------------------------- | ------------------ | -------------------------------------- |
+| Release  | `npm run generate`                     | `.output/`         | Published stories only                 |
+| Preview  | `npm run generate:preview -- <folder>` | `.output-preview/` | Also drafts and media from outside Git |
+| Fixtures | `npm run test:news`                    | `.output-fixture/` | Test stories                           |
+
 ## Determinism
 
 `buildId` is the git commit SHA, `version.json` uses commit time, and `scripts/artifact.mjs` creates a
@@ -65,4 +78,4 @@ on the client only (separate chunk) by `useMotion`. The site is complete without
   smaller and gives exact control over static routes, `lang`/`dir` and hreflang.
 - **No `@nuxt/image`.** Derivatives are produced once by `scripts/import-assets.mjs` (sharp) and
   committed with checksums; nothing is transformed at build or request time.
-- **No CMS / database.** Content changes are code review changes.
+- **No CMS / database.** Content changes are code review changes; news entries are JSON files.

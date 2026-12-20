@@ -15,6 +15,8 @@ Target: WCAG 2.1 AA.
 | External links | New tab announced in visually hidden text                                                                                                                    | review                            |
 | Contrast       | Tokens chosen for ≥ 4.5:1 body text; decorative numerals adjusted where axe flagged                                                                          | axe (all pages, desktop + mobile) |
 | Motion         | Reduced motion disables GSAP, transitions and the scroll cue; nothing depends on animation                                                                   | `motion.spec.ts`                  |
+| Copy buttons   | Announced through a live region; the address itself is a `mailto:`/`tel:` link                                                                               | `links.spec.ts`                   |
+| Persian pages  | Links from English pages to Persian-only pages say so in visible text                                                                                        | `links.spec.ts`                   |
 | Without JS     | Full content visible                                                                                                                                         | `motion.spec.ts`                  |
 
 Automated: `tests/e2e/a11y.spec.ts` runs axe-core (wcag2a/aa, wcag21a/aa) on every EN/FA page and both

@@ -6,6 +6,8 @@
 | Asset integrity    | `npm run check:assets`                                                  | Every file in `public/media` is in the manifest with matching SHA-256 and provenance fields                                                                                                                                      |
 | Static output      | `npm run generate && npm run check:dist`                                | All routes + both 404s exist; lang/dir, title, description, single h1, canonical, hreflang, og:image; no executable inline scripts; every local reference resolves; only allowed external URLs and mailto; LF only; sitemap size |
 | E2E (Playwright)   | `npm run test:e2e`                                                      | Runs against `.output/public` through `scripts/serve.mjs` (production CSP header, 308 slash redirect, real 404s) in three projects: desktop 1440×900, tablet 820×1180, mobile 390×844                                            |
+| News (fixtures)    | `npm run test:news`                                                     | Builds with 1, 3 and 4 stories: route and sitemap counts, rejected entries, archive, story, Article metadata, axe                                                                                                                |
+| Other engines      | `npx playwright test -c tests/cross.config.ts`                          | The E2E suite in Firefox (desktop) and WebKit (tablet, phone); manual, after `npx playwright install firefox webkit`                                                                                                             |
 | Caddy smoke        | `bash scripts/smoke.sh <url>`                                           | Same checks against the real Caddy image with `deploy/Caddyfile` (CI job `caddy`)                                                                                                                                                |
 | Review screenshots | `npx playwright test --config tests/visual/playwright.visual.config.ts` | Full-page EN/FA captures of every page at three widths → `artifacts/screenshots/` (for human review; not pixel assertions)                                                                                                       |
 
@@ -19,7 +21,7 @@ E2E suites:
   no other external links, contact `mailto:` links visible, no forms, footer addresses.
 - `static.spec.ts` — EN/FA 404 status and content, unknown game slug, 308 redirect, robots/sitemap,
   page-specific OG and JSON-LD, cache headers.
-- `journey.spec.ts` — chapters, orbit, anchors, back/refresh, language switch, playback, layout shift, trigger cleanup, axe,
+- `journey.spec.ts` — chapters, links between chapters in both directions, worlds around the emblem, orbit, anchors, back/refresh, language switch, playback, layout shift, trigger cleanup, axe,
   and the plain-section fallbacks.
 - `motion.spec.ts` — GSAP actually runs (contexts, `motion-ready`, inline transforms that settle at rest),
   ScrollTriggers destroyed on client navigation and language switch, no scroll hijacking/pinning,
