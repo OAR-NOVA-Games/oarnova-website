@@ -39,8 +39,8 @@ for (const path of ['/', '/fa/']) {
         .toBuffer()
       let brightest = 0
       for (let p = 0; p < raw.length; p += 3) brightest = Math.max(brightest, luminance(raw[p]!, raw[p + 1]!, raw[p + 2]!))
-      // #c9ced8, the darkest text in the bar.
-      expect((luminance(201, 206, 216) + 0.05) / (brightest + 0.05), `${id} contrast`).toBeGreaterThanOrEqual(4.5)
+      // #d6dae2, the darkest text in the bar.
+      expect((luminance(214, 218, 226) + 0.05) / (brightest + 0.05), `${id} contrast`).toBeGreaterThanOrEqual(4.5)
     }
   })
 
@@ -119,7 +119,7 @@ test('the spark at the end of the footer leads back to the top', async ({ page }
       const end = document.dir === 'rtl' || document.documentElement.dir === 'rtl' ? line.left : line.right
       return Math.hypot(end - (s.left + s.width / 2), line.top - (s.top + s.height / 2))
     })
-    expect(off).toBeLessThan(4)
+    expect(off).toBeLessThan(6) // Firefox counts the line width
     await spark.click()
     await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0)
   }

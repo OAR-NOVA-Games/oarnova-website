@@ -197,7 +197,7 @@ onBeforeUnmount(() => {
 /* Dense enough for AA text over the brightest part of the book (see header.spec.ts). */
 @supports (backdrop-filter: blur(1px)) {
   .cinema .shell {
-    background: linear-gradient(100deg, rgb(255 255 255 / 0.09), transparent 22% 80%, rgb(255 255 255 / 0.05)), rgb(7 12 22 / 0.66);
+    background: linear-gradient(100deg, rgb(255 255 255 / 0.09), transparent 22% 80%, rgb(255 255 255 / 0.05)), rgb(7 12 22 / 0.74);
     backdrop-filter: blur(14px) saturate(1.5);
   }
   .cinema.at-yarizan .shell {
@@ -245,7 +245,7 @@ onBeforeUnmount(() => {
 .word span {
   margin-top: 5px;
   font-size: 12px;
-  color: #c9ced8;
+  color: #d6dae2;
 }
 /* Smallest phones: keep the wordmark on one line; the mark carries the rest. */
 @media (max-width: 359px) {
