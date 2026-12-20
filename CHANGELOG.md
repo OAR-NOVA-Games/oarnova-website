@@ -3,6 +3,8 @@
 ## Unreleased
 
 - Whole site redesigned in the direction of the journey: new header, footer, 404, studio, games, product and contact pages.
+- Header: floating glass over the journey in the colour of the current world, a compact bar everywhere else, and a full-screen
+  menu on phones. Footer: closing scene with the orbit, the spark as "Back to top", legal links and the Group endorsement.
 - The journey's chapters are linked by moving props (grid, star, window, paper plane, orbit) that follow the scroll position.
 - New `/platforms/meepluna/` page. Meepluna stays in development, with no way to play and no external link.
 - YariZan: Grade 1 edition, three separate games, support link; links to Persian pages are labelled on English pages.

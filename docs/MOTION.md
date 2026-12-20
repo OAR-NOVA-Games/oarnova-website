@@ -87,6 +87,8 @@ so first paint and LCP do not wait for JavaScript; components skip their entranc
 | ------------------ | ------------------------------------------------------------------------------------------------------------ | --------------------------- |
 | Journey            | cross-fade with one clip shape per chapter; Dooma board: tilt, tiles, pieces (`bounce.out`), then tilts away | Scroll position, reversible |
 | Links              | spark, crossings, window, plane, ring (see above)                                                            | Scroll position, reversible |
+| Footer orbit       | CSS scroll-driven `clip-path`; complete line where that is not supported                                     | Scroll position             |
+| Menu               | glass fades in, items rise one after another (CSS)                                                           | When opened                 |
 | Inner pages        | `useReveal`: heading and art fade and rise by a few pixels                                                   | Once                        |
 | Micro-interactions | nav underline origin follows reading direction; CTA rule contracts and arrow nudges; menu bars morph         | CSS transitions             |
 | Page transitions   | CSS opacity/translate (`page` transition, out-in)                                                            | Disabled by reduced motion  |

@@ -23,6 +23,7 @@ E2E suites:
   page-specific OG and JSON-LD, cache headers.
 - `journey.spec.ts` — chapters, links between chapters in both directions, worlds around the emblem, orbit, anchors, back/refresh, language switch, playback, layout shift, trigger cleanup, axe,
   and the plain-section fallbacks.
+- `header.spec.ts` — glass and compact header, measured contrast over every scene, full-screen menu, footer spark.
 - `motion.spec.ts` — GSAP actually runs (contexts, `motion-ready`, inline transforms that settle at rest),
   ScrollTriggers destroyed on client navigation and language switch, no scroll hijacking/pinning,
   reduced-motion path, no-JS path, gate fallback when bundles are blocked.

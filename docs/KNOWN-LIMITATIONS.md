@@ -14,6 +14,7 @@
 
 - Scene plates are provisional flattened art. [MOTION.md](MOTION.md) lists the layers needed; the owner's written publication
   approval per file is open.
+- No official social accounts are known, so the footer shows none.
 - The introduction of OAR NOVA Group and its wording need the owner's confirmation.
 - News is empty: drafts and the YariZan screenshots in them are reviewed outside this repository until approved. Without
   approved screenshots the YariZan page shows illustrations only.

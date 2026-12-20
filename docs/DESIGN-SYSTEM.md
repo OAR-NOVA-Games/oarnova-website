@@ -20,6 +20,17 @@ A section sets a theme; components only read `--bg`, `--fg`, `--soft` (secondary
 Group accents (ink `#081324`, champagne `#e9c47e`, ivory `#f9f4e9`, bronze `#865b21`) appear only inside the official Group
 lockup.
 
+## Header and footer
+
+- **Header.** Over the journey it is a floating pane of dark glass whose rim, active line and Contact outline take the accent
+  of the world on screen (`.at-<world>` in `SiteHeader.vue`). After Nova, and on every other page, it is a compact, opaque bar
+  from edge to edge. Its box in the page keeps one size; only the shell behind it changes, so content never moves.
+- The glass is darker over the bright YariZan scene. `header.spec.ts` measures the contrast of the real pixels over all six
+  scenes. Without `backdrop-filter`, or when the visitor prefers less transparency, the bar is opaque.
+- **Menu** (below 900 px): the whole screen becomes the glass, with the language switch at the bottom.
+- **Footer.** The orbit rises once more and ends in the spark, which is the link back to the top. The Group endorsement has its
+  own row below the divider. Social links are read from `social` in `content/games.ts`; the row appears when it has an entry.
+
 ## Typography
 
 | Role        | Latin                                                | Persian                                            |
