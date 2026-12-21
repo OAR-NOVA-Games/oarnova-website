@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { eligible, featureFirst, stories, storyErrors } from '../../scripts/news.mjs'
+import { eligible, featureFirst, stories, storyErrors, withDrafts } from '../../scripts/news.mjs'
 import { newsRoutes } from '../../scripts/routes.mjs'
-import { rejected, story } from '../news/fixtures'
+import { NOTE, rejected, story } from '../news/fixtures'
 
 const now = Date.parse('2026-12-20T12:00:00Z')
 const slugs = (list: unknown[]) => eligible(list, now).map((s) => s.slug)
@@ -61,6 +61,75 @@ describe('news', () => {
     for (const [over, error] of cases) expect(storyErrors(story(1, over)), error).toContain(error)
     expect(storyErrors(story(1))).toEqual([])
     expect(storyErrors(null)).toEqual(['not an object'])
+  })
+
+  it('accepts only real calendar times with an offset', () => {
+    const at = (publishedAt: string, cutoff = now) => eligible([story(1, { publishedAt })], cutoff).length
+    for (const bad of [
+      '2026-02-30T12:00:00Z',
+      '2025-02-29T12:00:00Z',
+      '2026-04-31T12:00:00Z',
+      '2026-12-20T24:00:00Z',
+      '2026-12-20T12:60:00Z',
+      '2026-13-01T12:00:00Z',
+      '2026-12-20T12:00:00+15:00',
+      '2026-12-20T12:00:00+03:60',
+    ])
+      expect(storyErrors(story(1, { publishedAt: bad })), bad).toContain('publishedAt')
+    expect(at('2028-02-29T12:00:00Z', Date.parse('2028-03-01T00:00:00Z'))).toBe(1)
+    // Exactly at the cutoff it is in; a second later it is scheduled.
+    expect(at('2026-12-20T12:00:00Z', now)).toBe(1)
+    expect(at('2026-12-20T12:00:00.001Z', now)).toBe(0) // fractions are not part of the format
+    expect(at('2026-12-20T12:00:01Z', now)).toBe(0)
+    // 00:30 in Tehran on the 21st is still the 20th in UTC.
+    expect(at('2026-12-21T00:30:00+03:30', Date.parse('2026-12-20T21:00:00Z'))).toBe(1)
+    expect(at('2026-12-21T00:30:00+03:30', Date.parse('2026-12-20T20:59:59Z'))).toBe(0)
+  })
+
+  it('requires a slug that is a string', () => {
+    for (const slug of [123, ['fixture-1'], null, { en: 'fixture-1' }]) expect(storyErrors(story(1, { slug })), String(slug)).toContain('slug')
+  })
+
+  it('refuses anything outside the public shape, at every level', () => {
+    const s = story(1)
+    const block = (lang: 'en' | 'fa', i: number) => ({ body: { ...s.body, [lang]: s.body[lang].map((b, j) => (j === i ? { ...b, note: NOTE } : b)) } })
+    const figure = { type: 'figure', src: '/media/journey/yarizan-960.webp', width: 960, height: 540, alt: 'A book', caption: 'A caption' }
+    const cases: Record<string, unknown>[] = [
+      { editorNote: NOTE },
+      { cover: { ...s.cover, notes: NOTE } },
+      { cover: { ...s.cover, alt: { ...s.cover.alt, note: NOTE } } },
+      { title: { ...s.title, note: NOTE } },
+      { deck: { ...s.deck, note: NOTE } },
+      { body: { ...s.body, note: NOTE } },
+      block('en', 0),
+      block('fa', 1),
+      block('en', 2),
+      { body: { en: [{ ...figure, note: NOTE }], fa: [figure] } },
+    ]
+    for (const over of cases) {
+      expect(storyErrors(story(1, over)).join(), JSON.stringify(over)).toMatch(/^unknown /)
+      expect(JSON.stringify(eligible([story(1, over)], now))).not.toContain(NOTE)
+    }
+    expect(storyErrors(story(1, { body: { en: [figure], fa: [figure] } }))).toEqual([])
+  })
+
+  it('refuses a preview draft that shares a slug, before anything is ordered or routed', () => {
+    const published = eligible([story(1), story(2)], now)
+    const draft = (n: number, over = {}) => story(n, { status: 'draft', featured: true, ...over })
+    expect(() => withDrafts(published, [draft(1)])).toThrow('preview story fixture-1: slug already used by a published story')
+    expect(() => withDrafts(published, [draft(3), draft(4, { slug: 'fixture-3' })])).toThrow('preview story fixture-3: slug already used by another draft')
+    expect(() => withDrafts(published, [draft(3, { editorNote: NOTE })])).toThrow('unknown editorNote')
+    const list = featureFirst(withDrafts(published, [draft(3), draft(4)]))
+    expect(list.map((x: { slug: string; status: string }) => `${x.slug}:${x.status}`)).toEqual([
+      'fixture-3:draft',
+      'fixture-4:draft',
+      'fixture-2:published',
+      'fixture-1:published',
+    ])
+    const routes = newsRoutes(list).flatMap((r: string) => [r, `/fa${r}`])
+    expect(new Set(routes).size).toBe(routes.length)
+    // A release never sees drafts: they are left out before anything else.
+    expect(slugs([story(1), draft(3)])).toEqual(['fixture-1'])
   })
 
   it('never releases review media', () => {

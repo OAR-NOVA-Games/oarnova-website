@@ -25,7 +25,8 @@ the newest story. The others stay newest first. Compact thumbnails have empty `a
 the same; the large card and the article header use the cover's `alt`.
 
 An entry that is incomplete, unpublished, scheduled for later, uses preview media or repeats a slug is left out and named in
-the build log. A static site does not publish by itself: a scheduled story appears with the first build after its time.
+the build log. So is one with a field outside the table above, at any level, so an editor's note can never reach a build:
+keep notes outside the repository. `publishedAt` must be a real calendar time (no February 30). A static site does not publish by itself: a scheduled story appears with the first build after its time.
 
 ## Review before publication
 
@@ -37,7 +38,8 @@ npm run generate:preview -- <folder>            # .output-preview/public
 node scripts/serve.mjs 4174 .output-preview/public
 ```
 
-The preview build has its own folders, shows a preview label on every draft, has no dates on them and is `noindex`.
+A preview stops with an error when a draft is incomplete or uses a slug that a published story or another draft already
+has: give a revision of a published story its own slug while it is reviewed. The preview build has its own folders, shows a preview label on every draft, has no dates on them and is `noindex`.
 `check-dist` fails a release that contains a draft or preview media, and `artifact` refuses a preview build. No URL
 parameter turns the preview on.
 

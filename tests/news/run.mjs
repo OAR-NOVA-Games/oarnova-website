@@ -1,10 +1,10 @@
 // Builds the site with 1, 3 and 4 fixture stories (plus entries that must be left out), checks every output, then runs
 // the browser tests on the build with four. Release output is not touched: fixture builds have their own folders.
 import { spawnSync } from 'node:child_process'
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { rejected, story } from './fixtures.ts'
+import { NOTE, rejected, story } from './fixtures.ts'
 
 const run = (args, env) => {
   const { status } = spawnSync(process.execPath, args, { stdio: ['ignore', 'ignore', 'inherit'], env: { ...process.env, ...env } })
@@ -24,6 +24,8 @@ for (const count of [1, 3, 4]) {
   const urls = readFileSync(join(out, 'sitemap.xml'), 'utf8').match(/<loc>/g).length
   if (urls !== 16 + 2 * (count + 1)) throw new Error(`${count} stories: ${urls} sitemap URLs`)
   for (const s of rejected()) for (const p of ['news', 'fa/news']) if (existsSync(join(out, p, s.slug))) throw new Error(`${s.slug} was published`)
+  const noted = readdirSync(out, { recursive: true, withFileTypes: true }).filter((e) => e.isFile() && readFileSync(join(e.parentPath, e.name)).includes(NOTE))
+  if (noted.length) throw new Error(`editorial note in ${noted.map((e) => e.name)}`)
   console.log(`news: ${count} stories, ${urls} URLs, ${rejected().length} entries left out`)
 }
 const { status } = spawnSync(

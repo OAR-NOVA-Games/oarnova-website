@@ -20,8 +20,33 @@ const filled = (v) => typeof v === 'string' && v.trim().length > 0
 const pair = (v) => isObject(v) && filled(v.en) && filled(v.fa)
 const size = (v) => Number.isInteger(v) && v > 0
 const media = (v) => typeof v === 'string' && /^\/media\/[a-z0-9/_-]+\.(webp|png|jpg)$/.test(v)
-// Date and time with an explicit offset, so a story never appears hours early or late.
-const timestamp = (v) => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?(Z|[+-]\d{2}:\d{2})$/.test(v) && !Number.isNaN(Date.parse(v))
+// Date and time with an explicit offset, so a story never appears hours early or late. A real calendar date: Date.parse
+// would turn February 30 into March 2.
+const STAMP = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2}))?(?:Z|[+-](\d{2}):(\d{2}))$/
+const timestamp = (v) => {
+  const m = typeof v === 'string' && STAMP.exec(v)
+  if (!m) return false
+  const [y, mo, d, h, mi, s, oh, om] = m.slice(1).map((x) => Number(x ?? 0))
+  const t = new Date(Date.UTC(y, mo - 1, d, h, mi, s))
+  const same = [t.getUTCFullYear(), t.getUTCMonth() + 1, t.getUTCDate(), t.getUTCHours(), t.getUTCMinutes(), t.getUTCSeconds()]
+  return same.join() === [y, mo, d, h, mi, s].join() && oh <= 14 && om < 60
+}
+
+// The public shape of a story. Anything else (an editor's note, say) is refused, at every level, so it can never be
+// written into a build.
+const LANGS = ['en', 'fa']
+const ROOT = ['slug', 'status', 'category', 'product', 'edition', 'publishedAt', 'featured', 'title', 'deck', 'cover', 'body']
+const COVER = ['src', 'small', 'thumb', 'share', 'width', 'height', 'alt']
+const FIELDS = { p: ['text'], h2: ['text'], list: ['items'], figure: ['src', 'width', 'height', 'alt', 'caption'] }
+const extra = (o, keys, at) => (isObject(o) ? Object.keys(o).filter((k) => !keys.includes(k)) : []).map((k) => at + k)
+function unknownKeys(s) {
+  const found = [...extra(s, ROOT, ''), ...extra(s.cover, COVER, 'cover.'), ...extra(s.cover?.alt, LANGS, 'cover.alt.'), ...extra(s.body, LANGS, 'body.')]
+  for (const k of ['title', 'deck']) found.push(...extra(s[k], LANGS, `${k}.`))
+  for (const lang of LANGS)
+    if (Array.isArray(s.body?.[lang]))
+      s.body[lang].forEach((b, i) => Object.hasOwn(FIELDS, b?.type) && found.push(...extra(b, ['type', ...FIELDS[b.type]], `body.${lang}.${i}.`)))
+  return found
+}
 
 const blocks = {
   p: (b) => filled(b.text),
@@ -34,7 +59,7 @@ const blocks = {
 export function storyErrors(s) {
   if (!isObject(s)) return ['not an object']
   const e = []
-  if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(s.slug ?? '')) e.push('slug')
+  if (typeof s.slug !== 'string' || !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(s.slug)) e.push('slug')
   if (!['draft', 'published'].includes(s.status)) e.push('status')
   if (!categories.includes(s.category)) e.push('category')
   if (s.product !== undefined && !Object.hasOwn(products, s.product)) e.push('product')
@@ -61,6 +86,8 @@ export function storyErrors(s) {
   // Both languages tell the same story: same sequence of blocks.
   if (!e.some((x) => x.startsWith('body')) && s.body.en.map((b) => b.type).join() !== s.body.fa.map((b) => b.type).join())
     e.push('body differs between languages')
+  const unknown = unknownKeys(s)
+  if (unknown.length) e.push(`unknown ${unknown.join(', ')}`)
   return e
 }
 
@@ -93,15 +120,22 @@ const readFolder = (dir) =>
 // OAR_NEWS_DIR lets the tests build with fixture stories; the release scripts never set it.
 const newsDir = process.env.OAR_NEWS_DIR || fileURLToPath(new URL('../content/news', import.meta.url))
 
-function load() {
-  const published = eligible(readFolder(newsDir), Date.now(), (m) => console.warn(m))
-  if (!previewDir) return published
-  const drafts = readFolder(join(previewDir, 'news'))
+/** Published stories plus the drafts of a preview. A draft must be complete and use a slug of its own: one slug with two
+ * revisions would give two routes and mix their cards and bodies. */
+export function withDrafts(published, drafts) {
+  const owner = new Map(published.map((s) => [s.slug, 'a published story']))
   for (const d of drafts) {
     const errors = storyErrors(d)
+    if (!errors.length && owner.has(d.slug)) errors.push(`slug already used by ${owner.get(d.slug)}`)
     if (errors.length) throw new Error(`preview story ${d?.slug}: ${errors.join(', ')}`)
+    owner.set(d.slug, 'another draft')
   }
   return [...drafts.map((d) => ({ ...d, status: 'draft', publishedAt: undefined })), ...published]
+}
+
+function load() {
+  const published = eligible(readFolder(newsDir), Date.now(), (m) => console.warn(m))
+  return previewDir ? withDrafts(published, readFolder(join(previewDir, 'news'))) : published
 }
 
 /** The first featured story leads; the rest keep their order. Runs on eligible stories only, so a draft or scheduled

@@ -35,4 +35,7 @@ export const rejected = () => [
   story(6, { slug: 'fixture-future', publishedAt: '2099-01-01T00:00:00+03:30', featured: true }),
   story(7, { slug: 'fixture-untranslated', title: { en: 'English only', fa: '' } }),
   story(8, { slug: 'fixture-undated', publishedAt: undefined }),
+  story(9, { slug: 'fixture-annotated', editorNote: NOTE, cover: { ...story(9).cover, notes: NOTE } }),
 ]
+/** Marker of editorial notes: no build output may contain it. */
+export const NOTE = 'EDITOR-NOTE-MARKER'
