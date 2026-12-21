@@ -8,10 +8,13 @@
 import { createHash } from 'node:crypto'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
+import { pathToFileURL } from 'node:url'
 import sharp from 'sharp'
 
-const [root, only] = process.argv.slice(2)
-if (!root) {
+// Imported by tests for keptEntries(); only a direct run imports anything.
+const main = import.meta.url === pathToFileURL(process.argv[1] ?? '').href
+const [root, only] = main ? process.argv.slice(2) : []
+if (main && !root) {
   console.error('usage: node scripts/import-assets.mjs <export-root>')
   process.exit(2)
 }
@@ -403,12 +406,20 @@ async function render(job, input) {
   throw new Error(`unknown op ${job.op}`)
 }
 
+/**
+ * Manifest entries a partial import keeps: those of other sources whose job still exists. An entry whose job is gone
+ * is dropped, never its file: a file left behind then fails check-assets as "not in asset manifest", and a missing file
+ * of a kept entry fails it as "listed but missing". Nothing disappears silently.
+ */
+export function keptEntries(previous, all, selected) {
+  const replaced = new Set(selected.map((j) => `public/media/${j.out}`))
+  const current = new Set(all.map((j) => `public/media/${j.out}`))
+  return previous.filter((a) => !replaced.has(a.file) && current.has(a.file))
+}
+
 const manifest = 'assets/asset-manifest.json'
-const selected = jobs.filter((j) => !only || j.src === only)
-const replaced = new Set(selected.map((j) => `public/media/${j.out}`))
-const current = new Set(jobs.map((j) => `public/media/${j.out}`))
-// Entries of other sources are kept; entries no job produces any more are dropped.
-const entries = only ? JSON.parse(await readFile(manifest, 'utf8')).assets.filter((a) => !replaced.has(a.file) && current.has(a.file)) : []
+const selected = main ? jobs.filter((j) => !only || j.src === only) : []
+const entries = main && only ? keptEntries(JSON.parse(await readFile(manifest, 'utf8')).assets, jobs, selected) : []
 for (const job of selected) {
   const input = await readFile(join(root, job.src, job.path))
   const { buf, transform } = await render(job, input)
@@ -433,5 +444,7 @@ for (const job of selected) {
   console.log(`${job.out}  ${buf.length} B  ${transform}`)
 }
 
-await writeFile(manifest, JSON.stringify({ generatedBy: 'scripts/import-assets.mjs', assets: entries }, null, 2) + '\n')
-console.log(`${selected.length} assets written, ${entries.length} in the manifest`)
+if (main) {
+  await writeFile(manifest, JSON.stringify({ generatedBy: 'scripts/import-assets.mjs', assets: entries }, null, 2) + '\n')
+  console.log(`${selected.length} assets written, ${entries.length} in the manifest`)
+}
