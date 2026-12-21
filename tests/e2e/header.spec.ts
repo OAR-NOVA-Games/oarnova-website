@@ -105,6 +105,43 @@ test('the menu covers the screen, hides the orbit and passes axe in both languag
   }
 })
 
+test('choosing the page already on screen closes the menu and returns focus to its button', async ({ page }, info) => {
+  test.skip(info.project.name === 'desktop', 'the full navigation fits')
+  const button = page.locator('.menu-btn')
+  const closed = async () => {
+    await expect(button).toHaveAttribute('aria-expanded', 'false')
+    await expect(page.locator('#mobile-menu')).toBeHidden()
+    await expect(page.locator('html')).not.toHaveClass(/menu-open/)
+    await expect(button).toBeFocused()
+  }
+  for (const path of ['/games/', '/about/', '/contact/', '/fa/games/', '/fa/about/', '/fa/contact/']) {
+    await page.goto(path, { waitUntil: 'networkidle' })
+    await button.click()
+    await page.locator('.panel [aria-current="page"]').click()
+    await closed()
+    await expect(page).toHaveURL(path)
+    // Keyboard activation too.
+    await button.click()
+    await page.locator('.panel [aria-current="page"]').press('Enter')
+    await closed()
+  }
+  // A modified click is for a new tab: the menu stays as it is. The test cancels the click so no tab opens.
+  await button.click()
+  await page.evaluate(() => {
+    addEventListener('click', (e) => e.preventDefault(), { capture: true, once: true })
+    document.querySelector('.panel [aria-current="page"]')!.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, ctrlKey: true }))
+  })
+  await expect(button).toHaveAttribute('aria-expanded', 'true')
+  await expect(page.locator('html')).toHaveClass(/menu-open/)
+  // A section page leads to its index: real navigation, which closes the menu as before.
+  await page.goto('/games/dooma/', { waitUntil: 'networkidle' })
+  await button.click()
+  await page.locator('.panel [aria-current="page"]').click()
+  await expect(page).toHaveURL('/games/')
+  await expect(button).toHaveAttribute('aria-expanded', 'false')
+  await expect(page.locator('html')).not.toHaveClass(/menu-open/)
+})
+
 test('the spark at the end of the footer leads back to the top', async ({ page }) => {
   for (const path of ['/', '/fa/games/']) {
     await page.goto(path, { waitUntil: 'networkidle' })

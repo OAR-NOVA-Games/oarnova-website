@@ -55,6 +55,13 @@ function onKey(e: KeyboardEvent) {
   }
 }
 
+// Choosing the page already on screen changes no route, so the watch below would never close the menu. A modified click
+// (new tab or window) leaves it open.
+function onPanelClick(e: MouseEvent) {
+  const a = (e.target as Element).closest('a')
+  if (a && !e.button && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && a.pathname === route.path) toggle(false)
+}
+
 watch(
   () => route.fullPath,
   () => (open.value = false),
@@ -77,7 +84,7 @@ onBeforeUnmount(() => {
   <header class="header" :class="[{ open, cinema }, world && `at-${world}`]">
     <div class="shell" aria-hidden="true" />
 
-    <div id="mobile-menu" ref="panel" class="panel" :hidden="!open">
+    <div id="mobile-menu" ref="panel" class="panel" :hidden="!open" @click="onPanelClick">
       <svg class="sky" viewBox="0 0 390 844" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
         <ellipse cx="330" cy="700" rx="300" ry="170" transform="rotate(-24 330 700)" />
         <ellipse cx="330" cy="700" rx="430" ry="260" transform="rotate(-24 330 700)" />

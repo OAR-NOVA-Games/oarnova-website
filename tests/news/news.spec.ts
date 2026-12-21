@@ -24,6 +24,19 @@ for (const prefix of ['', '/fa']) {
   })
 }
 
+test('choosing News on the news page closes the menu in both languages', async ({ page }, info) => {
+  test.skip(info.project.name === 'desktop', 'the full navigation fits')
+  for (const path of ['/news/', '/fa/news/']) {
+    await page.goto(path, { waitUntil: 'networkidle' })
+    await page.locator('.menu-btn').click()
+    await page.locator('.panel [aria-current="page"]').click()
+    await expect(page.locator('.menu-btn')).toHaveAttribute('aria-expanded', 'false')
+    await expect(page.locator('#mobile-menu')).toBeHidden()
+    await expect(page.locator('html')).not.toHaveClass(/menu-open/)
+    await expect(page.locator('.menu-btn')).toBeFocused()
+  }
+})
+
 test('archive, story, language and back keep the same story', async ({ page }) => {
   await page.goto('/news/', { waitUntil: 'networkidle' })
   await page.locator('a[href="/news/fixture-3/"]').click()
