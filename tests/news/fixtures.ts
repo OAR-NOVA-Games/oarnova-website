@@ -4,6 +4,8 @@ export const story = (n: number, over: Record<string, unknown> = {}) => ({
   status: 'published',
   category: 'studio',
   product: n % 2 ? 'yarizan' : undefined,
+  // One story about the flagship, one about an independent title.
+  edition: ({ 1: 'number-builder', 3: 'grade-1' } as Record<number, string>)[n],
   publishedAt: `2026-0${n}-10T09:00:00+03:30`,
   title: { en: `Fixture story ${n}`, fa: `نوشتهٔ آزمایشی ${n}` },
   deck: { en: 'A short introduction for the test build.', fa: 'مقدمه‌ای کوتاه برای آزمون.' },

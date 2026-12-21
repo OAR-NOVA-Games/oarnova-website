@@ -14,7 +14,7 @@ export interface StoryCard {
   /** Leads every list it appears in, whatever its date. One per build: the first eligible one wins. */
   featured?: boolean
   product?: ProductKey
-  /** Standalone edition of the product (products.ts) this story is about. */
+  /** What the story is about: the product's flagship or one of its standalone editions (products.ts). */
   edition?: string
   /** ISO time with offset of the editorial publication; undefined on drafts. Never a product release date. */
   publishedAt?: string

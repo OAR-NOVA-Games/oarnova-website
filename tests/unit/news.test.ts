@@ -51,6 +51,7 @@ describe('news', () => {
       [{ category: 'gossip' }, 'category'],
       [{ product: 'unknown' }, 'product'],
       [{ product: 'yarizan', edition: 'unknown' }, 'edition'],
+      [{ product: 'dooma', edition: 'grade-1' }, 'edition'],
       [{ publishedAt: '2026-01-01' }, 'publishedAt'],
       [{ deck: { en: 'Only English' } }, 'deck'],
       [{ cover: { src: 'https://example.com/a.png' } }, 'cover'],
@@ -60,6 +61,7 @@ describe('news', () => {
     ]
     for (const [over, error] of cases) expect(storyErrors(story(1, over)), error).toContain(error)
     expect(storyErrors(story(1))).toEqual([])
+    expect(storyErrors(story(3, { edition: 'grade-1' }))).toEqual([])
     expect(storyErrors(null)).toEqual(['not an object'])
   })
 

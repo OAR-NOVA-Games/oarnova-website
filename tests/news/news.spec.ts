@@ -50,6 +50,27 @@ test('archive, story, language and back keep the same story', async ({ page }) =
   await expect(page).toHaveURL('/fa/news/fixture-3/')
 })
 
+test('a story leads to the store page of its own subject', async ({ page }) => {
+  const store = 'https://yarizan.oarnova.games'
+  for (const prefix of ['', '/fa']) {
+    const hint = prefix ? 0 : 1
+    // Grade 1 is the subject: its own store page first, the studio page second, no cross-sell to itself.
+    await page.goto(`${prefix}/news/fixture-3/`)
+    const actions = page.locator('article footer .act')
+    await expect(actions).toHaveCount(2)
+    await expect(actions.nth(0)).toHaveClass(/primary/)
+    await expect(actions.nth(0)).toHaveAttribute('href', `${store}/products/grade-1`)
+    await expect(actions.nth(0).locator('small')).toHaveCount(hint)
+    await expect(actions.nth(1)).toHaveAttribute('href', `${prefix}/games/yarizan/`)
+    await expect(page.locator('article footer .grade')).toHaveCount(0)
+    // An independent title leads to its own page and is introduced as separate from Grade 1.
+    await page.goto(`${prefix}/news/fixture-1/`)
+    await expect(actions.nth(0)).toHaveAttribute('href', `${store}/special-products/number-builder`)
+    await expect(actions.nth(0).locator('small')).toHaveCount(hint)
+    await expect(page.locator('article footer .grade a')).toHaveAttribute('href', `${store}/products/grade-1`)
+  }
+})
+
 test('a story carries article metadata and related reading', async ({ page }) => {
   await page.goto('/fa/news/fixture-1/')
   const ld = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent())!)

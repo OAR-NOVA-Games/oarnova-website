@@ -16,7 +16,9 @@ const story = cards.find((s) => s.slug === route.params.slug)!
 const body = computed(() => bodies[story.slug]![locale.value])
 const more = cards.filter((s) => s.slug !== story.slug).slice(0, 2)
 const product = story.product && products[story.product]
-const edition = product?.editions?.find((e) => e.id === story.edition)
+// The subject of the story leads to its own store page. Only an independent title is introduced as separate from Grade 1.
+const standalone = product?.editions?.find((e) => e.id === story.edition)
+const store = product && story.edition && story.edition === product.flagship ? product.store?.gradeOne : standalone?.url
 const root = ref<HTMLElement | null>(null)
 useReveal(root)
 
@@ -97,7 +99,7 @@ useSeo(() => ({
 
         <footer v-if="product">
           <div class="actions">
-            <a v-if="edition" :href="edition.url" class="act primary" target="_blank" rel="noopener">
+            <a v-if="store" :href="store" class="act primary" target="_blank" rel="noopener">
               <span
                 >{{ t.news.storeLink }}<span class="sr-only"> ({{ t.opensNewTab }})</span> <span aria-hidden="true">↗</span></span
               >
@@ -105,7 +107,7 @@ useSeo(() => ({
             </a>
             <NuxtLink :to="link(product.showcase!)" class="act">{{ t.news.productLink }}</NuxtLink>
           </div>
-          <p v-if="product.store" class="grade">
+          <p v-if="standalone && product.store" class="grade">
             <a :href="product.store.gradeOne" target="_blank" rel="noopener" class="text-link"
               >{{ t.news.gradeOne }}<span class="sr-only"> ({{ t.opensNewTab }})</span> <span aria-hidden="true">↗</span></a
             >

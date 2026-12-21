@@ -63,7 +63,8 @@ export function storyErrors(s) {
   if (!['draft', 'published'].includes(s.status)) e.push('status')
   if (!categories.includes(s.category)) e.push('category')
   if (s.product !== undefined && !Object.hasOwn(products, s.product)) e.push('product')
-  if (s.edition !== undefined && !products[s.product]?.editions?.some((x) => x.id === s.edition)) e.push('edition')
+  const p = products[s.product]
+  if (s.edition !== undefined && s.edition !== p?.flagship && !p?.editions?.some((x) => x.id === s.edition)) e.push('edition')
   if (s.status === 'published' && !timestamp(s.publishedAt)) e.push('publishedAt')
   if (s.featured !== undefined && typeof s.featured !== 'boolean') e.push('featured')
   for (const k of ['title', 'deck']) if (!pair(s[k])) e.push(k)

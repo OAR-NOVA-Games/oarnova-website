@@ -27,6 +27,8 @@ export interface Product {
   showcase: string | null
   /** Storefront pages on the product site, verified by hand. Prices and stock live only there. */
   store?: { get: string; download: string; support: string; gradeOne: string; legal: string }
+  /** Edition id of the main product, sold at store.gradeOne. A story names it, or one of the editions, as its subject. */
+  flagship?: string
   /** Separate products of the same brand, with their own pages on the product site. Names stay in the product's language. */
   editions?: { id: string; name: string; url: string }[]
   /** Where the studio site presents the product, independent of who operates it. */
@@ -72,6 +74,7 @@ export const products: Record<ProductKey, Product> = {
       gradeOne: 'https://yarizan.oarnova.games/products/grade-1',
       legal: 'https://yarizan.oarnova.games/legal',
     },
+    flagship: 'grade-1',
     editions: [
       { id: 'number-builder', name: 'عددساز کوچولو', url: 'https://yarizan.oarnova.games/special-products/number-builder' },
       { id: 'bundle-builder', name: 'دسته‌ساز کوچک', url: 'https://yarizan.oarnova.games/special-products/bundle-builder' },
