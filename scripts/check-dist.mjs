@@ -3,12 +3,13 @@
 //  - a page lacks lang/dir, title, description, canonical or hreflang alternates
 //  - an executable inline <script> remains (production CSP is script-src 'self')
 //  - a local href/src/srcset does not resolve to a file
-//  - a release contains unpublished work: preview media, preview labels, draft records or a page outside the route list
+//  - a release contains unpublished work: preview media, preview labels, draft records, a page outside the route list,
+//    or the address or title of a story the build holds back (ready for a later date, scheduled or incomplete)
 //  - an external URL other than the product destinations in app/content/products.ts appears in a page
 import { readdir, readFile, stat } from 'node:fs/promises'
 import { join } from 'node:path'
 import { productActions, products } from '../app/content/products.ts'
-import { lane, PREVIEW_MEDIA, previewDir, stories } from './news.mjs'
+import { held, lane, PREVIEW_MEDIA, previewDir, stories } from './news.mjs'
 import { allRoutes, siteUrl } from './routes.mjs'
 
 const out = process.argv[2] ?? `.output${lane}/public`
@@ -96,12 +97,17 @@ async function* textFiles(dir) {
 }
 const markers = [PREVIEW_MEDIA, '"status":"draft"', 'status:"draft"']
 const known = new Set(pages.map(([, file]) => file))
+// Its address (not its media folder, /media/news/<slug>/, which the gallery may use) and its titles.
+const waiting = previewDir ? [] : held().flatMap((s) => [new RegExp(`(?<!/media)/news/${s.slug}/`), s.title?.en, s.title?.fa].filter(Boolean))
 for await (const f of textFiles(out)) {
   const body = await readFile(f, 'utf8')
   if (body.includes('\r')) fail(`${f}: contains CR (CRLF line endings)`)
   if (previewDir) continue
   for (const m of markers) if (body.includes(m)) fail(`${f}: unpublished work in a release build (${m})`)
   if (f.endsWith('.js')) continue
+  for (const w of waiting)
+    if (w instanceof RegExp ? w.test(body) : body.includes(w))
+      fail(`${f}: a story this build holds back (${w instanceof RegExp ? 'its address' : 'its title'})`)
   if (body.includes('data-preview')) fail(`${f}: preview label in a release build`)
   if (f.endsWith('.html') && !known.has(f)) fail(`${f}: page is not in the route list`)
   if (!stories.length && /["']\/(fa\/)?news\//.test(body)) fail(`${f}: links to News, which has no stories`)

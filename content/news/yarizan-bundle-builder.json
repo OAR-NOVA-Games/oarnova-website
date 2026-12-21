@@ -1,0 +1,145 @@
+{
+  "slug": "yarizan-bundle-builder",
+  "status": "ready",
+  "category": "gameplay",
+  "product": "yarizan",
+  "edition": "bundle-builder",
+  "title": {
+    "en": "From cubes to multi-digit numbers",
+    "fa": "دسته‌ساز کوچک؛ از چند مکعب تا یک عدد چندرقمی"
+  },
+  "deck": {
+    "en": "Before a number is a row of digits, it is a pile of things. «دسته‌ساز کوچک» starts with the pile.",
+    "fa": "عدد پیش از آنکه چند رقم کنار هم باشد، یک کُپه چیز است. دسته‌ساز کوچک از همان کُپه شروع می‌کند."
+  },
+  "cover": {
+    "src": "/media/news/yarizan-bundle-builder/hero.webp",
+    "small": "/media/news/yarizan-bundle-builder/card.webp",
+    "thumb": "/media/news/yarizan-bundle-builder/thumb.webp",
+    "share": "/media/news/yarizan-bundle-builder/share.webp",
+    "width": 1600,
+    "height": 900,
+    "alt": {
+      "fa": "جرثقیل قرمز مکعبی نارنجی را بالای شهری از قطعه‌های شمارش نگه داشته است",
+      "en": "A red crane lifts an orange cube above a city of counting blocks"
+    }
+  },
+  "body": {
+    "en": [
+      {
+        "type": "p",
+        "text": "Tip a box of small cubes onto the floor and ask how many there are. Counting one by one works for a while, then somebody loses track. Sooner or later a child starts to make groups. That moment is the beginning of every large number."
+      },
+      {
+        "type": "figure",
+        "src": "/media/news/yarizan-bundle-builder/shot-1.webp",
+        "width": 1280,
+        "height": 720,
+        "alt": "Title screen with smiling blocks on green hills and a start button",
+        "caption": "The start of «دسته‌ساز کوچک»."
+      },
+      {
+        "type": "h2",
+        "text": "One number, laid out"
+      },
+      {
+        "type": "p",
+        "text": "On this screen the task is to build 6248 from bundles. The answer is twenty pieces:"
+      },
+      {
+        "type": "list",
+        "items": ["six large cubes, a thousand each", "two plates, a hundred each", "four rods, ten each", "eight single cubes"]
+      },
+      {
+        "type": "figure",
+        "src": "/media/news/yarizan-bundle-builder/shot-2.webp",
+        "width": 1280,
+        "height": 720,
+        "alt": "An open canvas with six thousand cubes, two hundred plates, four ten rods and eight units, beside a palette of tools",
+        "caption": "6248 on the open canvas. There are no columns; the pieces carry the value."
+      },
+      {
+        "type": "p",
+        "text": "Six thousand, two hundred, forty and eight: read the groups in order of size and the number says itself. Below the canvas, the total confirms it."
+      },
+      {
+        "type": "h2",
+        "text": "Grouping is not the same as reading digits"
+      },
+      {
+        "type": "p",
+        "text": "There are no columns here, and that is the point. A plate is worth a hundred wherever it lies, because of what it is made of. Digits work the other way round: a 2 is worth two hundred only because it stands third from the right."
+      },
+      {
+        "type": "p",
+        "text": "Those are two separate ideas, and it helps to meet them one at a time. First, that ten small things can become one bigger thing. Later, that a place in a row can stand for the size of the group. The other number game from YariZan, «عددساز کوچولو», is about that second step: it gives each group its own column."
+      },
+      {
+        "type": "h2",
+        "text": "Room to move things around"
+      },
+      {
+        "type": "p",
+        "text": "Next to the canvas is a palette of tools for handling the pieces, with symbols for moving, selecting, copying and clearing. The canvas can be as orderly or as messy as the child who is using it, and three buttons choose between two-, three- and four-digit numbers."
+      }
+    ],
+    "fa": [
+      {
+        "type": "p",
+        "text": "یک جعبه مکعب کوچک را روی زمین خالی کنید و بپرسید چندتاست. یکی‌یکی شمردن تا جایی جواب می‌دهد، بعد حساب از دست می‌رود. دیر یا زود، بچه شروع می‌کند به دسته کردن. هر عدد بزرگی از همین لحظه شروع می‌شود."
+      },
+      {
+        "type": "figure",
+        "src": "/media/news/yarizan-bundle-builder/shot-1.webp",
+        "width": 1280,
+        "height": 720,
+        "alt": "صفحهٔ شروع با مکعب‌های خندان روی تپه‌های سبز و دکمهٔ شروع",
+        "caption": "صفحهٔ شروع دسته‌ساز کوچک."
+      },
+      {
+        "type": "h2",
+        "text": "یک عدد، روی زمین بازی"
+      },
+      {
+        "type": "p",
+        "text": "در این صفحه باید عدد ۶۲۴۸ را با دسته‌ها ساخت. جواب، بیست قطعه است:"
+      },
+      {
+        "type": "list",
+        "items": ["شش مکعب بزرگ، هر کدام هزارتا", "دو صفحه، هر کدام صدتا", "چهار میله، هر کدام ده‌تا", "هشت مکعب تکی"]
+      },
+      {
+        "type": "figure",
+        "src": "/media/news/yarizan-bundle-builder/shot-2.webp",
+        "width": 1280,
+        "height": 720,
+        "alt": "بومی باز با شش مکعب هزارتایی، دو صفحهٔ صدتایی، چهار میلهٔ ده‌تایی و هشت مکعب یکی، کنار جعبهٔ ابزار",
+        "caption": "عدد ۶۲۴۸ روی بوم باز. خبری از ستون نیست؛ ارزش را خود قطعه‌ها نشان می‌دهند."
+      },
+      {
+        "type": "p",
+        "text": "شش هزار، دویست، چهل و هشت. دسته‌ها را از بزرگ به کوچک بخوانید، خودشان عدد را می‌گویند. پایین بوم هم «مجموع» همین را نشان می‌دهد."
+      },
+      {
+        "type": "h2",
+        "text": "دسته کردن با خواندن رقم‌ها یکی نیست"
+      },
+      {
+        "type": "p",
+        "text": "اینجا ستونی در کار نیست و نکته همین است. صفحه هر جای بوم که باشد صدتاست، چون از صد مکعب ساخته شده. رقم‌ها برعکس‌اند: رقم ۲ فقط به این دلیل دویست است که در جایگاه سوم از راست نشسته."
+      },
+      {
+        "type": "p",
+        "text": "این‌ها دو فکر جداگانه‌اند و بهتر است یکی‌یکی با آن‌ها آشنا شد. اول اینکه ده چیز کوچک می‌تواند یک چیز بزرگ‌تر شود؛ بعد اینکه جای هر رقم، اندازهٔ دسته را نشان می‌دهد. عددساز کوچولو، بازی دیگر یاریزان، سراغ همین قدم دوم می‌رود و برای هر دسته ستونی می‌گذارد."
+      },
+      {
+        "type": "h2",
+        "text": "جایی برای جابه‌جا کردن"
+      },
+      {
+        "type": "p",
+        "text": "کنار بوم، جعبه‌ای از ابزارها برای کار با قطعه‌هاست، با نشانه‌هایی برای جابه‌جا کردن، انتخاب، کپی و پاک کردن. بوم می‌تواند به اندازهٔ صاحبش مرتب یا به‌هم‌ریخته باشد. سه دکمه هم هست برای انتخاب عددهای دو، سه یا چهار رقمی."
+      }
+    ]
+  }
+}

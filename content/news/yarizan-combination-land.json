@@ -1,0 +1,185 @@
+{
+  "slug": "yarizan-combination-land",
+  "status": "ready",
+  "category": "gameplay",
+  "product": "yarizan",
+  "edition": "combination-land",
+  "title": {
+    "en": "Inside YariZan’s standalone game «سرزمین ترکیب‌ها»",
+    "fa": "آشنایی با بازی مستقل «سرزمین ترکیب‌ها»"
+  },
+  "deck": {
+    "en": "A tour in five screens, from a single letter to a whole word.",
+    "fa": "گشتی در پنج صفحه، از یک نشانه تا یک کلمهٔ کامل."
+  },
+  "cover": {
+    "src": "/media/news/yarizan-combination-land/hero.webp",
+    "small": "/media/news/yarizan-combination-land/card.webp",
+    "thumb": "/media/news/yarizan-combination-land/thumb.webp",
+    "share": "/media/news/yarizan-combination-land/share.webp",
+    "width": 1600,
+    "height": 900,
+    "alt": {
+      "fa": "کارت‌های ت، و و پ بالای پروانه‌ای روی کتاب باز",
+      "en": "Persian letter tiles spelling توپ above a butterfly on an open book"
+    }
+  },
+  "body": {
+    "en": [
+      {
+        "type": "p",
+        "text": "Persian children learn to read by putting a letter and a vowel together and saying the result aloud. «سرزمین ترکیب‌ها» is built around that step. It is a game of its own in the YariZan family, and this is a walk through its screens."
+      },
+      {
+        "type": "figure",
+        "src": "/media/news/yarizan-combination-land/shot-1.webp",
+        "width": 1280,
+        "height": 720,
+        "alt": "Title screen with two children in a classroom on either side of the start button",
+        "caption": "The title screen invites children to build and read words from letters and vowels."
+      },
+      {
+        "type": "h2",
+        "text": "Letters down, vowels across"
+      },
+      {
+        "type": "p",
+        "text": "The main screen is a table. Each row belongs to a letter and each column to a vowel, so every cell is a place for one syllable. Put «س» and «ا» together and you have «سا». In this round the rows for «ی» and «س» are complete, while other cells are still waiting."
+      },
+      {
+        "type": "figure",
+        "src": "/media/news/yarizan-combination-land/shot-2.webp",
+        "width": 925,
+        "height": 490,
+        "alt": "A table with letters down the side, vowels along the top and ticked syllables in the cells",
+        "caption": "The table of letters and vowels. A tick marks a completed syllable. Detail of the screen."
+      },
+      {
+        "type": "h2",
+        "text": "Choosing what to practise"
+      },
+      {
+        "type": "p",
+        "text": "Another window holds the letters. Five are ticked here: «م», «س», «ف», «ل» and «ذ». A note underneath warns that starting a practice clears the answers in the current table, so nobody loses their work by surprise."
+      },
+      {
+        "type": "figure",
+        "src": "/media/news/yarizan-combination-land/shot-3.webp",
+        "width": 762,
+        "height": 472,
+        "alt": "A grid of Persian letters, five of them ticked, above a play button",
+        "caption": "Choosing letters for a new round of practice. Detail of the screen."
+      },
+      {
+        "type": "h2",
+        "text": "From a piece to a word"
+      },
+      {
+        "type": "p",
+        "text": "The word builder has its own keyboard, with letters, short vowels, sukun and tashdid. What you type appears first as your combination and then in a preview."
+      },
+      {
+        "type": "figure",
+        "src": "/media/news/yarizan-combination-land/shot-4.webp",
+        "width": 1280,
+        "height": 720,
+        "alt": "The word builder: a keyboard of letters, with the combination and its preview underneath",
+        "caption": "The word builder, with a combination and its preview."
+      },
+      {
+        "type": "p",
+        "text": "Here is one word in the making. The card already holds «سوسـ». The next piece is a single letter, «ک». The preview joins them and shows «سوسک», the Persian word for beetle. One button adds the piece to the word; another stores the word in the bank."
+      },
+      {
+        "type": "figure",
+        "src": "/media/news/yarizan-combination-land/shot-5.webp",
+        "width": 1280,
+        "height": 720,
+        "alt": "The word builder with an unfinished word, one more letter chosen and the joined word in the preview",
+        "caption": "«سوسـ» is on the card, «ک» is the next piece, and the preview already reads «سوسک»."
+      },
+      {
+        "type": "p",
+        "text": "That small change in shape, from «سـ» to a joined «سک», is something every reader of Persian has to get used to. Watching it happen letter by letter is a good reason to read the result out loud."
+      }
+    ],
+    "fa": [
+      {
+        "type": "p",
+        "text": "بچه‌ها خواندن را با کنار هم گذاشتن یک نشانه و یک صدا یاد می‌گیرند و نتیجه را بلند می‌گویند. سرزمین ترکیب‌ها دور همین قدم ساخته شده است. این بازی در خانوادهٔ یاریزان محصولی مستقل است و اینجا صفحه‌هایش را با هم می‌بینیم."
+      },
+      {
+        "type": "figure",
+        "src": "/media/news/yarizan-combination-land/shot-1.webp",
+        "width": 1280,
+        "height": 720,
+        "alt": "صفحهٔ شروع با دو کودک در کلاس، دو طرف دکمهٔ شروع",
+        "caption": "صفحهٔ شروع: «با نشانه و صدا، کلمه بساز و بخوان.»"
+      },
+      {
+        "type": "h2",
+        "text": "نشانه‌ها در یک سو، صداها در سوی دیگر"
+      },
+      {
+        "type": "p",
+        "text": "صفحهٔ اصلی یک جدول است. هر ردیف برای یک نشانه است و هر ستون برای یک صدا؛ پس هر خانه جای یک بخش است. «س» و «ا» را کنار هم بگذارید، می‌شود «سا». در این دور، ردیف‌های «ی» و «س» کامل شده‌اند و بعضی خانه‌ها هنوز منتظرند."
+      },
+      {
+        "type": "figure",
+        "src": "/media/news/yarizan-combination-land/shot-2.webp",
+        "width": 925,
+        "height": 490,
+        "alt": "جدولی با نشانه‌ها در یک سو، صداها در بالا و بخش‌های تیک‌خورده در خانه‌ها",
+        "caption": "جدول نشانه‌ها و صداها. هر بخش کامل‌شده تیک خورده است. بخشی از صفحه."
+      },
+      {
+        "type": "h2",
+        "text": "انتخاب نشانه‌های تمرین"
+      },
+      {
+        "type": "p",
+        "text": "پنجرهٔ دیگری نشانه‌ها را نشان می‌دهد. اینجا پنج‌تا تیک خورده‌اند: «م»، «س»، «ف»، «ل» و «ذ». پایین پنجره هم یادآوری شده که با شروع تمرین، پاسخ‌های جدول فعلی پاک می‌شوند تا کسی غافلگیر نشود."
+      },
+      {
+        "type": "figure",
+        "src": "/media/news/yarizan-combination-land/shot-3.webp",
+        "width": 762,
+        "height": 472,
+        "alt": "شبکه‌ای از نشانه‌های فارسی که پنج‌تای آن‌ها تیک خورده، بالای دکمهٔ پخش",
+        "caption": "انتخاب نشانه‌ها برای یک تمرین تازه. بخشی از صفحه."
+      },
+      {
+        "type": "h2",
+        "text": "از یک بخش تا یک کلمه"
+      },
+      {
+        "type": "p",
+        "text": "پنجرهٔ ساخت کلمه صفحه‌کلید خودش را دارد: نشانه‌ها، صداهای کوتاه، سکون و تشدید. آنچه می‌نویسید اول در «ترکیب من» و بعد در «پیش نمایش» دیده می‌شود."
+      },
+      {
+        "type": "figure",
+        "src": "/media/news/yarizan-combination-land/shot-4.webp",
+        "width": 1280,
+        "height": 720,
+        "alt": "پنجرهٔ ساخت کلمه: صفحه‌کلید نشانه‌ها و زیر آن ترکیب و پیش‌نمایش",
+        "caption": "پنجرهٔ ساخت کلمه، با «ترکیب من» و «پیش نمایش»."
+      },
+      {
+        "type": "p",
+        "text": "این هم کلمه‌ای که دارد ساخته می‌شود. روی کارت «سوسـ» نوشته شده و قطعهٔ بعدی فقط یک نشانه است: «ک». پیش‌نمایش آن‌ها را به هم می‌چسباند و «سوسک» را نشان می‌دهد. یک دکمه بخش تازه را به کلمه اضافه می‌کند و دکمه‌ای دیگر کلمه را به بانک می‌سپارد."
+      },
+      {
+        "type": "figure",
+        "src": "/media/news/yarizan-combination-land/shot-5.webp",
+        "width": 1280,
+        "height": 720,
+        "alt": "پنجرهٔ ساخت کلمه با یک کلمهٔ ناتمام، نشانه‌ای تازه و کلمهٔ کامل در پیش‌نمایش",
+        "caption": "روی کارت «سوسـ» است، نشانهٔ بعدی «ک» است و پیش‌نمایش «سوسک» را نشان می‌دهد."
+      },
+      {
+        "type": "p",
+        "text": "همین تغییر کوچک در شکل نشانه‌ها وقتی به هم می‌چسبند، چیزی است که هر فارسی‌خوانی باید به آن عادت کند. وقتی این اتفاق را نشانه به نشانه ببینید، بلند خواندنش هم لذت دیگری دارد."
+      }
+    ]
+  }
+}

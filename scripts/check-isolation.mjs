@@ -2,6 +2,9 @@
 // based, unlike pattern scans: every slug, every text of at least 12 characters in each story and the gallery, the name
 // of every media file and the SHA-256 of every media file are looked for in the release output and in the release
 // archive. It reports story numbers and field names only, never the private text itself, and writes nothing.
+// Content the owner has approved for publication is not private: a text found in content/ or a file found in public/media
+// of this checkout (the cwd) is left out of the search, so a published story never counts as a leak and everything else
+// in the folder still does.
 // Usage: node scripts/check-isolation.mjs <private folder> [output folder] [archive.tar.gz]
 import { createHash } from 'node:crypto'
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
@@ -40,6 +43,18 @@ if (existsSync(join(dir, 'gallery.json'))) walk(JSON.parse(readFileSync(join(dir
 const media = files(join(dir, 'media'))
 media.forEach((f, i) => needles.push([`media file ${i + 1} name`, basename(f)]))
 const sums = new Map(media.map((f, i) => [sha256(readFileSync(f)), `media file ${i + 1} content`]))
+
+// Published on purpose: every text of content/ and every file of public/media.
+const publicText = files('content')
+  .filter((f) => f.endsWith('.json'))
+  .map((f) => readFileSync(f, 'utf8'))
+  .join('\n')
+const published = (needle) => publicText.includes(JSON.stringify(needle).slice(1, -1))
+const publicSums = new Set(files('public/media').map((f) => sha256(readFileSync(f))))
+const before = needles.length + sums.size
+for (let i = needles.length - 1; i >= 0; i--) if (published(needles[i][1])) needles.splice(i, 1)
+for (const s of [...sums.keys()]) if (publicSums.has(s)) sums.delete(s)
+const approved = before - needles.length - sums.size
 
 const found = []
 const scan = (where, buf) => {
@@ -84,7 +99,7 @@ if (archive) {
   }
 }
 
-const summary = `${needles.length} texts, slugs and file names and ${sums.size} media checksums from the private folder; ${outFiles.length} output files${archive ? `, ${members} archive members` : ''}; ${maps.length} source maps`
+const summary = `${needles.length} texts, slugs and file names and ${sums.size} media checksums from the private folder (${approved} more are published content); ${outFiles.length} output files${archive ? `, ${members} archive members` : ''}; ${maps.length} source maps`
 if (found.length) {
   console.error(`check-isolation: FAIL, private content in the release\n${found.map((f) => `  ${f}`).join('\n')}\n${summary}`)
   process.exit(1)

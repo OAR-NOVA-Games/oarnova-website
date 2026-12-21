@@ -1,0 +1,62 @@
+{
+  "grade-1": [
+    {
+      "src": "/media/news/yarizan-grade-1/contents.webp",
+      "width": 1280,
+      "height": 720,
+      "alt": {
+        "en": "An open book with six pictures of textbook pages on each side",
+        "fa": "کتابی باز با شش تصویر از صفحه‌های کتاب درسی در هر طرف"
+      },
+      "caption": {
+        "en": "The contents of Grade 1: every picture opens a game.",
+        "fa": "فهرست پایهٔ اول: هر تصویر به یک بازی می‌رسد."
+      }
+    }
+  ],
+  "number-builder": [
+    {
+      "src": "/media/news/yarizan-number-builder/shot-2.webp",
+      "width": 1280,
+      "height": 720,
+      "alt": {
+        "en": "Four coloured place-value columns holding five thousand cubes, eight hundred plates, no tens and eight units",
+        "fa": "چهار ستون رنگی: پنج مکعب هزارتایی، هشت صفحهٔ صدتایی، ستون خالی دهگان و هشت مکعب یکی"
+      },
+      "caption": {
+        "en": "The finished task: build 5808. The yellow tens column is empty.",
+        "fa": "پایان تمرین «عدد ۵۸۰۸ را با دسته‌ها بساز». ستون زرد دهگان خالی مانده است."
+      }
+    }
+  ],
+  "bundle-builder": [
+    {
+      "src": "/media/news/yarizan-bundle-builder/shot-2.webp",
+      "width": 1280,
+      "height": 720,
+      "alt": {
+        "en": "An open canvas with six thousand cubes, two hundred plates, four ten rods and eight units, beside a palette of tools",
+        "fa": "بومی باز با شش مکعب هزارتایی، دو صفحهٔ صدتایی، چهار میلهٔ ده‌تایی و هشت مکعب یکی، کنار جعبهٔ ابزار"
+      },
+      "caption": {
+        "en": "6248 on the open canvas. There are no columns; the pieces carry the value.",
+        "fa": "عدد ۶۲۴۸ روی بوم باز. خبری از ستون نیست؛ ارزش را خود قطعه‌ها نشان می‌دهند."
+      }
+    }
+  ],
+  "combination-land": [
+    {
+      "src": "/media/news/yarizan-combination-land/shot-5.webp",
+      "width": 1280,
+      "height": 720,
+      "alt": {
+        "en": "The word builder with an unfinished word, one more letter chosen and the joined word in the preview",
+        "fa": "پنجرهٔ ساخت کلمه با یک کلمهٔ ناتمام، نشانه‌ای تازه و کلمهٔ کامل در پیش‌نمایش"
+      },
+      "caption": {
+        "en": "«سوسـ» is on the card, «ک» is the next piece, and the preview already reads «سوسک».",
+        "fa": "روی کارت «سوسـ» است، نشانهٔ بعدی «ک» است و پیش‌نمایش «سوسک» را نشان می‌دهد."
+      }
+    }
+  ]
+}

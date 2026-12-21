@@ -1,0 +1,137 @@
+{
+  "slug": "yarizan-number-builder",
+  "status": "ready",
+  "category": "gameplay",
+  "product": "yarizan",
+  "edition": "number-builder",
+  "title": {
+    "en": "Why does 3 mean something different in 30 and 300?",
+    "fa": "عددساز کوچولو؛ رقم ۳ در ۳۰ و ۳۰۰ چه فرقی دارد؟"
+  },
+  "deck": {
+    "en": "One digit, three sizes. «عددساز کوچولو» turns place value into something a child can pick up and put down.",
+    "fa": "یک رقم، چند اندازه. در عددساز کوچولو، ارزش مکانی چیزی است که می‌شود برداشت و سر جایش گذاشت."
+  },
+  "cover": {
+    "src": "/media/news/yarizan-number-builder/hero.webp",
+    "small": "/media/news/yarizan-number-builder/card.webp",
+    "thumb": "/media/news/yarizan-number-builder/thumb.webp",
+    "share": "/media/news/yarizan-number-builder/share.webp",
+    "width": 1600,
+    "height": 900,
+    "alt": {
+      "fa": "رقم طلایی ۳ روی کتابی باز در کنار مکعب‌ها و میله‌های رنگی",
+      "en": "A golden 3 above an open book with counting cubes and rods"
+    }
+  },
+  "body": {
+    "en": [
+      {
+        "type": "p",
+        "text": "Write 3, then 30, then 300. The same mark appears each time, yet the amount grows tenfold with every step. For an adult that is obvious. For a child who has just learned to count, it is a strange idea: the digit has not changed, so what has?"
+      },
+      {
+        "type": "p",
+        "text": "What changed is its place. In 30 the 3 stands for three tens, in 300 for three hundreds. The zeros do not add anything; they hold the empty places, so the 3 ends up where it belongs."
+      },
+      {
+        "type": "h2",
+        "text": "Four pieces, four columns"
+      },
+      {
+        "type": "p",
+        "text": "The game gives each place a piece you can see. A small cube is one. A rod is ten. A flat plate is a hundred. A large cube is a thousand. The pieces wait in a bank at the side, and the columns carry the names of the places."
+      },
+      {
+        "type": "figure",
+        "src": "/media/news/yarizan-number-builder/shot-1.webp",
+        "width": 1280,
+        "height": 720,
+        "alt": "Title screen with a hundred plate, ten rods and unit cubes, and a start button",
+        "caption": "The title screen of «عددساز کوچولو» shows its pieces first."
+      },
+      {
+        "type": "h2",
+        "text": "The column with nothing in it"
+      },
+      {
+        "type": "p",
+        "text": "Here the task is to build 5808. Five large cubes go into the thousands and eight plates into the hundreds. The tens column stays empty. Eight small cubes fill the units."
+      },
+      {
+        "type": "figure",
+        "src": "/media/news/yarizan-number-builder/shot-2.webp",
+        "width": 1280,
+        "height": 720,
+        "alt": "Four coloured place-value columns holding five thousand cubes, eight hundred plates, no tens and eight units",
+        "caption": "The finished task: build 5808. The yellow tens column is empty."
+      },
+      {
+        "type": "p",
+        "text": "The number has two 8s, and the screen shows how little they have in common. One is eight plates, or eight hundred. The other is eight cubes you could hold in one hand. Between them, the empty column explains the 0 better than a rule could."
+      },
+      {
+        "type": "h2",
+        "text": "Try it away from the screen"
+      },
+      {
+        "type": "p",
+        "text": "The same question works at the kitchen table. Write 30 and 300, and ask for each with things from a drawer: three bundles of ten straws, then three piles of ten bundles. The game offers two-, three- and four-digit tasks, so a child can begin small and add a place when ready."
+      }
+    ],
+    "fa": [
+      {
+        "type": "p",
+        "text": "بنویسید ۳، بعد ۳۰، بعد ۳۰۰. هر بار همان رقم را می‌بینید، اما مقدار در هر قدم ده برابر می‌شود. برای ما بدیهی است؛ برای بچه‌ای که تازه شمردن یاد گرفته، عجیب است. رقم که عوض نشده، پس چه چیزی عوض شده؟"
+      },
+      {
+        "type": "p",
+        "text": "جایش عوض شده است. در ۳۰، رقم ۳ یعنی سه‌تا ده‌تایی و در ۳۰۰ یعنی سه‌تا صدتایی. صفرها چیزی اضافه نمی‌کنند؛ جاهای خالی را نگه می‌دارند تا ۳ سر جای درستش بنشیند."
+      },
+      {
+        "type": "h2",
+        "text": "چهار قطعه، چهار ستون"
+      },
+      {
+        "type": "p",
+        "text": "بازی برای هر مرتبه قطعه‌ای دارد که می‌شود دید. مکعب کوچک یعنی یک، میله یعنی ده، صفحه یعنی صد و مکعب بزرگ یعنی هزار. قطعه‌ها در «بانک دسته‌ها» منتظرند و ستون‌ها نام مرتبه‌ها را دارند: یکان، دهگان، صدگان و هزارگان."
+      },
+      {
+        "type": "figure",
+        "src": "/media/news/yarizan-number-builder/shot-1.webp",
+        "width": 1280,
+        "height": 720,
+        "alt": "صفحهٔ شروع با صفحهٔ صدتایی، میله‌های ده‌تایی، مکعب‌های یکی و دکمهٔ شروع",
+        "caption": "صفحهٔ شروع عددساز کوچولو؛ پیش از هر چیز، قطعه‌ها را می‌بینید."
+      },
+      {
+        "type": "h2",
+        "text": "ستونی که هیچ‌چیز در آن نیست"
+      },
+      {
+        "type": "p",
+        "text": "در این صفحه باید عدد ۵۸۰۸ را ساخت. پنج مکعب بزرگ در هزارگان و هشت صفحه در صدگان نشسته‌اند. ستون دهگان خالی است و هشت مکعب کوچک در یکان‌اند."
+      },
+      {
+        "type": "figure",
+        "src": "/media/news/yarizan-number-builder/shot-2.webp",
+        "width": 1280,
+        "height": 720,
+        "alt": "چهار ستون رنگی: پنج مکعب هزارتایی، هشت صفحهٔ صدتایی، ستون خالی دهگان و هشت مکعب یکی",
+        "caption": "پایان تمرین «عدد ۵۸۰۸ را با دسته‌ها بساز». ستون زرد دهگان خالی مانده است."
+      },
+      {
+        "type": "p",
+        "text": "این عدد دو تا ۸ دارد و همین صفحه نشان می‌دهد چقدر با هم فرق دارند. یکی هشت صفحه است، یعنی هشتصد؛ دیگری هشت مکعب کوچک که در یک مشت جا می‌شود. ستون خالی میانشان هم معنای صفر را روشن‌تر از هر قاعده‌ای نشان می‌دهد."
+      },
+      {
+        "type": "h2",
+        "text": "بیرون از بازی هم امتحان کنید"
+      },
+      {
+        "type": "p",
+        "text": "همین پرسش سر میز آشپزخانه هم جواب می‌دهد. ۳۰ و ۳۰۰ را بنویسید و بخواهید هر کدام را با نی بسازد: اول سه دستهٔ ده‌تایی، بعد سه کُپه که هر کدام ده دسته دارد. در بازی، عددهای دو، سه و چهار رقمی هست؛ می‌شود از کوچک شروع کرد و هر وقت آماده بود، یک مرتبه جلوتر رفت."
+      }
+    ]
+  }
+}

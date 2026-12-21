@@ -9,7 +9,7 @@ that one list. With an empty list the site has no News: no link, no route, no ho
 | Field                | Rule                                                                                                                                                                                                                              |
 | -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `slug`               | Lowercase words with hyphens. Shared by both languages. Never change it after publication                                                                                                                                         |
-| `status`             | `draft` or `published`                                                                                                                                                                                                            |
+| `status`             | `ready` (approved, waiting for its publication time; never built) or `published`. `draft` exists only in a review folder outside the repository                                                                                   |
 | `category`           | `studio`, `releases`, `development`, `events`, `gameplay`, `spotlight`                                                                                                                                                            |
 | `product`, `edition` | Optional. A key of `app/content/products.ts`, and one of its editions                                                                                                                                                             |
 | `publishedAt`        | Required when published: the real editorial publication time with an offset, e.g. `2026-12-28T10:00:00+03:30`. It is not a product release date                                                                                   |
@@ -41,15 +41,24 @@ node scripts/serve.mjs 4174 .output-preview/public
 A preview stops with an error when a draft is incomplete or uses a slug that a published story or another draft already
 has: give a revision of a published story its own slug while it is reviewed. The preview build has its own folders, shows a preview label on every draft, has no dates on them and is `noindex`.
 `check-dist` fails a release that contains a draft or preview media, and `artifact` refuses a preview build. Before a release leaves the machine, `npm run check:isolation -- <folder> .output/public <archive>` searches the
-release and its archive for every slug, text, media name and media checksum of the private folder; it names story numbers
-and fields only. No URL
+release and its archive for every slug, text, media name and media checksum of the private folder that this checkout does
+not publish (texts of `content/`, files of `public/media`); it names story numbers and fields only. No URL
 parameter turns the preview on.
 
 ## Publish
 
 1. The owner approves the text in both languages and the publication rights of every image.
-2. Add the images to `public/media/news/` through `scripts/import-assets.mjs`, so the manifest records source and status.
-3. Copy the JSON to `content/news/<slug>.json`, point it to the new paths, set `status` and `publishedAt`.
-4. `npm run generate && npm run check:dist`, then the usual pull request.
+2. Add the images to `public/media/news/<slug>/` through `scripts/import-assets.mjs`, so the manifest records source and status.
+3. Copy the JSON to `content/news/<slug>.json`, point it to the new paths and set `"status": "ready"`. A ready story is
+   public in the repository but in no build: `check-dist` fails a release that shows its address or title.
+4. When the publication time is decided: `npm run news:date -- 2027-01-10T10:00:00+03:30 [slug …]` turns every ready
+   story (or the ones named) into a published one with that time. It is the real time the story goes public, not a
+   product release date.
+5. `npm run generate && npm run check:dist`, then the usual pull request.
+
+Approved product screenshots live in `content/gallery.json` (by edition) and show on the YariZan page without a preview
+label. `npm run test:news` also rehearses a launch with the real stories of `content/news`: dated to a rehearsal time, none
+is in a build made one minute earlier and all are in a build made at that time. Only a fixture build (`OAR_NEWS_DIR`) may
+set that build clock, `OAR_NEWS_NOW`; a release refuses it.
 
 `npm run test:news` builds the site with 1, 3 and 4 fixture stories and runs browser tests on them.

@@ -1,5 +1,9 @@
+import { spawnSync } from 'node:child_process'
+import { existsSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { eligible, featureFirst, stories, storyErrors, withDrafts } from '../../scripts/news.mjs'
+import { eligible, featureFirst, storyErrors, withDrafts } from '../../scripts/news.mjs'
 import { newsRoutes } from '../../scripts/routes.mjs'
 import { NOTE, rejected, story } from '../news/fixtures'
 
@@ -139,7 +143,49 @@ describe('news', () => {
     expect(slugs([story(1, { cover })])).toEqual([])
   })
 
-  it('has only complete stories in content/news', () => {
-    for (const s of stories) expect(storyErrors(s), s.slug).toEqual([])
+  it('has only complete, approved stories in content/news, with every image in public/media', () => {
+    const files = readdirSync('content/news').filter((f) => f.endsWith('.json'))
+    for (const f of files) {
+      const s = JSON.parse(readFileSync(join('content/news', f), 'utf8'))
+      expect(storyErrors(s), f).toEqual([])
+      expect(f).toBe(`${s.slug}.json`)
+      expect(['ready', 'published']).toContain(s.status)
+      for (const src of JSON.stringify(s).match(/\/media\/[^"]+/g)!) expect(existsSync(`public${src}`), src).toBe(true)
+    }
+    const gallery = readFileSync('content/gallery.json', 'utf8')
+    for (const src of gallery.match(/\/media\/[^"]+/g)!) expect(existsSync(`public${src}`), src).toBe(true)
+  })
+
+  it('builds no ready story: complete and approved, but without a publication time yet', () => {
+    const { publishedAt: _, ...ready } = story(1, { status: 'ready' })
+    expect(storyErrors(ready)).toEqual([])
+    expect(slugs([ready])).toEqual([])
+    expect(storyErrors({ ...ready, publishedAt: '2026-12-20T10:00:00Z' })).toContain('publishedAt')
+  })
+
+  it('dates ready stories in one step and leaves the rest alone', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'oar-date-'))
+    const { publishedAt: _, ...ready } = story(1, { status: 'ready' })
+    writeFileSync(join(dir, 'a.json'), JSON.stringify(ready))
+    writeFileSync(join(dir, 'b.json'), JSON.stringify(story(2, { status: 'draft' })))
+    const date = (...args: string[]) =>
+      spawnSync(process.execPath, ['scripts/date-news.mjs', ...args], { encoding: 'utf8', env: { ...process.env, OAR_NEWS_DIR: dir } })
+    expect(date('2026-12-30').status).toBe(2)
+    expect(date('2026-12-30T10:00:00+03:30').status).toBe(0)
+    const a = JSON.parse(readFileSync(join(dir, 'a.json'), 'utf8'))
+    expect([a.status, a.publishedAt]).toEqual(['published', '2026-12-30T10:00:00+03:30'])
+    expect(eligible([a], Date.parse('2026-12-30T06:30:00Z'))).toHaveLength(1)
+    expect(JSON.parse(readFileSync(join(dir, 'b.json'), 'utf8')).status).toBe('draft')
+    expect(date('2026-12-31T10:00:00+03:30').status).toBe(1)
+  })
+
+  it('lets only a fixture build move the clock', () => {
+    const load = (env: Record<string, string>) =>
+      spawnSync(process.execPath, ['-e', "import('./scripts/news.mjs').then(() => console.log('loaded'))"], {
+        encoding: 'utf8',
+        env: { ...process.env, OAR_NEWS_DIR: '', ...env },
+      })
+    expect(load({ OAR_NEWS_NOW: '2030-01-01T10:00:00Z' }).status).not.toBe(0)
+    expect(load({ OAR_NEWS_NOW: '2030-01-01T10:00:00Z', OAR_NEWS_DIR: mkdtempSync(join(tmpdir(), 'oar-clock-')) }).stdout).toContain('loaded')
   })
 })

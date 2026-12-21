@@ -23,7 +23,7 @@ const media = (v) => typeof v === 'string' && /^\/media\/[a-z0-9/_-]+\.(webp|png
 // Date and time with an explicit offset, so a story never appears hours early or late. A real calendar date: Date.parse
 // would turn February 30 into March 2.
 const STAMP = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2}))?(?:Z|[+-](\d{2}):(\d{2}))$/
-const timestamp = (v) => {
+export const timestamp = (v) => {
   const m = typeof v === 'string' && STAMP.exec(v)
   if (!m) return false
   const [y, mo, d, h, mi, s, oh, om] = m.slice(1).map((x) => Number(x ?? 0))
@@ -60,7 +60,9 @@ export function storyErrors(s) {
   if (!isObject(s)) return ['not an object']
   const e = []
   if (typeof s.slug !== 'string' || !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(s.slug)) e.push('slug')
-  if (!['draft', 'published'].includes(s.status)) e.push('status')
+  // ready: approved and complete, waiting for its publication time (scripts/date-news.mjs). Never part of a build.
+  if (!['draft', 'ready', 'published'].includes(s.status)) e.push('status')
+  if (s.status === 'ready' && s.publishedAt !== undefined) e.push('publishedAt')
   if (!categories.includes(s.category)) e.push('category')
   if (s.product !== undefined && !Object.hasOwn(products, s.product)) e.push('product')
   const p = products[s.product]
@@ -99,6 +101,7 @@ export function eligible(entries, now = Date.now(), warn = () => {}) {
     .filter((s) => {
       if (s?.status === 'draft') return false
       const errors = storyErrors(s)
+      if (!errors.length && s.status === 'ready') return (warn(`news: "${s.slug}" is approved and waits for its publication time`), false)
       if (!errors.length && JSON.stringify(s).includes(PREVIEW_MEDIA)) errors.push('preview media')
       if (!errors.length && seen.has(s.slug)) errors.push('duplicate slug')
       if (errors.length) warn(`news: left out "${s?.slug}": ${errors.join(', ')}`)
@@ -134,8 +137,19 @@ export function withDrafts(published, drafts) {
   return [...drafts.map((d) => ({ ...d, status: 'draft', publishedAt: undefined })), ...published]
 }
 
+// The build clock. Only a fixture build may move it, to rehearse a publication time; a release always builds with the real time.
+if (process.env.OAR_NEWS_NOW && !process.env.OAR_NEWS_DIR) throw new Error('OAR_NEWS_NOW needs OAR_NEWS_DIR: a release never moves the clock')
+const now = process.env.OAR_NEWS_NOW ? Date.parse(process.env.OAR_NEWS_NOW) : Date.now()
+if (Number.isNaN(now)) throw new Error('OAR_NEWS_NOW is not a time')
+
+/** Entries of the news folder that this build does not publish: ready, scheduled or incomplete. Output checks look for them. */
+export const held = () => {
+  const shown = new Set(eligible(readFolder(newsDir), now).map((s) => s.slug))
+  return readFolder(newsDir).filter((s) => !shown.has(s?.slug))
+}
+
 function load() {
-  const published = eligible(readFolder(newsDir), Date.now(), (m) => console.warn(m))
+  const published = eligible(readFolder(newsDir), now, (m) => console.warn(m))
   return previewDir ? withDrafts(published, readFolder(join(previewDir, 'news'))) : published
 }
 
@@ -149,6 +163,8 @@ export function featureFirst(list) {
 /** Stories of this build. Drafts are present only in the local preview build. */
 export const stories = featureFirst(load())
 
-/** Screenshots still waiting for publication approval, by product; empty in a release build. */
-const galleryFile = previewDir && join(previewDir, 'gallery.json')
-export const gallery = galleryFile && existsSync(galleryFile) ? readJson(galleryFile) : {}
+/** Product page screenshots by edition: content/gallery.json, or the review folder's own in a preview build. */
+const galleryFile = previewDir ? join(previewDir, 'gallery.json') : fileURLToPath(new URL('../content/gallery.json', import.meta.url))
+const shots = existsSync(galleryFile) ? readJson(galleryFile) : {}
+export const gallery = previewDir ? Object.fromEntries(Object.entries(shots).map(([k, v]) => [k, v.map((s) => ({ ...s, preview: true }))])) : shots
+if (!previewDir && JSON.stringify(shots).includes(PREVIEW_MEDIA)) throw new Error('content/gallery.json uses preview media')

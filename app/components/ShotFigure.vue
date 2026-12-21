@@ -2,7 +2,7 @@
 import type { Shot } from '~/types/news'
 
 // A real game screen with its caption. Never cropped, so nothing of the interface is hidden.
-// Shots exist in the local preview only (scripts/news.mjs), hence the label.
+// A shot from a review folder (local preview only, scripts/news.mjs) carries the preview label; a published one does not.
 defineProps<{ shot: Shot }>()
 const { locale, t } = useLocale()
 </script>
@@ -12,7 +12,7 @@ const { locale, t } = useLocale()
     <img :src="shot.src" :width="shot.width" :height="shot.height" :alt="shot.alt[locale]" loading="lazy" decoding="async" />
     <figcaption class="meta">
       <MixedText :text="shot.caption[locale]" />
-      <span class="draft" data-preview>{{ t.news.preview }}</span>
+      <span v-if="shot.preview" class="draft" data-preview>{{ t.news.preview }}</span>
     </figcaption>
   </figure>
 </template>

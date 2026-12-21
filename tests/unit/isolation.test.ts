@@ -38,6 +38,23 @@ describe('check-isolation', () => {
     expect(copy.stderr).toContain('media file 1 content')
   })
 
+  it('leaves out what this checkout publishes, and still finds the rest', () => {
+    // A checkout whose content/ publishes the story's title and whose public/media holds its cover.
+    const repo = mkdtempSync(join(tmpdir(), 'oar-repo-'))
+    mkdirSync(join(repo, 'content/news'), { recursive: true })
+    mkdirSync(join(repo, 'public/media'), { recursive: true })
+    writeFileSync(join(repo, 'content/news/x.json'), JSON.stringify({ title: draft.title }))
+    writeFileSync(join(repo, 'public/media/cover.webp'), 'private cover bytes')
+    const out = mkdtempSync(join(tmpdir(), 'oar-out-'))
+    const run = (body: string) => {
+      writeFileSync(join(out, 'a.html'), body)
+      return spawnSync(process.execPath, [join(process.cwd(), 'scripts/check-isolation.mjs'), priv, out], { cwd: repo, encoding: 'utf8' })
+    }
+    writeFileSync(join(out, 'cover.webp'), 'private cover bytes')
+    expect(run('<h1>An unannounced headline</h1>').status).toBe(0)
+    expect(run('<p>/news/secret-draft/</p>').status).toBe(1)
+  })
+
   it('refuses to run without a private folder or with an empty output', () => {
     expect(spawnSync(process.execPath, ['scripts/check-isolation.mjs'], { encoding: 'utf8' }).status).toBe(2)
     expect(check({}).status).toBe(2)

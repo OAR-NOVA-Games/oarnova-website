@@ -1,0 +1,98 @@
+{
+  "slug": "yarizan-grade-1",
+  "status": "ready",
+  "category": "spotlight",
+  "product": "yarizan",
+  "edition": "grade-1",
+  "featured": true,
+  "title": {
+    "en": "YariZan Grade 1 — From the textbook to a game",
+    "fa": "یاریزان پایهٔ اول؛ از صفحهٔ کتاب تا دنیای بازی"
+  },
+  "deck": {
+    "en": "Find an activity by its maths textbook page, then carry the game on at the table.",
+    "fa": "فعالیت را از روی صفحهٔ کتاب ریاضی پیدا کنید و بازی را سر میز ادامه دهید."
+  },
+  "cover": {
+    "src": "/media/news/yarizan-grade-1/hero.webp",
+    "small": "/media/news/yarizan-grade-1/card.webp",
+    "thumb": "/media/news/yarizan-grade-1/thumb.webp",
+    "share": "/media/news/yarizan-grade-1/share.webp",
+    "width": 1600,
+    "height": 900,
+    "alt": {
+      "fa": "مدرسه‌ای کاغذی و عدد ۱ روی کتاب باز، با هواپیمای قرمز و شکل‌های هندسی",
+      "en": "A paper school and the Persian numeral ۱ on an open book with a red plane and geometric shapes"
+    }
+  },
+  "body": {
+    "en": [
+      {
+        "type": "p",
+        "text": "A maths book lies open on the table. Your child studies a row of shapes. “What do you think comes next?” That one question can start a game."
+      },
+      {
+        "type": "h2",
+        "text": "Where should we start?"
+      },
+      {
+        "type": "p",
+        "text": "In YariZan Grade 1, children can find activities by picture and maths textbook page number. If the class worked on patterns today, browse the small illustrations together and look for a sequence of repeating shapes."
+      },
+      {
+        "type": "h2",
+        "text": "Take turns setting a puzzle"
+      },
+      {
+        "type": "p",
+        "text": "Before choosing an answer, ask your child to explain what repeats. Then make a pattern on the table with coloured pencils. Let your child ask the next question. Move one pencil out of place. How can they tell that the pattern has changed?"
+      },
+      {
+        "type": "p",
+        "text": "The pencil game is an idea for playing together at home. Explore the Grade 1 collection to see the activities in the software."
+      },
+      {
+        "type": "figure",
+        "src": "/media/news/yarizan-grade-1/contents.webp",
+        "width": 1280,
+        "height": 720,
+        "alt": "The Grade 1 activity menu: pictures of maths textbook pages, each labelled with its page number",
+        "caption": "Choosing activities by maths textbook page in YariZan Grade 1"
+      }
+    ],
+    "fa": [
+      {
+        "type": "p",
+        "text": "روی میز یک کتاب ریاضی باز است. کودک به ردیف شکل‌ها نگاه می‌کند. «فکر می‌کنی شکل بعدی چیه؟» همین سؤال می‌تواند شروع یک بازی باشد."
+      },
+      {
+        "type": "h2",
+        "text": "از کدام صفحه شروع کنیم؟"
+      },
+      {
+        "type": "p",
+        "text": "در یاریزان پایهٔ اول، فعالیت‌ها را می‌توانید از روی تصویر و شمارهٔ صفحهٔ کتاب ریاضی پیدا کنید. اگر امروز در کلاس دربارهٔ الگوها صحبت شده، با هم به تصویرهای کوچک نگاه کنید و فعالیتی را پیدا کنید که در آن شکل‌ها تکرار شده‌اند."
+      },
+      {
+        "type": "h2",
+        "text": "یک پیشنهاد برای بازی دونفره"
+      },
+      {
+        "type": "p",
+        "text": "قبل از انتخاب پاسخ، از کودک بخواهید بگوید چه چیزی تکرار می‌شود. حالا با مدادهای رنگی روی میز یک الگو بسازید و این بار اجازه بدهید او سؤال را بپرسد. عمداً یک مداد را جابه‌جا کنید. از کجا متوجه می‌شود که ترتیب عوض شده؟"
+      },
+      {
+        "type": "p",
+        "text": "این یک پیشنهاد برای همراهی با کودک در خانه است. برای دیدن فعالیت‌های خود مجموعه، صفحهٔ یاریزان پایهٔ اول را ببینید."
+      },
+      {
+        "type": "figure",
+        "src": "/media/news/yarizan-grade-1/contents.webp",
+        "width": 1280,
+        "height": 720,
+        "alt": "فهرست فعالیت‌های پایهٔ اول: تصویر صفحه‌های کتاب ریاضی، هر کدام با شمارهٔ صفحه",
+        "caption": "انتخاب فعالیت‌ها بر اساس صفحهٔ کتاب ریاضی در یاریزان پایهٔ اول"
+      }
+    ]
+  }
+}

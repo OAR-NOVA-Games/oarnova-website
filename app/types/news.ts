@@ -9,7 +9,7 @@ export type StoryBlock =
 export interface StoryCard {
   slug: string
   /** `draft` exists only in the local preview build. */
-  status: 'draft' | 'published'
+  status: 'draft' | 'ready' | 'published'
   category: 'studio' | 'releases' | 'development' | 'events' | 'gameplay' | 'spotlight'
   /** Leads every list it appears in, whatever its date. One per build: the first eligible one wins. */
   featured?: boolean
@@ -34,5 +34,7 @@ export interface Shot {
   height: number
   alt: Localized
   caption: Localized
+  /** From a review folder: shown with the preview label, local preview only. */
+  preview?: true
 }
 export type Gallery = Partial<Record<string, Shot[]>>

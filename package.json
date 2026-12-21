@@ -24,7 +24,8 @@
     "check:assets": "node scripts/check-assets.mjs",
     "artifact": "node scripts/artifact.mjs",
     "postinstall": "nuxt prepare",
-    "build:fonts": "node scripts/build-fonts.mjs"
+    "build:fonts": "node scripts/build-fonts.mjs",
+    "news:date": "node scripts/date-news.mjs"
   },
   "dependencies": {
     "@fontsource-variable/archivo": "5.3.0",

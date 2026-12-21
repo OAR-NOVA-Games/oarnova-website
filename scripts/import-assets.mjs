@@ -27,10 +27,19 @@ const sources = {
   brand: { repo: 'brand kits 1.0 (not in Git)', revision: '2026-12' },
   worlds: { repo: 'design kit (not in Git)', revision: 'Cinematic-v2' },
   foil: { repo: 'OAR NOVA GROUP foil kit (not in Git)', revision: '2026-12-21' },
+  news: { repo: 'approved news review folder (not in Git)', revision: '2026-12-21' },
 }
 
 const worlds = ['origin', 'dooma', 'chista', 'yarizan', 'meepluna', 'nova']
-const journeyStatus = 'cinematic direction approved by owner; flattened concept art, provisional'
+const journeyStatus = 'journey artwork approved by owner 2026-12-21'
+// Story slug -> figure name on the site -> reviewed file. Covers follow the <slug>-<size>.webp naming of the review folder.
+const newsMedia = {
+  'yarizan-grade-1': { contents: 'grade-3' },
+  'yarizan-number-builder': { 'shot-1': 'number-1', 'shot-2': 'number-2' },
+  'yarizan-bundle-builder': { 'shot-1': 'bundle-1', 'shot-2': 'bundle-2' },
+  'yarizan-combination-land': Object.fromEntries([1, 2, 3, 4, 5].map((n) => [`shot-${n}`, `land-${n}`])),
+}
+const newsStatus = 'approved by owner for publication 2026-12-21'
 
 const INK = '#10100f'
 
@@ -281,7 +290,7 @@ const jobs = [
       width,
       quality: 90,
       purpose: 'Group foil lockup (footer, About)',
-      status: 'approved kit; confirm the group relationship before public release',
+      status: 'approved kit; group identity approved by owner 2026-12-21',
     })),
   ),
   {
@@ -335,6 +344,26 @@ const jobs = [
       purpose: `Closing constellation (${w})`,
       status: journeyStatus,
     })),
+
+  // News: the covers and screenshots of the four approved YariZan stories, byte-identical to the reviewed files.
+  ...Object.entries(newsMedia).flatMap(([slug, figures]) => [
+    ...['hero', 'card', 'thumb', 'share'].map((size) => ({
+      out: `news/${slug}/${size}.webp`,
+      src: 'news',
+      path: `media/${slug}-${size}.webp`,
+      op: 'copy',
+      purpose: `News cover (${size})`,
+      status: newsStatus,
+    })),
+    ...Object.entries(figures).map(([out, from]) => ({
+      out: `news/${slug}/${out}.webp`,
+      src: 'news',
+      path: `media/${from}.webp`,
+      op: 'copy',
+      purpose: 'News figure and product page screenshot',
+      status: newsStatus,
+    })),
+  ]),
 ]
 
 // Controller symbol only (owner decision 2026-10-17): the studio logo cut above its wordmark,
