@@ -19,16 +19,28 @@ function glow(c: CanvasRenderingContext2D, x: number, y: number, r: number, colo
 type Plate = ReturnType<typeof plate>
 type Point = readonly [number, number]
 
-/** Soft light: white core, coloured body, transparent edge. Alpha comes from the caller. */
+/** Soft light: white core, coloured body, transparent edge, drawn once per colour and then only scaled. */
+const sprites = new Map<string, HTMLCanvasElement>()
+function sprite(color: string) {
+  let img = sprites.get(color)
+  if (!img) {
+    img = document.createElement('canvas')
+    img.width = img.height = 128
+    const c = img.getContext('2d')!
+    const g = c.createRadialGradient(64, 64, 0, 64, 64, 64)
+    g.addColorStop(0, '#fffada')
+    g.addColorStop(0.15, color)
+    g.addColorStop(1, color + '00')
+    c.fillStyle = g
+    c.fillRect(0, 0, 128, 128)
+    sprites.set(color, img)
+  }
+  return img
+}
 function halo(c: CanvasRenderingContext2D, x: number, y: number, r: number, color: string, a: number) {
   if (a <= 0.003 || r <= 0) return
   c.globalAlpha = Math.min(1, a)
-  const g = c.createRadialGradient(x, y, 0, x, y, r)
-  g.addColorStop(0, '#fffada')
-  g.addColorStop(0.15, color)
-  g.addColorStop(1, color + '00')
-  c.fillStyle = g
-  c.fillRect(x - r, y - r, 2 * r, 2 * r)
+  c.drawImage(sprite(color), x - r, y - r, 2 * r, 2 * r)
 }
 
 const chistaLights: Point[] = [

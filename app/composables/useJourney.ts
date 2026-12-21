@@ -83,6 +83,8 @@ export function useJourney(root: Ref<HTMLElement | null>, canvas: Ref<HTMLCanvas
       let t = 0
       let flight: gsap.core.Tween | undefined
       let painted = 0
+      // Layout read on scroll, where draw() measures anyway; the field's ticker only reads these, never the layout.
+      let lit = { p: transit.place(), board: [0, 0] as [number, number] }
 
       // The spark draws the grid, then Dooma's board assembles on it while Origin hands over, then tilts away towards Chista. One timeline unit = one chapter.
       const assemble = gsap
@@ -128,7 +130,10 @@ export function useJourney(root: Ref<HTMLElement | null>, canvas: Ref<HTMLCanvas
           texts[j]!.style.opacity = String(1 - smooth((Math.abs(j - t) - 0.22) / 0.27))
           texts[j]!.style.transform = `translateY(${clamp((j - t + 1) / 2) * 46 - 23}%)`
         })
-        transit.draw(t)
+        // Before transit.draw writes anything, so this read shares the layout that draw() forces anyway.
+        const b = t < 0.7 ? board.getBoundingClientRect() : undefined
+        const p = transit.draw(t)
+        lit = { p, board: b ? [b.x + b.width / 2, b.y + b.height / 2] : lit.board }
       }
 
       function tick() {
@@ -136,9 +141,7 @@ export function useJourney(root: Ref<HTMLElement | null>, canvas: Ref<HTMLCanvas
         if (still.value || document.hidden || now - painted < 31) return
         if (el.getBoundingClientRect().bottom <= 0) return
         painted = now
-        // Origin's pulse flies to the board's centre: measured only while it is in flight.
-        const b = t < 0.7 ? board.getBoundingClientRect() : undefined
-        drawField(canvas.value!, t, now / 1000, crossfade(t), transit.place(), b ? [b.x + b.width / 2, b.y + b.height / 2] : [0, 0])
+        drawField(canvas.value!, t, now / 1000, crossfade(t), lit.p, lit.board)
       }
 
       function stop() {

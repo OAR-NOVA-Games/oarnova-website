@@ -86,6 +86,7 @@ export function createTransit(root: HTMLElement) {
     n.style.visibility = o > 0.004 ? 'visible' : 'hidden'
   }
 
+  /** Places every prop for scroll position t; returns where the plates are, for the field to reuse. */
   function draw(t: number) {
     const p = place()
     layer.setAttribute('transform', `matrix(${p.k} 0 0 ${p.k} ${p.x} ${p.y})`)
@@ -122,7 +123,7 @@ export function createTransit(root: HTMLElement) {
     edge.style.strokeDashoffset = String(1 - ease((t - 3.86) / 0.12))
 
     // The tabletop ring opens into Nova's orbit.
-    if (t < 4 || !orrery.offsetWidth) return
+    if (t < 4 || !orrery.offsetWidth) return p
     const a = ease((t - 4.24) / 0.6)
     const size = orrery.offsetWidth
     const cx = mix(p.x + ring.x * p.k, orrery.offsetLeft, a) - orrery.offsetLeft
@@ -146,6 +147,7 @@ export function createTransit(root: HTMLElement) {
     })
     inner.style.opacity = mark.style.opacity = String(ease((a - 0.35) / 0.5))
     mark.style.transform = `scale(${mix(0.6, 1, a)})`
+    return p
   }
 
   function reset() {
