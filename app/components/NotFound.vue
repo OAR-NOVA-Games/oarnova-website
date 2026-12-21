@@ -9,6 +9,8 @@ useSeo(() => ({ title: t.value.seo.notFound.title, description: t.value.seo.notF
     <svg viewBox="0 0 600 600" aria-hidden="true">
       <ellipse cx="300" cy="300" rx="280" ry="120" transform="rotate(-18 300 300)" />
       <circle class="gap" cx="300" cy="300" r="92" />
+      <text x="146" y="300">4</text>
+      <text x="454" y="300">4</text>
       <circle class="spark" cx="566" cy="214" r="6" />
     </svg>
     <div class="wrap">
@@ -45,7 +47,7 @@ h1 {
 }
 svg {
   position: absolute;
-  inset-inline-end: -4%;
+  inset-inline-end: 0;
   top: 50%;
   width: min(64vw, 760px);
   translate: 0 -50%;
@@ -58,6 +60,14 @@ svg * {
 .gap {
   stroke-dasharray: 3 10;
 }
+/* The empty orbit is the zero of 404. */
+text {
+  font: 700 250px/1 var(--font-sans);
+  text-anchor: middle;
+  dominant-baseline: central;
+  stroke-width: 1.5;
+  stroke-opacity: 0.4;
+}
 svg .spark {
   fill: #fff3d6;
   stroke-opacity: 1;
@@ -65,7 +75,11 @@ svg .spark {
 }
 @media (max-width: 900px) {
   svg {
-    opacity: 0.3;
+    top: auto;
+    bottom: 0;
+    width: min(96vw, 560px);
+    translate: none;
+    opacity: 0.45;
   }
 }
 </style>
