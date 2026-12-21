@@ -14,7 +14,8 @@ const out = '.output-fixture/public'
 for (const count of [1, 3, 4]) {
   const dir = mkdtempSync(join(tmpdir(), 'oar-news-'))
   mkdirSync(dir, { recursive: true })
-  const entries = [...Array.from({ length: count }, (_, i) => story(i + 1)), ...rejected()]
+  // The oldest of several stories is featured; the rejected entries include featured ones that must not lead.
+  const entries = [...Array.from({ length: count }, (_, i) => story(i + 1, count > 1 && i === 0 ? { featured: true } : {})), ...rejected()]
   entries.forEach((s, i) => writeFileSync(join(dir, `${i}.json`), JSON.stringify(s)))
   const env = { OAR_NEWS_DIR: dir, OAR_PREVIEW_DIR: '' }
   run(['node_modules/nuxt/bin/nuxt.mjs', 'generate'], env)

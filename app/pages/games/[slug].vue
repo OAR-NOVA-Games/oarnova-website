@@ -15,7 +15,7 @@ const slug = route.params.slug as GameSlug
 const game = games[slug]
 const product = products[slug]
 const story = computed(() => t.value.game.stories[slug])
-const related = cards.filter((s) => s.product === slug).slice(0, 3)
+const related = cards.filter((s) => s.product === slug)
 const order: ProductKey[] = ['dooma', 'chista', 'yarizan', 'meepluna']
 const nextKey = order[(order.indexOf(slug) + 1) % order.length]!
 const next = computed(() => ({
@@ -153,9 +153,7 @@ useSeo(() => ({
     <section v-if="related.length" class="related" aria-labelledby="related-title">
       <div class="wrap band">
         <h2 id="related-title" class="h-section">{{ t.game.newsTitle }}</h2>
-        <div class="cards" data-reveal>
-          <StoryCard v-for="s in related" :key="s.slug" :story="s" />
-        </div>
+        <StoryGroup :stories="related" class="cards" data-reveal />
       </div>
     </section>
 
@@ -448,9 +446,6 @@ html[lang='fa'] .quiet {
   border-top: 1px solid var(--rule);
 }
 .cards {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
-  gap: 40px 32px;
   margin-top: 36px;
 }
 .status {

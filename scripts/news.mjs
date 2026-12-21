@@ -12,7 +12,7 @@ import { products } from '../app/content/products.ts'
 export const previewDir = process.env.OAR_PREVIEW_DIR || null
 // Preview and fixture builds never share a folder with a release build.
 export const lane = previewDir ? '-preview' : process.env.OAR_NEWS_DIR ? '-fixture' : ''
-export const categories = ['studio', 'releases', 'development', 'events', 'gameplay']
+export const categories = ['studio', 'releases', 'development', 'events', 'gameplay', 'spotlight']
 export const PREVIEW_MEDIA = '/media/preview/'
 
 const isObject = (v) => typeof v === 'object' && v !== null && !Array.isArray(v)
@@ -40,9 +40,20 @@ export function storyErrors(s) {
   if (s.product !== undefined && !Object.hasOwn(products, s.product)) e.push('product')
   if (s.edition !== undefined && !products[s.product]?.editions?.some((x) => x.id === s.edition)) e.push('edition')
   if (s.status === 'published' && !timestamp(s.publishedAt)) e.push('publishedAt')
+  if (s.featured !== undefined && typeof s.featured !== 'boolean') e.push('featured')
   for (const k of ['title', 'deck']) if (!pair(s[k])) e.push(k)
   const c = s.cover
-  if (!isObject(c) || !media(c.src) || !media(c.small) || !media(c.share) || !size(c.width) || !size(c.height) || !pair(c.alt)) e.push('cover')
+  if (
+    !isObject(c) ||
+    !media(c.src) ||
+    !media(c.small) ||
+    !media(c.share) ||
+    (c.thumb !== undefined && !media(c.thumb)) ||
+    !size(c.width) ||
+    !size(c.height) ||
+    !pair(c.alt)
+  )
+    e.push('cover')
   for (const lang of ['en', 'fa']) {
     const body = s.body?.[lang]
     if (!Array.isArray(body) || !body.length || !body.every((b) => isObject(b) && Object.hasOwn(blocks, b.type) && blocks[b.type](b))) e.push(`body.${lang}`)
@@ -93,8 +104,15 @@ function load() {
   return [...drafts.map((d) => ({ ...d, status: 'draft', publishedAt: undefined })), ...published]
 }
 
+/** The first featured story leads; the rest keep their order. Runs on eligible stories only, so a draft or scheduled
+ * feature never displaces anything. Without one, the newest story leads. */
+export function featureFirst(list) {
+  const i = list.findIndex((s) => s.featured === true)
+  return i > 0 ? [list[i], ...list.slice(0, i), ...list.slice(i + 1)] : list
+}
+
 /** Stories of this build. Drafts are present only in the local preview build. */
-export const stories = load()
+export const stories = featureFirst(load())
 
 /** Screenshots still waiting for publication approval, by product; empty in a release build. */
 const galleryFile = previewDir && join(previewDir, 'gallery.json')

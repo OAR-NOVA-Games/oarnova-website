@@ -6,6 +6,8 @@ import type { StoryCard } from '~/types/news'
 const props = defineProps<{ story: StoryCard; size?: 'lead' | 'compact'; level?: 2 | 3 }>()
 const { t, link, locale } = useLocale()
 const { date } = useNews()
+// A compact thumbnail repeats its title, so it is decorative; the lead keeps the description.
+const compact = computed(() => props.size === 'compact')
 const product = computed(() => {
   const p = props.story.product
   return !p ? null : p === 'meepluna' ? t.value.home.meepluna.name : games[p].name[locale.value]
@@ -15,12 +17,12 @@ const product = computed(() => {
 <template>
   <article class="card" :class="size">
     <img
-      :src="story.cover.src"
-      :srcset="`${story.cover.small} ${story.cover.width / 2}w, ${story.cover.src} ${story.cover.width}w`"
-      :sizes="size === 'compact' ? '(max-width: 767px) 92vw, 260px' : '(max-width: 1023px) 92vw, 56vw'"
+      :src="story.cover.small"
+      :srcset="`${compact && story.cover.thumb ? `${story.cover.thumb} 480w, ` : ''}${story.cover.small} ${story.cover.width / 2}w, ${story.cover.src} ${story.cover.width}w`"
+      :sizes="compact ? '(max-width: 767px) 92vw, 260px' : '(max-width: 1023px) 92vw, 56vw'"
       :width="story.cover.width"
       :height="story.cover.height"
-      :alt="story.cover.alt[locale]"
+      :alt="compact ? '' : story.cover.alt[locale]"
       loading="lazy"
       decoding="async"
     />

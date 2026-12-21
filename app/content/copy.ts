@@ -259,7 +259,14 @@ const en = {
     gradeOneBody: 'A separate product: the first book of the collection.',
     productLink: 'See the game page',
     storeLink: 'View this game on the YariZan site',
-    categories: { studio: 'Studio', releases: 'Releases', development: 'Development', events: 'Events', gameplay: 'Inside the game' },
+    categories: {
+      studio: 'Studio',
+      releases: 'Releases',
+      development: 'Development',
+      events: 'Events',
+      gameplay: 'Inside the game',
+      spotlight: 'Product spotlight',
+    },
   },
 
   contact: {
@@ -573,7 +580,7 @@ const fa: Copy = {
     gradeOneBody: 'محصولی جداگانه: نخستین کتاب این مجموعه.',
     productLink: 'دیدن صفحهٔ بازی',
     storeLink: 'دیدن این بازی در وب‌سایت یاریزان',
-    categories: { studio: 'استودیو', releases: 'انتشار', development: 'ساخت بازی', events: 'رویدادها', gameplay: 'از دل بازی' },
+    categories: { studio: 'استودیو', releases: 'انتشار', development: 'ساخت بازی', events: 'رویدادها', gameplay: 'از دل بازی', spotlight: 'معرفی محصول' },
   },
 
   contact: {

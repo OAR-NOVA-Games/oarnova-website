@@ -31,8 +31,8 @@ export const story = (n: number, over: Record<string, unknown> = {}) => ({
 })
 /** Entries a release must leave out. */
 export const rejected = () => [
-  story(5, { slug: 'fixture-draft', status: 'draft' }),
-  story(6, { slug: 'fixture-future', publishedAt: '2099-01-01T00:00:00+03:30' }),
+  story(5, { slug: 'fixture-draft', status: 'draft', featured: true }),
+  story(6, { slug: 'fixture-future', publishedAt: '2099-01-01T00:00:00+03:30', featured: true }),
   story(7, { slug: 'fixture-untranslated', title: { en: 'English only', fa: '' } }),
   story(8, { slug: 'fixture-undated', publishedAt: undefined }),
 ]

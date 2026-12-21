@@ -3,15 +3,21 @@ import { expect, test } from '@playwright/test'
 import { expectNoHorizontalOverflow, scrollThrough, switcher, watchErrors } from '../e2e/helpers'
 
 for (const prefix of ['', '/fa']) {
-  test(`stories appear newest first on ${prefix || '/'}`, async ({ page }) => {
+  test(`the featured story leads, the rest follow newest first on ${prefix || '/'}`, async ({ page }) => {
     const errors = watchErrors(page)
+    const order = [1, 4, 3, 2].map((n) => `${prefix}/news/fixture-${n}/`)
+    const hrefs = (scope: string) => page.locator(`${scope} article :is(h2, h3) a`).evaluateAll((as) => as.map((a) => a.getAttribute('href')))
     await page.goto(`${prefix}/news/`, { waitUntil: 'networkidle' })
-    const links = page.locator('main article h2 a')
-    expect(await links.evaluateAll((as) => as.map((a) => a.getAttribute('href')))).toEqual([4, 3, 2, 1].map((n) => `${prefix}/news/fixture-${n}/`))
-    await expect(page.locator('main time').first()).toHaveText(prefix ? '۲۱ فروردین ۱۴۰۵' : '10 April 2026')
+    expect(await hrefs('main')).toEqual(order)
+    // One large feature, then three compact titles, each once.
+    await expect(page.locator('main article.lead')).toHaveCount(1)
+    await expect(page.locator('main article.compact')).toHaveCount(3)
+    await expect(page.locator('main time').nth(1)).toHaveText(prefix ? '۲۱ فروردین ۱۴۰۵' : '10 April 2026')
     await expect(page.locator('[data-preview]')).toHaveCount(0)
     await page.goto(`${prefix}/`)
-    await expect(page.locator('#latest article')).toHaveCount(3)
+    expect(await hrefs('#latest')).toEqual(order)
+    // The lead is described by its title; compact thumbnails repeat their titles and stay silent.
+    await expect(page.locator('#latest article.compact img[alt=""]')).toHaveCount(3)
     await scrollThrough(page)
     await expectNoHorizontalOverflow(page)
     expect(errors).toEqual([])
@@ -46,6 +52,7 @@ test('a story carries article metadata and related reading', async ({ page }) =>
   await expect(page.locator('article a[href="/fa/games/yarizan/"]')).toHaveCount(1)
   await page.goto('/games/yarizan/')
   await expect(page.locator('section[aria-labelledby="related-title"] article')).toHaveCount(2)
+  await expect(page.locator('section[aria-labelledby="related-title"] article.lead a')).toHaveAttribute('href', '/news/fixture-1/')
 })
 
 test('entries that are not ready are a 404', async ({ page }) => {

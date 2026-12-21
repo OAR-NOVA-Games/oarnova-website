@@ -10,7 +10,9 @@ export interface StoryCard {
   slug: string
   /** `draft` exists only in the local preview build. */
   status: 'draft' | 'published'
-  category: 'studio' | 'releases' | 'development' | 'events' | 'gameplay'
+  category: 'studio' | 'releases' | 'development' | 'events' | 'gameplay' | 'spotlight'
+  /** Leads every list it appears in, whatever its date. One per build: the first eligible one wins. */
+  featured?: boolean
   product?: ProductKey
   /** Standalone edition of the product (products.ts) this story is about. */
   edition?: string
@@ -18,8 +20,8 @@ export interface StoryCard {
   publishedAt?: string
   title: Localized
   deck: Localized
-  /** 16:9 cover, half-size rendition and 1200×630 share card. */
-  cover: { src: string; small: string; share: string; width: number; height: number; alt: Localized }
+  /** 16:9 cover (article header), half-size card, optional 480 px thumbnail for compact lists, and a 1200×630 share card. */
+  cover: { src: string; small: string; thumb?: string; share: string; width: number; height: number; alt: Localized }
 }
 
 export interface Story extends StoryCard {

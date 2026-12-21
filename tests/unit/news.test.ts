@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { eligible, stories, storyErrors } from '../../scripts/news.mjs'
+import { eligible, featureFirst, stories, storyErrors } from '../../scripts/news.mjs'
 import { newsRoutes } from '../../scripts/routes.mjs'
 import { rejected, story } from '../news/fixtures'
 
@@ -22,6 +22,16 @@ describe('news', () => {
 
   it('sorts newest first and leaves out everything that is not ready', () => {
     expect(slugs([story(1), ...rejected(), story(3), story(2)])).toEqual(['fixture-3', 'fixture-2', 'fixture-1'])
+  })
+
+  it('leads with one eligible featured story and keeps the order of the rest', () => {
+    const lead = (list: unknown[]) => featureFirst(eligible(list, now)).map((s: { slug: string }) => s.slug)
+    // A draft or scheduled feature is filtered out first and displaces nothing.
+    expect(lead([story(1), story(2), story(3), ...rejected().map((s) => ({ ...s, featured: true }))])).toEqual(['fixture-3', 'fixture-2', 'fixture-1'])
+    expect(lead([story(1, { featured: true }), story(2), story(3)])).toEqual(['fixture-1', 'fixture-3', 'fixture-2'])
+    // Only one feature: the newest featured one.
+    expect(lead([story(1, { featured: true }), story(2, { featured: true }), story(3)])).toEqual(['fixture-2', 'fixture-3', 'fixture-1'])
+    expect(featureFirst([])).toEqual([])
   })
 
   it('publishes at the stated time, offset included', () => {
