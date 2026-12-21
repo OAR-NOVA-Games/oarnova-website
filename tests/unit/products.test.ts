@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { crossfade, journeyProgress } from '~/composables/useJourney'
-import { crossingOrder, plate, star, windowClip, windowLight } from '~/utils/journeyTransit'
+import { crossingOrder, plate, star, windowLight, windowMask } from '~/utils/journeyTransit'
 import { gameSlugs } from '~/content/games'
 import { productActions, productKeys, products } from '~/content/products'
 
@@ -77,7 +77,19 @@ describe('links between chapters', () => {
 
   it('opens the next scene from the lit window to the full screen', () => {
     const p = plate(1672, 941, 0.32)
-    expect(windowClip(1672, 941, p, 0)).toBe(`inset(${windowLight.y0}px ${1672 - windowLight.x1}px ${941 - windowLight.y1}px ${windowLight.x0}px round 24px)`)
-    expect(windowClip(1672, 941, p, 1)).toBe('inset(0px 0px 0px 0px round 0px)')
+    const at = (v: number) =>
+      windowMask(1672, 941, p, v)
+        .match(/[\d.]+/g)!
+        .map(Number)
+    const [cx, cy] = [(windowLight.x0 + windowLight.x1) / 2, (windowLight.y0 + windowLight.y1) / 2]
+    expect(at(0).slice(0, 4)).toEqual([(windowLight.x1 - windowLight.x0) / 2, (windowLight.y1 - windowLight.y0) / 2, cx, cy])
+    const [rx, ry] = at(1)
+    for (const [x, y] of [
+      [0, 0],
+      [1672, 0],
+      [0, 941],
+      [1672, 941],
+    ])
+      expect(Math.hypot((x! - cx) / rx!, (y! - cy) / ry!)).toBeLessThan(0.6)
   })
 })

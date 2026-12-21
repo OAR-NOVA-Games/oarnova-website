@@ -1,6 +1,6 @@
 import type { Ref } from 'vue'
 import { drawField } from '~/utils/journeyField'
-import { createTransit, windowClip } from '~/utils/journeyTransit'
+import { createTransit, windowMask } from '~/utils/journeyTransit'
 
 /** Same condition as the track layout in JourneyStage.vue. Everything else gets ordinary, unpinned sections. */
 export const JOURNEY_TRACK = '(prefers-reduced-motion: no-preference) and (min-height: 600px) and (scripting: enabled)'
@@ -104,7 +104,7 @@ export function useJourney(root: Ref<HTMLElement | null>, canvas: Ref<HTMLCanvas
       const reveal = [
         (v: number) => `circle(${v * 104}% at 31% 49%)`,
         (v: number) => `ellipse(${v * 105}% ${v * 130}% at 30% 34%)`,
-        (v: number) => windowClip(stage.offsetWidth, stage.offsetHeight, transit.place(), v),
+        (v: number) => windowMask(stage.offsetWidth, stage.offsetHeight, transit.place(), v),
         (v: number) => `polygon(0 0, ${150 * v}% 0, ${150 * v - 50}% 100%, 0 100%)`,
         (v: number) => `circle(${v * 115}% at ${ringAt()})`,
       ]
@@ -120,7 +120,10 @@ export function useJourney(root: Ref<HTMLElement | null>, canvas: Ref<HTMLCanvas
         board.time(Math.min(t, board.duration()))
         scenes.forEach((s, j) => {
           s.style.opacity = String(j === i ? 1 : j === i + 1 ? smooth(v * 2.7) : 0)
-          s.style.clipPath = j === i + 1 && v > 0 && v < 1 ? reveal[i]!(v) : 'none'
+          const shape = j === i + 1 && v > 0 && v < 1 ? reveal[i]!(v) : ''
+          const soft = shape.startsWith('radial')
+          s.style.clipPath = shape && !soft ? shape : 'none'
+          s.style.maskImage = s.style.webkitMaskImage = soft ? shape : ''
           texts[j]!.style.opacity = String(1 - smooth((Math.abs(j - t) - 0.22) / 0.27))
           texts[j]!.style.transform = `translateY(${clamp((j - t + 1) / 2) * 46 - 23}%)`
         })

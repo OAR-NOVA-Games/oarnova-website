@@ -50,14 +50,14 @@ export const crossingOrder = Array.from({ length: 16 }, (_, i) => i).sort((a, b)
   return angle(a) - angle(b) || far(a) - far(b)
 })
 
-/** Clip of the YariZan scene: it opens out of the lit window. */
-export function windowClip(w: number, h: number, p: ReturnType<typeof plate>, v: number) {
-  const q = 1 - v
-  const top = p.y + windowLight.y0 * p.k
-  const left = p.x + windowLight.x0 * p.k
-  const right = w - p.x - windowLight.x1 * p.k
-  const bottom = h - p.y - windowLight.y1 * p.k
-  return `inset(${top * q}px ${right * q}px ${bottom * q}px ${left * q}px round ${24 * p.k * q}px)`
+/** Mask of the YariZan scene: it opens out of the lit window as a soft glow, never as a hard-edged rectangle. */
+export function windowMask(w: number, h: number, p: ReturnType<typeof plate>, v: number) {
+  const cx = p.x + ((windowLight.x0 + windowLight.x1) / 2) * p.k
+  const cy = p.y + ((windowLight.y0 + windowLight.y1) / 2) * p.k
+  const far = 2 * Math.hypot(Math.max(cx, w - cx), Math.max(cy, h - cy)) // solid to 60% of this covers every corner
+  const rx = mix(((windowLight.x1 - windowLight.x0) / 2) * p.k, far, v * v)
+  const ry = mix(((windowLight.y1 - windowLight.y0) / 2) * p.k, far, v * v)
+  return `radial-gradient(${rx}px ${ry}px at ${cx}px ${cy}px, #000 60%, transparent)`
 }
 
 export function createTransit(root: HTMLElement) {
