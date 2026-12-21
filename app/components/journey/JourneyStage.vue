@@ -424,9 +424,10 @@ html[lang='fa'] .pill {
   .live .c-nova:not(.c-origin) {
     height: calc(var(--unit) + 100svh);
   }
+  /* Only the chapter on screen takes input. Paint order stays the document order in both directions, so an incoming
+     scene is always above the one it reveals; a z-index here would hide the reveal until the midpoint. */
   .live .current {
     pointer-events: auto;
-    z-index: 1;
   }
   .settling .chapter {
     visibility: hidden;

@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
+import sharp from 'sharp'
 import { expectNoHorizontalOverflow, openMenu, switcher, watchErrors } from './helpers'
 
 const ids = ['origin', 'dooma', 'chista', 'yarizan', 'tabletop', 'nova']
@@ -236,6 +237,47 @@ test('the props between chapters follow the scroll position both ways and leave 
   for (const t of [5, 4.2, 3, 2, 1, 0]) await at(t, [])
   await at(3.7, ['trail-path', 'plane'])
   expect(errors).toEqual([])
+})
+
+test('each incoming scene grows over the previous one both ways, with no jump at the midpoint', async ({ page }) => {
+  await open(page)
+  await page.locator('.effects').click() // a still field, so only the scenes change between frames
+  await page.addStyleTag({ content: '.transit, .text, .bar, .orbit { visibility: hidden !important }' })
+  const frame = async (t: number) => {
+    await goTo(page, t)
+    await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))))
+    return sharp(await page.screenshot({ scale: 'css' }))
+      .resize(240)
+      .removeAlpha()
+      .raw()
+      .toBuffer()
+  }
+  // Of the pixels that differ between the two stops, the share that already shows the incoming one.
+  const shown = (a: Buffer, b: Buffer, x: Buffer) => {
+    let differ = 0
+    let incoming = 0
+    for (let p = 0; p < a.length; p += 3) {
+      const d = (u: Buffer, q: number) => Math.abs(u[q]! - x[q]!)
+      const da = d(a, p) + d(a, p + 1) + d(a, p + 2)
+      const db = d(b, p) + d(b, p + 1) + d(b, p + 2)
+      if (Math.abs(a[p]! - b[p]!) + Math.abs(a[p + 1]! - b[p + 1]!) + Math.abs(a[p + 2]! - b[p + 2]!) < 30) continue
+      differ++
+      if (db < da) incoming++
+    }
+    return incoming / differ
+  }
+  for (let i = 0; i < 5; i++) {
+    const [a, b] = [await frame(i), await frame(i + 1)]
+    for (const order of [
+      [0.35, 0.45, 0.49, 0.51],
+      [0.51, 0.49, 0.45, 0.35],
+    ]) {
+      const s: Record<number, number> = {}
+      for (const f of order) s[f] = shown(a, b, await frame(i + f))
+      expect(s[0.45]! - s[0.35]!, `${ids[i + 1]} is visible before the midpoint (${order[0]} first)`).toBeGreaterThan(0.1)
+      expect(Math.abs(s[0.51]! - s[0.49]!), `${ids[i + 1]} does not jump at the midpoint (${order[0]} first)`).toBeLessThan(0.25)
+    }
+  }
 })
 
 test('the light in the window is where the plate shows one', async ({ page }) => {
