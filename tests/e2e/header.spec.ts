@@ -107,6 +107,7 @@ test('the menu covers the screen, hides the orbit and passes axe in both languag
 
 test('choosing the page already on screen closes the menu and returns focus to its button', async ({ page }, info) => {
   test.skip(info.project.name === 'desktop', 'the full navigation fits')
+  test.slow() // six pages, twice each
   const button = page.locator('.menu-btn')
   const closed = async () => {
     await expect(button).toHaveAttribute('aria-expanded', 'false')

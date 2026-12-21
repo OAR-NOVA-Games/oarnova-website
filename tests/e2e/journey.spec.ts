@@ -240,6 +240,7 @@ test('the props between chapters follow the scroll position both ways and leave 
 })
 
 test('each incoming scene grows over the previous one both ways, with no jump at the midpoint', async ({ page }) => {
+  test.slow() // fifty full-page frames
   await open(page)
   await page.locator('.effects').click() // a still field, so only the scenes change between frames
   await page.addStyleTag({ content: '.transit, .text, .bar, .orbit { visibility: hidden !important }' })
