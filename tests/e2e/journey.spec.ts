@@ -231,21 +231,62 @@ test('the props between chapters follow the scroll position both ways and leave 
     await expect.poll(shown, `at ${t}`).toEqual(props)
   }
   await at(1.4, ['star'])
-  await at(2.22, ['pane'])
+  await at(2.1, ['shard'])
+  await at(2.25, ['pane'])
   await at(3.7, ['trail-path', 'wake'])
   await at(3.95, expect.arrayContaining(['wake', 'edge']))
   for (const t of [5, 4.2, 3, 2, 1, 0]) await at(t, [])
   await at(3.7, ['trail-path', 'wake'])
-  // The plane is painted into the YariZan plate: only light travels, no second plane is ever drawn over it.
-  await expect(page.locator('.transit [fill], .transit .plane')).toHaveCount(0)
+  await expect(page.locator('.transit [fill]')).toHaveCount(0)
   expect(errors).toEqual([])
+})
+
+test('an object lifted from a plate is never shown twice and leaves no hole', async ({ page }) => {
+  await open(page)
+  // What is visible: the travelling objects, the patches over their places, and Dooma's centre O on the board.
+  const state = () =>
+    page.evaluate(() => {
+      const seen = (s: string) => getComputedStyle(document.querySelector(s)!).visibility === 'visible'
+      return {
+        lifts: [...document.querySelectorAll('.lifts > *')]
+          .filter((e) => getComputedStyle(e).visibility === 'visible')
+          .map((e) => e.classList[e.classList.length - 1]),
+        patches: [...document.querySelectorAll('.scene .patch')]
+          .filter((e) => getComputedStyle(e).visibility === 'visible')
+          .map((e) => (e as HTMLElement).dataset.lift),
+        piece: seen('.c-dooma .tile:nth-of-type(5) .piece'),
+      }
+    })
+  const at = async (t: number, lifts: string[], patches: string[], piece: boolean) => {
+    await goTo(page, t)
+    await expect.poll(state, `at ${t}`).toEqual({ lifts, patches, piece })
+  }
+  for (const order of [
+    [0, 0.3, 1, 1.3, 2, 3, 3.5, 4, 4.6, 5],
+    [5, 4.6, 4, 3.5, 3, 2, 1.3, 1, 0.3, 0],
+  ])
+    for (const t of order) {
+      const states: Record<number, [string[], string[], boolean]> = {
+        0: [[], [], true],
+        0.3: [['energy', 'fragment'], ['fragment'], true],
+        1: [[], ['fragment'], true],
+        1.3: [['carry'], ['fragment'], false],
+        2: [[], ['fragment'], false],
+        3: [[], ['fragment'], false],
+        3.5: [['plane'], ['fragment', 'plane'], false],
+        4: [[], ['fragment', 'plane'], false],
+        4.6: [['meeple'], ['fragment', 'plane'], false],
+        5: [[], ['fragment', 'plane'], false],
+      }
+      await at(t, ...states[t]!)
+    }
 })
 
 test('each incoming scene grows over the previous one both ways, with no jump at the midpoint', async ({ page }) => {
   test.slow() // fifty full-page frames
   await open(page)
   await page.locator('.effects').click() // a still field, so only the scenes change between frames
-  await page.addStyleTag({ content: '.transit, .text, .bar, .orbit { visibility: hidden !important }' })
+  await page.addStyleTag({ content: '.transit, .lifts, .text, .bar, .orbit { visibility: hidden !important }' })
   const frame = async (t: number) => {
     await goTo(page, t)
     await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))))
@@ -285,7 +326,7 @@ test('each incoming scene grows over the previous one both ways, with no jump at
 
 test('the light in the window is where the plate shows one', async ({ page }) => {
   await open(page)
-  await goTo(page, 2.22)
+  await goTo(page, 2.25)
   const gap = await page.evaluate(() => {
     const art = document.querySelector<HTMLImageElement>('.c-chista .art')!
     const pane = document.querySelector('.transit .pane')!.getBoundingClientRect()

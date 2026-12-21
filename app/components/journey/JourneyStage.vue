@@ -35,6 +35,11 @@ const chapters = computed(() => {
   ]
 })
 const art: Record<string, string> = { origin: 'origin', chista: 'chista', yarizan: 'yarizan', tabletop: 'meepluna' }
+// The plate without a lifted object, covering only its place while it travels (placed by utils/journeyTransit.ts).
+const patches: Record<string, { name: string; width: number; height: number }> = {
+  origin: { name: 'fragment', width: 92, height: 78 },
+  yarizan: { name: 'plane', width: 200, height: 145 },
+}
 const srcset = (a: string) => `/media/journey/${a}-960.webp 960w, /media/journey/${a}-1672.webp 1672w`
 // The plate covers a 16:9 box taller than the phone's width, so its width follows the height there.
 const sizes = '(max-aspect-ratio: 6/5) 98vh, 100vw'
@@ -112,6 +117,17 @@ const playLabel = computed(() => t.value.home.journey[playing.value ? 'stop' : a
           </NuxtLink>
         </div>
 
+        <img
+          v-if="patches[c.id]"
+          class="patch"
+          :data-lift="patches[c.id]!.name"
+          :src="`/media/journey/patch-${patches[c.id]!.name}.webp`"
+          :width="patches[c.id]!.width"
+          :height="patches[c.id]!.height"
+          alt=""
+          loading="lazy"
+          decoding="async"
+        />
         <div class="text">
           <p v-if="c.label" class="meta label">{{ c.label }}</p>
           <component :is="i ? 'h2' : 'h1'" :id="`${c.id}-title`" class="display title">{{ c.title }}</component>
@@ -186,6 +202,14 @@ const playLabel = computed(() => t.value.home.journey[playing.value ? 'stop' : a
   height: 100%;
   object-fit: cover;
   object-position: 32% center;
+}
+.patch {
+  position: absolute;
+  left: 0;
+  top: 0;
+  max-width: none;
+  transform-origin: 0 0;
+  visibility: hidden;
 }
 /* The text side is always the physical right, next to the orbit. */
 .scene::after {

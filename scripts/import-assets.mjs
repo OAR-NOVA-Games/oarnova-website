@@ -10,6 +10,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import sharp from 'sharp'
+import { cutOut, patchFor } from './cutouts.mjs'
 
 // Imported by tests for keptEntries(); only a direct run imports anything.
 const main = import.meta.url === pathToFileURL(process.argv[1] ?? '').href
@@ -40,6 +41,87 @@ const newsMedia = {
   'yarizan-combination-land': Object.fromEntries([1, 2, 3, 4, 5].map((n) => [`shot-${n}`, `land-${n}`])),
 }
 const newsStatus = 'approved by owner for publication 2026-12-21'
+// Boxes in plate pixels; app/utils/journeyTransit.ts places the files with the same numbers.
+const lifts = {
+  fragment: { plate: 'origin', box: { left: 452, top: 18, width: 92, height: 78 }, key: 'basalt', patch: true },
+  plane: { plate: 'yarizan', box: { left: 770, top: 240, width: 200, height: 145 }, key: 'red', patch: true },
+  meeple: {
+    plate: 'meepluna',
+    box: { left: 248, top: 231, width: 401, height: 466 },
+    // Traced by hand, then snapped to the painted edge.
+    outline: [
+      [440, 237],
+      [473, 235],
+      [500, 240],
+      [527, 255],
+      [547, 278],
+      [558, 305],
+      [562, 332],
+      [557, 358],
+      [547, 375],
+      [540, 382],
+      [557, 385],
+      [573, 392],
+      [583, 400],
+      [617, 420],
+      [637, 443],
+      [648, 463],
+      [652, 480],
+      [650, 500],
+      [643, 513],
+      [627, 518],
+      [607, 520],
+      [593, 523],
+      [600, 543],
+      [610, 563],
+      [620, 583],
+      [630, 610],
+      [635, 637],
+      [635, 653],
+      [630, 663],
+      [617, 668],
+      [583, 668],
+      [560, 664],
+      [550, 657],
+      [547, 650],
+      [540, 633],
+      [517, 600],
+      [503, 588],
+      [493, 590],
+      [483, 607],
+      [467, 647],
+      [450, 673],
+      [433, 687],
+      [383, 695],
+      [350, 693],
+      [327, 682],
+      [321, 655],
+      [320, 615],
+      [300, 603],
+      [301, 590],
+      [310, 560],
+      [322, 537],
+      [317, 533],
+      [290, 527],
+      [270, 520],
+      [258, 505],
+      [255, 485],
+      [265, 455],
+      [295, 420],
+      [340, 392],
+      [350, 383],
+      [373, 378],
+      [380, 372],
+      [370, 355],
+      [362, 332],
+      [360, 305],
+      [370, 278],
+      [390, 257],
+      [417, 242],
+    ],
+  },
+}
+const liftStatus = 'derived from approved journey artwork: plate pixels inside the object outline (patch: smoothed surroundings); owner review 2026-12-21'
 
 const INK = '#10100f'
 
@@ -345,6 +427,33 @@ const jobs = [
       status: journeyStatus,
     })),
 
+  // Objects that travel between chapters: cut from the plates themselves, plus the patch that covers each one's place
+  // while it is away (the meeple needs none: Nova covers the table before it lifts). See scripts/cutouts.mjs.
+  ...Object.entries(lifts).flatMap(([name, lift]) => [
+    {
+      out: `journey/lift-${name}.webp`,
+      src: 'worlds',
+      path: `site/assets/${lift.plate}.webp`,
+      op: 'cut',
+      lift,
+      purpose: `Journey: travelling ${name}`,
+      status: liftStatus,
+    },
+    ...(lift.patch
+      ? [
+          {
+            out: `journey/patch-${name}.webp`,
+            src: 'worlds',
+            path: `site/assets/${lift.plate}.webp`,
+            op: 'patch',
+            lift,
+            purpose: `Journey: plate without the ${name}`,
+            status: liftStatus,
+          },
+        ]
+      : []),
+  ]),
+
   // News: the covers and screenshots of the four approved YariZan stories, byte-identical to the reviewed files.
   ...Object.entries(newsMedia).flatMap(([slug, figures]) => [
     ...['hero', 'card', 'thumb', 'share'].map((size) => ({
@@ -395,6 +504,15 @@ async function render(job, input) {
       if (job.width) img = img.resize({ width: job.width })
       const buf = await img.webp(job.lossless ? { lossless: true, effort: 6 } : { quality: job.quality, effort: 6 }).toBuffer()
       return { buf, transform: `${job.width ? `resize width ${job.width}, ` : ''}webp ${job.lossless ? 'lossless' : `q${job.quality}`}` }
+    }
+    case 'cut':
+    case 'patch': {
+      const cut = await cutOut(input, job.lift)
+      const png = job.op === 'cut' ? cut.rgba : await patchFor(cut, job.lift.box)
+      const buf = await sharp(png).webp({ quality: 90, alphaQuality: 100, effort: 6 }).toBuffer()
+      const { left, top, width, height } = job.lift.box
+      const how = job.lift.key ? `colour key ${job.lift.key}` : 'traced outline snapped to the painted edge'
+      return { buf, transform: `${job.op === 'cut' ? `cut-out (${how})` : 'patch of the cut-out hole'}, box ${left},${top} ${width}x${height}, webp q90` }
     }
     case 'crop': {
       const buf = await sharp(input).resize(job.width, job.height, { fit: 'cover', position: 'centre' }).jpeg({ quality: 84, mozjpeg: true }).toBuffer()

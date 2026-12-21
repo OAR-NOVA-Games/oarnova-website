@@ -43,30 +43,38 @@ Six chapters: Origin, Dooma, Chista, YariZan, Meepluna (`#tabletop`), Nova (`#no
   in plate pixels like the cover image and fading around each stop: Origin's pulse (524, 455) and water below the
   horizon, Chista's window lights and star (546, 123), the wake of YariZan's painted plane, and Meepluna's ring, die and
   moon. Between stops, Origin's pulse flies to the centre of Dooma's board and Chista's window (590, 516) flares as the
-  YariZan scene opens. Nothing is drawn over the art as a new object: the plane exists only in the painting.
+  YariZan scene opens.
 
 ### Links between chapters (`utils/journeyTransit.ts`, `JourneyTransit.vue`)
 
-| From, to            | What moves                                                                                           |
-| ------------------- | ---------------------------------------------------------------------------------------------------- |
-| Origin to Dooma     | The spark draws the board's grid lines                                                               |
-| Dooma to Chista     | The board's sixteen crossings rise and settle on the sixteen corners of the star above the dome      |
-| Chista to YariZan   | One window lights up and the book scene opens out of it as a soft glow (a radial mask, no hard edge) |
-| YariZan to Meepluna | Light leaves the painted plane and follows its wake; it ends on the edge of the top card             |
-| Meepluna to Nova    | The ring on the table opens into the orbit around the emblem, with four links back to the chapters   |
-| Nova to the studio  | The last gold arc becomes the horizon line of the studio section; pinning ends before it             |
+| From, to                       | What moves                                                                                                                                                                                                              |
+| ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| From, to (t)                   | What moves                                                                                                                                                                                                              |
+| -----------------------------  | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------      |
+| Origin to Dooma (0.08–0.47)    | The basalt fragment over the gate (cut-out, box 452,18 92×78) comes towards the viewer, gold on its edges and Dooma's blue around it, and becomes the board's first tile as that tile appears. The spark draws the grid |
+| Dooma to Chista (1.06–1.70)    | The board's centre O lifts off, turns and flies to the star's centre (546, 123), where its light joins the sixteen crossings that settle on the star's corners                                                          |
+| Chista to YariZan (2.03–2.40)  | A golden shard from the star's west point turns over like a page on its way down and becomes the lit window, out of which the book scene opens as a soft glow (a radial mask, no hard edge)                             |
+| YariZan to Meepluna (3.08–4.0) | The red plane (cut-out, box 770,240 200×145) lifts off the page, banks round its curve in perspective with its wake behind it, and lands along the top card's edge (751.5, 618)–(985.7, 656.6)                          |
+| Meepluna to Nova (4.23–4.86)   | The meeple (cut-out, box 248,231 401×466) stays while the table gives way to space, rises, turns a little and becomes the Meepluna world; the ring opens into the orbit around the emblem, with four links back         |
+| Nova to the studio             | The last gold arc becomes the horizon line of the studio section; pinning ends before it                                                                                                                                |
 
-These are independent SVG and HTML shapes over the plates. Every position is a function of the scroll position, so scrolling
-back runs them backwards, and nothing is visible at a chapter's stop. No plate is warped, moved or given fake parallax. The
-shapes are aligned to pixel coordinates of the current 1672×941 plates; replacing a plate means updating the constants at the
-top of `journeyTransit.ts` (an E2E test checks the lit window).
+Every position is a function of the scroll position, so scrolling back runs it backwards, and nothing travels at a
+chapter's stop. No plate is warped, moved or given fake parallax, and nothing is ever visible twice: a cut-out travels only
+while its place in the painting is covered, by a patch in the scene (the fragment and the plane), by hiding the board's own
+piece (the O) or by the incoming scene (the meeple; Nova is opaque over the table before it moves). Cut-outs and patches are
+made from the plates by `scripts/cutouts.mjs` through `import-assets` (box, colour key or traced outline, all recorded in the
+manifest); a patch only smooths the surrounding paint into the hole. Objects move by transform and opacity only, measured
+during the scroll handler's single layout, and take no input. The shapes are aligned to pixel coordinates of the current
+1672×941 plates; replacing a plate means re-running the cut-outs and updating the constants at the top of
+`journeyTransit.ts` (E2E tests check the lit window and that no object is shown twice).
 
 ### Artwork still needed
 
 The full brief for the illustrator (canvas sizes, safe areas, anchors, budgets) is kept with the design files outside Git.
 
-Owner decision (2026-12-21): the four original 1672×941 plates stay as they are, flat and unmodified; light is added
-around them, never a cut-out or a second copy of a painted object. The layers below remain optional for later.
+Owner decisions (2026-12-21): the four original 1672×941 plates stay as they are, flat and unmodified. Phase 3.5 carries
+one physical object between each pair of worlds, cut from the plate it belongs to, with a small patch where needed and
+never two copies on screen. The layers below remain optional for later.
 
 The plates are flattened concept art, so only the shapes above move on their own. Real depth needs the layers below, each
 bottom-centre anchored on the same 3344×1882 canvas, with the area behind a removed object painted in.

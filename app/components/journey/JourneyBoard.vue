@@ -1,6 +1,8 @@
 <script setup lang="ts">
 // Dooma's board: CSS 3D, rendered on the server in its final pose. JourneyStage's timeline builds it up from scroll.
-// The pieces are illustrative and show no winning line.
+// The pieces are illustrative and show no winning line. As `ghost` (in the stage overlay) it is an empty board that the
+// same timeline turns, holding only the centre O, which carries on to Chista's star while the real one is hidden.
+defineProps<{ ghost?: boolean }>()
 const lines = [
   'M50 33.3H99',
   'M50 33.3H1',
@@ -17,7 +19,14 @@ const cells = ['o', 'x', '', 'x', 'o', 'x', '', 'o', '']
 </script>
 
 <template>
-  <div class="space" aria-hidden="true">
+  <div v-if="ghost" class="space ghost" aria-hidden="true">
+    <div class="board">
+      <div class="cell">
+        <div class="lifted o"><i v-for="z in 7" :key="z" class="layer" :style="{ transform: `translateZ(${2 * z}px)` }" /></div>
+      </div>
+    </div>
+  </div>
+  <div v-else class="space" aria-hidden="true">
     <div class="board">
       <i v-for="z in 9" :key="z" class="base" :style="{ transform: `translateZ(${-2 * z}px)` }" />
       <div v-for="(c, i) in cells" :key="i" class="tile" :style="{ left: `${0.8 + (i % 3) * 33.15}%`, top: `${0.8 + Math.floor(i / 3) * 33.15}%` }">
@@ -46,7 +55,9 @@ const cells = ['o', 'x', '', 'x', 'o', 'x', '', 'o', '']
 }
 .board,
 .tile,
+.cell,
 .piece,
+.lifted,
 .layer {
   position: absolute;
   transform-style: preserve-3d;
@@ -96,8 +107,24 @@ const cells = ['o', 'x', '', 'x', 'o', 'x', '', 'o', '']
     0 0 7px #00d9ff;
 }
 .piece,
+.lifted,
 .layer {
   inset: 0;
+}
+/* Same place and resting depth as the centre tile and its piece. */
+.cell {
+  left: 33.95%;
+  top: 33.95%;
+  width: 32.1%;
+  height: 32.1%;
+  transform: translateZ(2px);
+}
+.lifted {
+  transform: translateZ(4px);
+}
+.ghost .board {
+  background: none;
+  box-shadow: none;
 }
 .layer::before,
 .layer::after {
