@@ -54,6 +54,9 @@ const publicSums = new Set(files('public/media').map((f) => sha256(readFileSync(
 const before = needles.length + sums.size
 for (let i = needles.length - 1; i >= 0; i--) if (published(needles[i][1])) needles.splice(i, 1)
 for (const s of [...sums.keys()]) if (publicSums.has(s)) sums.delete(s)
+// A published file's name is no secret either (the asset manifest records it as provenance).
+const publishedNames = new Set(media.filter((f) => publicSums.has(sha256(readFileSync(f)))).map((f) => basename(f)))
+for (let i = needles.length - 1; i >= 0; i--) if (needles[i][0].startsWith('media file') && publishedNames.has(needles[i][1])) needles.splice(i, 1)
 const approved = before - needles.length - sums.size
 
 const found = []

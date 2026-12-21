@@ -52,6 +52,8 @@ describe('check-isolation', () => {
     }
     writeFileSync(join(out, 'cover.webp'), 'private cover bytes')
     expect(run('<h1>An unannounced headline</h1>').status).toBe(0)
+    // The published cover's review-folder name, as the asset manifest records it.
+    expect(run('{"sourcePath":"media/cover-x.webp"}').status).toBe(0)
     expect(run('<p>/news/secret-draft/</p>').status).toBe(1)
   })
 
