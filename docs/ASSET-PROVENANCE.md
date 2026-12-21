@@ -62,11 +62,16 @@ at 512 px, orbit icons at 112 px. The direction is approved by the owner; the pl
 provisional**. Layered final artwork and a written publication approval per file are still open. Sources, transforms and
 checksums are in the manifest. Re-import only this set with `node scripts/import-assets.mjs <export-root> worlds`.
 
-### OAR NOVA Group and Meepluna (4 files)
+### OAR NOVA Group and Meepluna (6 files)
 
-From the two brand kits version 1.0 (kept outside Git): `/media/group/horizontal.svg` and `fa-horizontal.svg` (Group lockup on
-dark, footer and about page), `/media/meepluna/horizontal.svg` (platform lockup on dark), all byte-identical, and
-`/media/og/meepluna.jpg` (share card, re-encoded). The kits themselves, letterheads and guides are never published.
+Group: the foil lockups of the OAR NOVA GROUP foil kit (kept outside Git, folder `08-Foil`, which the kit names for
+websites; owner choice 2026-12-21, replacing the flat holding lockups). The kit's SVGs only wrap PNGs, so the site has
+`/media/group/foil-horizontal` and `foil-fa-horizontal` as WebP q90 at full size and 640 px, used in the footer and on the
+about page. Re-import with `node scripts/import-assets.mjs <export-root> foil`.
+
+Meepluna, from the brand kit version 1.0 (kept outside Git): `/media/meepluna/horizontal.svg` (platform lockup on dark),
+byte-identical, and `/media/og/meepluna.jpg` (share card, re-encoded). The kits themselves, letterheads and guides are never
+published.
 
 ## Reviewed and deliberately NOT published
 

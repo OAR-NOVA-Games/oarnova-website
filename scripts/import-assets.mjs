@@ -23,6 +23,7 @@ const sources = {
   // Owner-approved design kit, delivered as files outside any repository; sourceSha256 identifies each one.
   brand: { repo: 'brand kits 1.0 (not in Git)', revision: '2026-12' },
   worlds: { repo: 'design kit (not in Git)', revision: 'Cinematic-v2' },
+  foil: { repo: 'OAR NOVA GROUP foil kit (not in Git)', revision: '2026-12-21' },
 }
 
 const worlds = ['origin', 'dooma', 'chista', 'yarizan', 'meepluna', 'nova']
@@ -266,15 +267,20 @@ const jobs = [
     status: 'derived from approved; symbol-only crop approved by owner 2026-10-17',
   },
 
-  // Parent group lockups and the platform mark — official outlines, unchanged.
-  ...['horizontal', 'fa-horizontal'].map((f) => ({
-    out: `group/${f}.svg`,
-    src: 'brand',
-    path: `OAR-NOVA-GROUP/01-Vector/on-dark/${f}.svg`,
-    op: 'copy',
-    purpose: 'Group lockup on dark (footer, About)',
-    status: 'approved kit; confirm the group relationship before public release',
-  })),
+  // Parent group lockups: the foil versions, which the kit names for websites (owner choice 2026-12-21). The kit's SVGs
+  // only wrap these PNGs, so the site gets WebP at the sizes it shows; nothing is redrawn.
+  ...['horizontal', 'fa-horizontal'].flatMap((f) =>
+    [640, undefined].map((width) => ({
+      out: `group/foil-${f}${width ? `-${width}` : ''}.webp`,
+      src: 'foil',
+      path: `OAR-NOVA-Foil/08-Foil/${f}.png`,
+      op: 'webp',
+      width,
+      quality: 90,
+      purpose: 'Group foil lockup (footer, About)',
+      status: 'approved kit; confirm the group relationship before public release',
+    })),
+  ),
   {
     out: 'meepluna/horizontal.svg',
     src: 'brand',
@@ -400,7 +406,9 @@ async function render(job, input) {
 const manifest = 'assets/asset-manifest.json'
 const selected = jobs.filter((j) => !only || j.src === only)
 const replaced = new Set(selected.map((j) => `public/media/${j.out}`))
-const entries = only ? JSON.parse(await readFile(manifest, 'utf8')).assets.filter((a) => !replaced.has(a.file)) : []
+const current = new Set(jobs.map((j) => `public/media/${j.out}`))
+// Entries of other sources are kept; entries no job produces any more are dropped.
+const entries = only ? JSON.parse(await readFile(manifest, 'utf8')).assets.filter((a) => !replaced.has(a.file) && current.has(a.file)) : []
 for (const job of selected) {
   const input = await readFile(join(root, job.src, job.path))
   const { buf, transform } = await render(job, input)

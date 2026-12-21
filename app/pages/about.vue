@@ -1,5 +1,5 @@
 <script setup lang="ts">
-const { t, link, locale } = useLocale()
+const { t, link } = useLocale()
 const root = ref<HTMLElement | null>(null)
 useReveal(root)
 useSeo(() => ({ title: t.value.seo.about.title, description: t.value.seo.about.description, path: '/about/' }))
@@ -76,8 +76,7 @@ useSeo(() => ({ title: t.value.seo.about.title, description: t.value.seo.about.d
     <section id="group" class="parent" aria-labelledby="group-title">
       <div class="wrap band">
         <div class="lockup" data-reveal>
-          <img v-if="locale === 'fa'" src="/media/group/fa-horizontal.svg" width="1566" height="321" alt="" loading="lazy" />
-          <img v-else src="/media/group/horizontal.svg" width="1576" height="321" alt="" loading="lazy" />
+          <GroupLockup sizes="(max-width: 560px) 100vw, 520px" />
         </div>
         <div data-reveal>
           <h2 id="group-title" class="h-item">{{ t.about.groupTitle }}</h2>

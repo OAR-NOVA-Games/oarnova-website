@@ -590,34 +590,6 @@
       "status": "cinematic direction approved by owner; flattened concept art, provisional"
     },
     {
-      "file": "public/media/group/horizontal.svg",
-      "sha256": "db49f535eb55abf318380074c384e894ded24b58bc6b7f31a88e0e3d8b18941a",
-      "bytes": 2741,
-      "width": 1576,
-      "height": 321,
-      "sourceRepo": "brand kits 1.0 (not in Git)",
-      "sourceRevision": "2026-12",
-      "sourcePath": "OAR-NOVA-GROUP/01-Vector/on-dark/horizontal.svg",
-      "sourceSha256": "db49f535eb55abf318380074c384e894ded24b58bc6b7f31a88e0e3d8b18941a",
-      "transform": "byte-identical copy",
-      "purpose": "Group lockup on dark (footer, About)",
-      "status": "approved kit; confirm the group relationship before public release"
-    },
-    {
-      "file": "public/media/group/fa-horizontal.svg",
-      "sha256": "896dd72a60e919b74d1e858f8e514da064d7a295d8b4ef5fcc5c15c459797ccc",
-      "bytes": 5708,
-      "width": 1566,
-      "height": 321,
-      "sourceRepo": "brand kits 1.0 (not in Git)",
-      "sourceRevision": "2026-12",
-      "sourcePath": "OAR-NOVA-GROUP/01-Vector/on-dark/fa-horizontal.svg",
-      "sourceSha256": "896dd72a60e919b74d1e858f8e514da064d7a295d8b4ef5fcc5c15c459797ccc",
-      "transform": "byte-identical copy",
-      "purpose": "Group lockup on dark (footer, About)",
-      "status": "approved kit; confirm the group relationship before public release"
-    },
-    {
       "file": "public/media/meepluna/horizontal.svg",
       "sha256": "bc771871cfdb6dcba28434778c5812aa6dc1ecbafdbd63d143c03a26c0d92948",
       "bytes": 2461,
@@ -644,6 +616,62 @@
       "transform": "cover crop 1200x630, jpeg q84",
       "purpose": "Open Graph card (Meepluna)",
       "status": "approved kit"
+    },
+    {
+      "file": "public/media/group/foil-horizontal-640.webp",
+      "sha256": "ea1526796b17bbb113ea7e2fc81cbd2b371128176c92aa31057b8df95c488244",
+      "bytes": 30076,
+      "width": 640,
+      "height": 130,
+      "sourceRepo": "OAR NOVA GROUP foil kit (not in Git)",
+      "sourceRevision": "2026-12-21",
+      "sourcePath": "OAR-NOVA-Foil/08-Foil/horizontal.png",
+      "sourceSha256": "2f2377b0a257d3d04f8d590a8af13d18a7ac905f45f457af9519561f6cad443f",
+      "transform": "resize width 640, webp q90",
+      "purpose": "Group foil lockup (footer, About)",
+      "status": "approved kit; confirm the group relationship before public release"
+    },
+    {
+      "file": "public/media/group/foil-horizontal.webp",
+      "sha256": "a24c8d9492bb4c46a8b8645baa5631ee97f409ad2895b67f094abd56ba9d6856",
+      "bytes": 57064,
+      "width": 1252,
+      "height": 254,
+      "sourceRepo": "OAR NOVA GROUP foil kit (not in Git)",
+      "sourceRevision": "2026-12-21",
+      "sourcePath": "OAR-NOVA-Foil/08-Foil/horizontal.png",
+      "sourceSha256": "2f2377b0a257d3d04f8d590a8af13d18a7ac905f45f457af9519561f6cad443f",
+      "transform": "webp q90",
+      "purpose": "Group foil lockup (footer, About)",
+      "status": "approved kit; confirm the group relationship before public release"
+    },
+    {
+      "file": "public/media/group/foil-fa-horizontal-640.webp",
+      "sha256": "66185f34ab818f0e9d515b8c44326c86c0399550afb25783bbf6cee010d2fd6c",
+      "bytes": 18918,
+      "width": 640,
+      "height": 115,
+      "sourceRepo": "OAR NOVA GROUP foil kit (not in Git)",
+      "sourceRevision": "2026-12-21",
+      "sourcePath": "OAR-NOVA-Foil/08-Foil/fa-horizontal.png",
+      "sourceSha256": "ceda8e8b16812fdbae12b316a5add1845ad001656558c885902bf20ee700414f",
+      "transform": "resize width 640, webp q90",
+      "purpose": "Group foil lockup (footer, About)",
+      "status": "approved kit; confirm the group relationship before public release"
+    },
+    {
+      "file": "public/media/group/foil-fa-horizontal.webp",
+      "sha256": "5e1e6800f4d1fd47c9e7732ef2466ccc5e9dc20ef4f5e5fd7e186cf0993ae973",
+      "bytes": 45102,
+      "width": 1410,
+      "height": 254,
+      "sourceRepo": "OAR NOVA GROUP foil kit (not in Git)",
+      "sourceRevision": "2026-12-21",
+      "sourcePath": "OAR-NOVA-Foil/08-Foil/fa-horizontal.png",
+      "sourceSha256": "ceda8e8b16812fdbae12b316a5add1845ad001656558c885902bf20ee700414f",
+      "transform": "webp q90",
+      "purpose": "Group foil lockup (footer, About)",
+      "status": "approved kit; confirm the group relationship before public release"
     }
   ]
 }

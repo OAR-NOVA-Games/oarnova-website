@@ -1,13 +1,12 @@
 <script setup lang="ts">
-// Official lockup of the parent group, unchanged; it always leads to the explanation on the studio page.
-const { t, link, locale } = useLocale()
+// Official foil lockup of the parent group, unchanged; it always leads to the explanation on the studio page.
+const { t, link } = useLocale()
 </script>
 
 <template>
   <NuxtLink :to="link('/about/#group')" class="group">
     <span class="text">{{ t.group }}</span>
-    <img v-if="locale === 'fa'" src="/media/group/fa-horizontal.svg" width="1566" height="321" alt="" loading="lazy" />
-    <img v-else src="/media/group/horizontal.svg" width="1576" height="321" alt="" loading="lazy" />
+    <GroupLockup sizes="200px" />
   </NuxtLink>
 </template>
 
