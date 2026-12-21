@@ -232,10 +232,12 @@ test('the props between chapters follow the scroll position both ways and leave 
   }
   await at(1.4, ['star'])
   await at(2.22, ['pane'])
-  await at(3.7, ['trail-path', 'plane'])
-  await at(3.95, expect.arrayContaining(['plane', 'edge']))
+  await at(3.7, ['trail-path', 'wake'])
+  await at(3.95, expect.arrayContaining(['wake', 'edge']))
   for (const t of [5, 4.2, 3, 2, 1, 0]) await at(t, [])
-  await at(3.7, ['trail-path', 'plane'])
+  await at(3.7, ['trail-path', 'wake'])
+  // The plane is painted into the YariZan plate: only light travels, no second plane is ever drawn over it.
+  await expect(page.locator('.transit [fill], .transit .plane')).toHaveCount(0)
   expect(errors).toEqual([])
 })
 

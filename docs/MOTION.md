@@ -39,7 +39,11 @@ Six chapters: Origin, Dooma, Chista, YariZan, Meepluna (`#tabletop`), Nova (`#no
   tab, "Skip to studio" and route changes end it.
 - Tabbing to a link in an off-screen chapter scrolls that chapter in. Focus is moved by script only by "Skip to studio".
 - The canvas (`utils/journeyField.ts`) is decorative, capped at about 30 fps and DPR 1.6, and idle when the journey is
-  off screen or the tab is hidden.
+  off screen, the tab is hidden or the visitor pauses the effects. It also lights what the plates already show, placed
+  in plate pixels like the cover image and fading around each stop: Origin's pulse (524, 455) and water below the
+  horizon, Chista's window lights and star (546, 123), the wake of YariZan's painted plane, and Meepluna's ring, die and
+  moon. Between stops, Origin's pulse flies to the centre of Dooma's board and Chista's window (590, 516) flares as the
+  YariZan scene opens. Nothing is drawn over the art as a new object: the plane exists only in the painting.
 
 ### Links between chapters (`utils/journeyTransit.ts`, `JourneyTransit.vue`)
 
@@ -48,7 +52,7 @@ Six chapters: Origin, Dooma, Chista, YariZan, Meepluna (`#tabletop`), Nova (`#no
 | Origin to Dooma     | The spark draws the board's grid lines                                                               |
 | Dooma to Chista     | The board's sixteen crossings rise and settle on the sixteen corners of the star above the dome      |
 | Chista to YariZan   | One window lights up and the book scene opens out of it as a soft glow (a radial mask, no hard edge) |
-| YariZan to Meepluna | A separate paper plane flies its path; its edge becomes the edge of the top card                     |
+| YariZan to Meepluna | Light leaves the painted plane and follows its wake; it ends on the edge of the top card             |
 | Meepluna to Nova    | The ring on the table opens into the orbit around the emblem, with four links back to the chapters   |
 | Nova to the studio  | The last gold arc becomes the horizon line of the studio section; pinning ends before it             |
 
@@ -60,6 +64,9 @@ top of `journeyTransit.ts` (an E2E test checks the lit window).
 ### Artwork still needed
 
 The full brief for the illustrator (canvas sizes, safe areas, anchors, budgets) is kept with the design files outside Git.
+
+Owner decision (2026-12-21): the four original 1672×941 plates stay as they are, flat and unmodified; light is added
+around them, never a cut-out or a second copy of a painted object. The layers below remain optional for later.
 
 The plates are flattened concept art, so only the shapes above move on their own. Real depth needs the layers below, each
 bottom-centre anchored on the same 3344×1882 canvas, with the area behind a removed object painted in.
@@ -88,7 +95,7 @@ so first paint and LCP do not wait for JavaScript; components skip their entranc
 | Section            | Mechanism                                                                                                                              | Rule                        |
 | ------------------ | -------------------------------------------------------------------------------------------------------------------------------------- | --------------------------- |
 | Journey            | cross-fade with one clip shape per chapter (a soft mask for YariZan); Dooma board: tilt, tiles, pieces (`bounce.out`), then tilts away | Scroll position, reversible |
-| Links              | spark, crossings, window, plane, ring (see above)                                                                                      | Scroll position, reversible |
+| Links              | spark, crossings, window, wake, ring (see above)                                                                                       | Scroll position, reversible |
 | Footer orbit       | CSS scroll-driven `clip-path`; complete line where that is not supported                                                               | Scroll position             |
 | Menu               | glass fades in, items rise one after another (CSS)                                                                                     | When opened                 |
 | Inner pages        | `useReveal`: heading and art fade and rise by a few pixels                                                                             | Once                        |

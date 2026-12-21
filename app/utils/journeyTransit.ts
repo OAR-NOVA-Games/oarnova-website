@@ -1,4 +1,4 @@
-// The links between chapters: grid crossings that become Chista's star, a lit window, a paper plane and the orbit that
+// The links between chapters: grid crossings that become Chista's star, a lit window, the light of a paper plane's wake and the orbit that
 // opens into Nova. Independent vector shapes placed over the flat plates; no plate is warped or moved. Everything is a
 // function of the scroll position, so it runs backwards the same way. Coordinates are pixels of the 1672×941 plates
 // (docs/MOTION.md lists what changes when a plate is replaced).
@@ -70,7 +70,7 @@ export function createTransit(root: HTMLElement) {
   const outline = one<SVGPolygonElement>('.transit .star polygon')
   const starGroup = one<SVGGElement>('.transit .star')
   const pane = one<SVGRectElement>('.transit .pane')
-  const plane = one<SVGGElement>('.transit .plane')
+  const wake = one<SVGCircleElement>('.transit .wake')
   const trail = one<SVGPathElement>('.transit .trail-path')
   const edge = one<SVGPathElement>('.transit .edge')
   const orrery = one<HTMLElement>('.orrery')
@@ -110,10 +110,12 @@ export function createTransit(root: HTMLElement) {
     // A window lights up, then becomes the opening page.
     show(pane, ease((t - 2.06) / 0.16) * (1 - ease((t - 2.24) / 0.16)))
 
-    // The plane leaves as the Meepluna scene covers the printed one, and ends along the edge of the top card.
+    // Light leaves the painted plane as the Meepluna scene covers it, follows its wake and ends along the edge of the top
+    // card. The plane itself is never drawn a second time.
     const f = ease((t - 3.5) / 0.42)
-    show(plane, ease((t - 3.485) / 0.03) * (1 - ease((t - 3.9) / 0.1)))
-    plane.setAttribute('transform', `translate(${bezier(f, 0)} ${bezier(f, 1)}) rotate(${27.4 * f - 30 * Math.sin(Math.PI * f)})`)
+    show(wake, ease((t - 3.485) / 0.03) * (1 - ease((t - 3.9) / 0.1)))
+    wake.setAttribute('cx', String(bezier(f, 0)))
+    wake.setAttribute('cy', String(bezier(f, 1)))
     show(trail, 0.7 * ease((t - 3.5) / 0.08) * (1 - ease((t - 3.84) / 0.14)))
     trail.style.strokeDashoffset = String(1 - f)
     show(edge, ease((t - 3.86) / 0.06) * (1 - ease((t - 4.04) / 0.14)))
@@ -147,7 +149,7 @@ export function createTransit(root: HTMLElement) {
   }
 
   function reset() {
-    for (const n of [starGroup, outline, pane, plane, trail, edge, inner, mark, ...planets]) n.removeAttribute('style')
+    for (const n of [starGroup, outline, pane, wake, trail, edge, inner, mark, ...planets]) n.removeAttribute('style')
     for (const [name, value] of Object.entries({ cx: 50, cy: 50, rx: 39, ry: 35.5 })) orbit.setAttribute(name, String(value))
     orbit.removeAttribute('transform')
   }

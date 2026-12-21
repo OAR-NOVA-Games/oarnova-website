@@ -75,6 +75,7 @@ export function useJourney(root: Ref<HTMLElement | null>, canvas: Ref<HTMLCanvas
       const scenes = gsap.utils.toArray<HTMLElement>('.scene', el)
       const texts = scenes.map((s) => s.querySelector<HTMLElement>('.text')!)
       const transit = createTransit(el)
+      const board = el.querySelector<HTMLElement>('.c-dooma .board')!
       // Read by Nuxt's scrollBehavior for same-page hash links (nuxt/dist/pages/runtime/router.options); not in its types.
       const behavior = useRouter().options as { scrollBehaviorType?: ScrollBehavior }
       const previousBehavior = behavior.scrollBehaviorType
@@ -84,7 +85,7 @@ export function useJourney(root: Ref<HTMLElement | null>, canvas: Ref<HTMLCanvas
       let painted = 0
 
       // The spark draws the grid, then Dooma's board assembles on it while Origin hands over, then tilts away towards Chista. One timeline unit = one chapter.
-      const board = gsap
+      const assemble = gsap
         .timeline({ paused: true, defaults: { ease: 'power2.out' } })
         .set('.board', { rotationY: 0 }, 0)
         .fromTo('.board', { rotationX: 72, rotationZ: -35, scale: 0.54 }, { rotationX: 35, rotationZ: -11, scale: 1, duration: 0.48 }, 0.34)
@@ -117,7 +118,7 @@ export function useJourney(root: Ref<HTMLElement | null>, canvas: Ref<HTMLCanvas
         current.value = i + Math.round(v)
         progress.value = t / last
         publish()
-        board.time(Math.min(t, board.duration()))
+        assemble.time(Math.min(t, assemble.duration()))
         scenes.forEach((s, j) => {
           s.style.opacity = String(j === i ? 1 : j === i + 1 ? smooth(v * 2.7) : 0)
           const shape = j === i + 1 && v > 0 && v < 1 ? reveal[i]!(v) : ''
@@ -135,7 +136,9 @@ export function useJourney(root: Ref<HTMLElement | null>, canvas: Ref<HTMLCanvas
         if (still.value || document.hidden || now - painted < 31) return
         if (el.getBoundingClientRect().bottom <= 0) return
         painted = now
-        drawField(canvas.value!, t, now / 1000, crossfade(t))
+        // Origin's pulse flies to the board's centre: measured only while it is in flight.
+        const b = t < 0.7 ? board.getBoundingClientRect() : undefined
+        drawField(canvas.value!, t, now / 1000, crossfade(t), transit.place(), b ? [b.x + b.width / 2, b.y + b.height / 2] : [0, 0])
       }
 
       function stop() {
