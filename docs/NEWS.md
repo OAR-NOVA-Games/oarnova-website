@@ -40,7 +40,9 @@ node scripts/serve.mjs 4174 .output-preview/public
 
 A preview stops with an error when a draft is incomplete or uses a slug that a published story or another draft already
 has: give a revision of a published story its own slug while it is reviewed. The preview build has its own folders, shows a preview label on every draft, has no dates on them and is `noindex`.
-`check-dist` fails a release that contains a draft or preview media, and `artifact` refuses a preview build. No URL
+`check-dist` fails a release that contains a draft or preview media, and `artifact` refuses a preview build. Before a release leaves the machine, `npm run check:isolation -- <folder> .output/public <archive>` searches the
+release and its archive for every slug, text, media name and media checksum of the private folder; it names story numbers
+and fields only. No URL
 parameter turns the preview on.
 
 ## Publish

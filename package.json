@@ -20,6 +20,7 @@
     "test:e2e": "playwright test",
     "test:news": "node tests/news/run.mjs",
     "check:dist": "node scripts/check-dist.mjs",
+    "check:isolation": "node scripts/check-isolation.mjs",
     "check:assets": "node scripts/check-assets.mjs",
     "artifact": "node scripts/artifact.mjs",
     "postinstall": "nuxt prepare",
