@@ -55,17 +55,31 @@ Full 64-character checksums are in `assets/asset-manifest.json`.
 | `/media/icons/symbol-white-64.png`         | OAR-NOVA-Games/Chista @ `418bf4d` | `docs/brand/studio/oar-nova-games-logo-1024.png`                                                    | `7ded70bab5d9…` | `cfe78bf83b6d…` | controller symbol only (wordmark removed), transparent margins trimmed, contained in 64px transparent square | derived from approved; symbol-only crop approved by owner 2026-10-17 |
 | `/media/icons/apple-touch-icon.png`        | OAR-NOVA-Games/Chista @ `418bf4d` | `docs/brand/studio/oar-nova-games-logo-1024.png`                                                    | `7ded70bab5d9…` | `e300869514cc…` | controller symbol only, logo on #10100f square 180px                                                         | derived from approved; symbol-only crop approved by owner 2026-10-17 |
 
-### Homepage journey (`/media/journey/`, 18 files)
+### Homepage journey (`/media/journey/`, 23 files)
 
 Derived from the owner's cinematic design kit "Cinematic-v2" (kept outside Git): scene plates at 1672 and 960 px, planets
-at 512 px, orbit icons at 112 px. The direction is approved by the owner; the plates are **flattened concept art and
-provisional**. Layered final artwork and a written publication approval per file are still open. Sources, transforms and
-checksums are in the manifest. Re-import only this set with `node scripts/import-assets.mjs <export-root> worlds`.
+at 512 px, orbit icons at 112 px. The owner approved all journey artwork on 2026-12-21. The plates stay flat and
+unmodified.
+
+Five derivatives carry objects between chapters (`scripts/cutouts.mjs`, run by `import-assets`): `lift-fragment`,
+`lift-plane` and `lift-meeple` keep the plate's own pixels inside the object's outline (a colour key, or for the meeple a
+hand-traced outline snapped to the painted edge), and `patch-fragment` and `patch-plane` smooth the surrounding paint into
+the hole while the object is away. Nothing in them is drawn or generated; boxes and methods are in the manifest. Sources,
+transforms and checksums are in the manifest. Re-import only this set with
+`node scripts/import-assets.mjs <export-root> worlds`.
+
+### News (`/media/news/<slug>/`, 26 files)
+
+The covers (`hero` 1600×900, `card` 800×450, `thumb` 480×270, `share`) and screenshots of the four YariZan stories,
+byte-identical to the files the owner reviewed and approved for publication on 2026-12-21 (review folder kept outside
+Git). The screenshots also illustrate the YariZan page through `content/gallery.json`. Re-import with
+`node scripts/import-assets.mjs <export-root> news`.
 
 ### OAR NOVA Group and Meepluna (6 files)
 
 Group: the foil lockups of the OAR NOVA GROUP foil kit (kept outside Git, folder `08-Foil`, which the kit names for
-websites; owner choice 2026-12-21, replacing the flat holding lockups). The kit's SVGs only wrap PNGs, so the site has
+websites; owner choice 2026-12-21, replacing the flat holding lockups; the Group identity and wording were approved the
+same day). The kit's SVGs only wrap PNGs, so the site has
 `/media/group/foil-horizontal` and `foil-fa-horizontal` as WebP q90 at full size and 640 px, used in the footer and on the
 about page. Re-import with `node scripts/import-assets.mjs <export-root> foil`.
 

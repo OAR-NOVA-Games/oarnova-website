@@ -12,12 +12,11 @@
 
 ## Before the redesign is released
 
-- Scene plates are provisional flattened art. [MOTION.md](MOTION.md) lists the layers needed; the owner's written publication
-  approval per file is open.
+- The journey plates, the Group identity and wording, and the four YariZan stories with their images are approved by the
+  owner (2026-12-21). The plates are flat; [MOTION.md](MOTION.md) lists optional layers for later.
 - No official social accounts are known, so the footer shows none.
-- The introduction of OAR NOVA Group and its wording need the owner's confirmation.
-- News is empty: drafts and the YariZan screenshots in them are reviewed outside this repository until approved. Without
-  approved screenshots the YariZan page shows illustrations only.
+- The four stories are `ready`: they need their real publication time (`npm run news:date`, see [NEWS.md](NEWS.md)) before a
+  release shows them. Until then News stays empty; the approved screenshots already illustrate the YariZan page.
 - Meepluna's site answered 404 on 2026-12-20, so nothing links to it.
 - The YariZan site is in Persian only, so links from English pages are labelled.
 - The Mobile Lighthouse figures below predate the journey and must be measured again before release.
