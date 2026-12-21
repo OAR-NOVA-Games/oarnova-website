@@ -24,8 +24,8 @@
 
 ## Technical
 
-- **Mailboxes** `info@` / `support@oarnova.games` are displayed and linked but not provisioned yet.
-  The site makes no delivery or response-time promise.
+- **Mailboxes** `info@` / `support@oarnova.games` receive mail (confirmed by the owner, 2026-12-21). The site makes no
+  response-time promise.
 - **Game subdomains** may not resolve yet; links are permanent by design and need no rebuild later.
 - **CDN 404 bodies**: unless "Show Origin Server Errors" is enabled on the CDN, visitors may see the
   CDN's error page instead of the site's 404 page (status remains 404).

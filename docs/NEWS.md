@@ -10,12 +10,19 @@ that one list. With an empty list the site has no News: no link, no route, no ho
 | -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `slug`               | Lowercase words with hyphens. Shared by both languages. Never change it after publication                                                                                                                                         |
 | `status`             | `draft` or `published`                                                                                                                                                                                                            |
-| `category`           | `studio`, `releases`, `development`, `events`, `gameplay`                                                                                                                                                                         |
+| `category`           | `studio`, `releases`, `development`, `events`, `gameplay`, `spotlight`                                                                                                                                                            |
 | `product`, `edition` | Optional. A key of `app/content/products.ts`, and one of its editions                                                                                                                                                             |
 | `publishedAt`        | Required when published: the real editorial publication time with an offset, e.g. `2026-12-28T10:00:00+03:30`. It is not a product release date                                                                                   |
 | `title`, `deck`      | `{ "en": …, "fa": … }`                                                                                                                                                                                                            |
-| `cover`              | `src` (1600×900), `small` (640×360), `share` (1200×630), `width`, `height`, bilingual `alt`                                                                                                                                       |
+| `featured`           | Optional `true`. The story leads every list, whatever its date (see below)                                                                                                                                                        |
+| `cover`              | `src` (1600×900, article header), `small` (800×450, cards), optional `thumb` (480×270, compact lists), `share` (1200×630), `width`, `height`, bilingual `alt`                                                                     |
 | `body.en`, `body.fa` | Same sequence of blocks in both: `{type:"p",text}`, `{type:"h2",text}`, `{type:"list",items}`, `{type:"figure",src,width,height,alt,caption}`. Plain text only; a Latin or Persian name inside a sentence is marked automatically |
+
+Lists show one large story and up to three compact ones, each once: the homepage, the archive (older stories follow
+below) and a game page with its own stories. The large one is the featured story, chosen only among the stories this build
+publishes, so a draft or scheduled feature never takes the place. With several, the newest featured one leads; with none,
+the newest story. The others stay newest first. Compact thumbnails have empty `alt`, because the title beside them says
+the same; the large card and the article header use the cover's `alt`.
 
 An entry that is incomplete, unpublished, scheduled for later, uses preview media or repeats a slug is left out and named in
 the build log. A static site does not publish by itself: a scheduled story appears with the first build after its time.

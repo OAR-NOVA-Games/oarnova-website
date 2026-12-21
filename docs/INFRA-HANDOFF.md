@@ -89,7 +89,7 @@ the documented recovery source for the studio site (`docs/backup-and-dr.md`).
       (if hostname scope is unavailable) also drops YariZan's cached assets — owner approval required.
 - [ ] Browser spot check: `/`, `/fa/`, a game page in each language, a missing URL, console clean.
 - [ ] StatusCake: both studio monitors and the SSL monitor green after at least two 5-minute intervals.
-- [ ] Mailboxes `info@` / `support@` provisioned (the site shows them; it does not claim they work).
+- [x] Mailboxes `info@` / `support@`: receipt confirmed by the owner on 2026-12-21.
 
 Pre-cutover live baseline (2026-10-17, read-only): `/` 200 legacy page; unknown path 404 with the origin's
 empty body (CDN did not substitute an error page); `/healthz` 200 `no-store`.
