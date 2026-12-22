@@ -363,18 +363,25 @@ test.describe('the painted object stays until its cut-out is ready', () => {
 })
 
 test('each incoming scene grows over the previous one both ways, with no jump at the midpoint', async ({ page }) => {
-  test.slow() // fifty full-page frames
+  test.setTimeout(150_000) // fifty full-page frames
   await open(page)
   await page.locator('.effects').click() // a still field, so only the scenes change between frames
   await page.addStyleTag({ content: '.transit, .lifts, .text, .bar, .orbit { visibility: hidden !important }' })
+  let before: { t: number; x: Buffer } | undefined
   const frame = async (t: number) => {
     await goTo(page, t)
     await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))))
-    return sharp(await page.screenshot({ scale: 'css' }))
-      .resize(240)
-      .removeAlpha()
-      .raw()
-      .toBuffer()
+    // WebKit may present a position a frame late: another position counts once its picture is another one.
+    for (;;) {
+      const x = await sharp(await page.screenshot({ scale: 'css' }))
+        .resize(240)
+        .removeAlpha()
+        .raw()
+        .toBuffer()
+      if (before && before.t !== t && before.x.equals(x)) continue
+      before = { t, x }
+      return x
+    }
   }
   // Of the pixels that differ between the two stops, the share that already shows the incoming one.
   const shown = (a: Buffer, b: Buffer, x: Buffer) => {
