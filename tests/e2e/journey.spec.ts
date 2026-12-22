@@ -273,6 +273,7 @@ const broken = (page: Page) =>
   )
 
 test('an object lifted from a plate is never shown twice and leaves no hole', async ({ page }) => {
+  test.slow() // twenty positions of the journey
   await open(page)
   await liftsReady(page)
   const at = (t: number, lifts: string[], patches: string[], piece: boolean) => liftAt(page, t, lifts, patches, piece)
@@ -302,6 +303,7 @@ test.describe('the painted object stays until its cut-out is ready', () => {
   const lift = /\/media\/journey\/(lift|patch)-[a-z]+\.webp$/
 
   test('failed cut-outs and patches leave the plates whole, with no broken images', async ({ page }) => {
+    test.slow() // eleven positions of the journey
     await page.route(lift, (route) => route.abort())
     await open(page)
     for (const t of [0.02, 0.3, 1.3, 2, 3.5, 4.6, 5, 4.6, 3.5, 0.3, 0]) {

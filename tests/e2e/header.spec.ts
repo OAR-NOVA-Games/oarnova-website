@@ -18,6 +18,7 @@ const luminance = (r: number, g: number, b: number) => 0.2126 * channel(r) + 0.7
 
 for (const path of ['/', '/fa/']) {
   test(`the glass header stays readable over every scene on ${path}`, async ({ page }) => {
+    test.slow() // one screenshot per word and scene
     await open(page, path)
     // At rest: the pointer is away from the bar.
     await page.mouse.move(10, page.viewportSize()!.height - 10)
