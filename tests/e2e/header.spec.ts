@@ -19,28 +19,40 @@ const luminance = (r: number, g: number, b: number) => 0.2126 * channel(r) + 0.7
 for (const path of ['/', '/fa/']) {
   test(`the glass header stays readable over every scene on ${path}`, async ({ page }) => {
     await open(page, path)
+    // At rest: the pointer is away from the bar.
+    await page.mouse.move(10, page.viewportSize()!.height - 10)
     for (const [i, id] of ['origin', 'dooma', 'chista', 'yarizan', 'tabletop', 'nova'].entries()) {
       await goTo(page, i)
       await expect(page.locator('.chapter.current')).toHaveAttribute('id', id)
       await expect(page.locator('.header')).toHaveClass(/cinema/)
       if (i && i < 5) await expect(page.locator('.header')).toHaveClass(new RegExp(`at-${id}`))
       await page.waitForTimeout(700)
-      const box = await shell(page)
-      // What is behind the words: the header without its row, brightest pixel in a 2 px average.
-      const png = await page.screenshot({
-        clip: { x: box.x + 24, y: box.y + 6, width: box.width - 48, height: box.height - 12 },
-        style: '.header .row{visibility:hidden}',
-      })
-      const meta = await sharp(png).metadata()
-      const raw = await sharp(png)
-        .resize(Math.round(meta.width! / 2))
-        .removeAlpha()
-        .raw()
-        .toBuffer()
-      let brightest = 0
-      for (let p = 0; p < raw.length; p += 3) brightest = Math.max(brightest, luminance(raw[p]!, raw[p + 1]!, raw[p + 2]!))
-      // #d6dae2, the darkest text in the bar.
-      expect((luminance(214, 218, 226) + 0.05) / (brightest + 0.05), `${id} contrast`).toBeGreaterThanOrEqual(4.5)
+      // The pane is clear glass; each word sits on its own lens. What is behind every word of the bar, in its own box,
+      // with the letters and the mark made invisible.
+      const boxes = await page.$$eval('.header .row :is(.word, .nav-link, .lang)', (els) =>
+        els
+          .filter((e) => (e as HTMLElement).offsetParent)
+          .map((e) => e.getBoundingClientRect().toJSON() as { x: number; y: number; width: number; height: number }),
+      )
+      expect(boxes.length).toBeGreaterThan(1)
+      for (const clip of boxes) {
+        const png = await page.screenshot({
+          clip,
+          style:
+            '.header .row *{color:transparent!important;-webkit-text-fill-color:transparent!important;border-color:transparent!important;transition:none!important} .header .row img{visibility:hidden}',
+        })
+        const raw = await sharp(png).removeAlpha().raw().toBuffer()
+        let brightest = 0
+        let darkest = 1
+        for (let p = 0; p < raw.length; p += 3) {
+          const l = luminance(raw[p]!, raw[p + 1]!, raw[p + 2]!)
+          brightest = Math.max(brightest, l)
+          darkest = Math.min(darkest, l)
+        }
+        // On YariZan the words are ink (#4a3020, the lightest) over paper; elsewhere #d6dae2, the darkest light text.
+        const ratio = id === 'yarizan' ? (darkest + 0.05) / (luminance(74, 48, 32) + 0.05) : (luminance(214, 218, 226) + 0.05) / (brightest + 0.05)
+        expect(ratio, `${id} contrast`).toBeGreaterThanOrEqual(4.5)
+      }
     }
   })
 
@@ -62,6 +74,21 @@ for (const path of ['/', '/fa/']) {
     await expectNoHorizontalOverflow(page)
   })
 }
+
+test('the clear glass turns solid under the pointer and for the keyboard', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop', 'pointer hover')
+  await open(page)
+  await goTo(page, 3)
+  const alpha = () => page.locator('.header .shell').evaluate((e) => Number(/[\d.]+(?=\)$)/.exec(getComputedStyle(e).backgroundColor)?.[0] ?? 1))
+  await page.mouse.move(10, 600)
+  await expect.poll(alpha).toBeLessThan(0.1)
+  await page.locator('.header .nav-link').first().hover()
+  await expect.poll(alpha).toBeGreaterThan(0.95)
+  await page.mouse.move(10, 600)
+  await expect.poll(alpha).toBeLessThan(0.1)
+  await page.locator('.header .identity').focus()
+  await expect.poll(alpha).toBeGreaterThan(0.95)
+})
 
 test('an opaque header replaces the glass when less transparency is preferred', async ({ page, browserName }) => {
   test.skip(browserName !== 'chromium', 'only Chromium can emulate the preference')

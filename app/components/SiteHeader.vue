@@ -159,6 +159,7 @@ onBeforeUnmount(() => {
   z-index: 40;
   height: var(--header-h);
   pointer-events: none;
+  transition: color 0.4s;
 }
 .at-dooma {
   --accent: var(--color-dooma-edge);
@@ -186,14 +187,16 @@ onBeforeUnmount(() => {
     inset 0.5s var(--ease-out-expo),
     border-radius 0.5s var(--ease-out-expo),
     border-color 0.6s,
-    background-color 0.5s;
+    background-color 0.5s,
+    box-shadow 0.5s;
 }
 /* Cinematic: a floating pane. A reflection runs along the top edge, the rim takes the world's light. */
 .cinema .shell {
   inset: var(--float) calc(var(--gutter) * 0.4) calc(var(--float) * -1 - 4px);
   border-radius: 20px;
   border-color: color-mix(in srgb, var(--accent) 48%, transparent);
-  background: linear-gradient(100deg, rgb(255 255 255 / 0.09), transparent 22% 80%, rgb(255 255 255 / 0.05)), rgb(7 12 22 / 0.95);
+  background-image: linear-gradient(100deg, rgb(255 255 255 / 0.09), transparent 22% 80%, rgb(255 255 255 / 0.05));
+  background-color: rgb(7 12 22 / 0.95);
   box-shadow:
     inset 0 1px 0 rgb(255 255 255 / 0.16),
     0 10px 30px rgb(0 0 0 / 0.28);
@@ -201,14 +204,74 @@ onBeforeUnmount(() => {
 .cinema.at-chista .shell {
   border-color: #6f8fd6a6; /* midnight blue rim, gold details */
 }
-/* Dense enough for AA text over the brightest part of the book (see header.spec.ts). */
+/* At rest the pane is clear glass: the world stays in view through it. Only behind the words does a soft lens dim
+   what is underneath (feathered at every edge), so they keep AA contrast over the brightest part of every plate
+   (see header.spec.ts). Pointing at the bar, or reaching it with the keyboard, makes the whole pane solid. */
 @supports (backdrop-filter: blur(1px)) {
   .cinema .shell {
-    background: linear-gradient(100deg, rgb(255 255 255 / 0.09), transparent 22% 80%, rgb(255 255 255 / 0.05)), rgb(7 12 22 / 0.74);
-    backdrop-filter: blur(14px) saturate(1.5);
+    background-color: rgb(7 12 22 / 0.06);
+    backdrop-filter: blur(1.5px) saturate(1.2);
   }
-  .cinema.at-yarizan .shell {
-    background: linear-gradient(100deg, rgb(255 255 255 / 0.09), transparent 22% 80%, rgb(255 255 255 / 0.05)), rgb(20 12 8 / 0.8);
+  .cinema .row {
+    overflow-x: clip; /* the lens at the edge never widens the page */
+  }
+  .cinema .row > :is(.identity, .nav, .tools) {
+    position: relative;
+  }
+  .cinema .row > :is(.identity, .nav, .tools)::before {
+    content: '';
+    position: absolute;
+    inset: -12px -48px; /* the feather lies outside the words */
+    z-index: -1;
+    /* A tint, not a backdrop filter: inside the moving row, Firefox and Safari would have nothing behind it to filter. */
+    background: var(--lens, rgb(5 9 18 / 0.6));
+    mask:
+      linear-gradient(
+        90deg,
+        transparent,
+        rgb(0 0 0 / 0.35) 16px,
+        rgb(0 0 0 / 0.8) 32px,
+        #000 48px calc(100% - 48px),
+        rgb(0 0 0 / 0.8) calc(100% - 32px),
+        rgb(0 0 0 / 0.35) calc(100% - 16px),
+        transparent
+      ),
+      linear-gradient(transparent, rgb(0 0 0 / 0.6) 6px, #000 12px calc(100% - 12px), rgb(0 0 0 / 0.6) calc(100% - 6px), transparent);
+    mask-composite: intersect;
+    pointer-events: none;
+    transition: opacity 0.5s;
+  }
+  /* The brightest lights behind white words: Chista's gold star, the moon over the table. */
+  .cinema.at-chista {
+    --lens: rgb(5 9 18 / 0.72);
+  }
+  .cinema.at-tabletop {
+    --lens: rgb(5 9 18 / 0.82);
+  }
+  /* YariZan is warm paper: at rest the words turn to ink over a lens of frosted paper. */
+  .cinema.at-yarizan:not(:hover, :focus-within, .open) {
+    --lens: rgb(255 246 230 / 0.62);
+    --accent: #a8541c;
+    color: #2a170b;
+    & .word span {
+      color: #4a3020;
+    }
+    & .mark {
+      filter: brightness(0.18) sepia(0.6);
+    }
+  }
+  .cinema:is(:hover, :focus-within) .shell {
+    background-color: rgb(7 12 22 / 0.96);
+    backdrop-filter: blur(14px) saturate(1.5);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.2),
+      0 14px 40px rgb(0 0 0 / 0.4);
+  }
+  .cinema.at-yarizan:is(:hover, :focus-within) .shell {
+    background-color: rgb(20 12 8 / 0.96);
+  }
+  .cinema:is(:hover, :focus-within) .row > *::before {
+    opacity: 0;
   }
 }
 .row {
@@ -235,6 +298,7 @@ onBeforeUnmount(() => {
 .mark {
   width: 44px;
   height: 44px;
+  transition: filter 0.4s;
 }
 .word {
   display: flex;
@@ -495,6 +559,19 @@ html[lang='fa'] .panel-link {
   .header .panel {
     background: var(--color-ink);
     backdrop-filter: none;
+  }
+  .header .row > *::before {
+    display: none;
+  }
+  .header.at-yarizan {
+    --accent: #ffbe6b;
+    color: inherit;
+    & .word span {
+      color: #d6dae2;
+    }
+    & .mark {
+      filter: none;
+    }
   }
 }
 /* Short landscape screens keep their height for the content. */
