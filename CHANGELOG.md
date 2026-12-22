@@ -1,7 +1,10 @@
 # Changelog
 
-## Unreleased
+## 2.0.0 — 2026-12-22
 
+OAR NOVA Games 2.0 — Worlds in Motion.
+
+- News: the four launch stories about YariZan are published.
 - News: stories published at the same moment follow an editorial `order`; a local preview keeps working after its drafts are published.
 - Header: clear glass over the journey, solid under the pointer or with keyboard focus.
 - Fixed: a painted object of the journey could disappear before its cut-out had loaded, or for good when it failed to load.
@@ -13,7 +16,7 @@
 - The journey's chapters are linked by moving props (grid, star, window, paper plane, orbit) that follow the scroll position.
 - New `/platforms/meepluna/` page. Meepluna stays in development, with no way to play and no external link.
 - YariZan: Grade 1 edition, three separate games, support link; links to Persian pages are labelled on English pages.
-- News: archive, stories, homepage section and related stories, built from `content/news`. Hidden until a story is published.
+- News: archive, stories, homepage section and related stories, built from `content/news`.
 - OAR NOVA Group is introduced on the studio page and named in the footer.
 - Contact details have copy buttons.
 - Fixed: a key or tap while the page was starting after a refresh could throw the visitor back to the URL's hash, and Safari

@@ -1,6 +1,6 @@
 {
   "slug": "yarizan-combination-land",
-  "status": "ready",
+  "status": "published",
   "category": "gameplay",
   "product": "yarizan",
   "edition": "combination-land",
@@ -182,5 +182,6 @@
         "text": "همین تغییر کوچک در شکل نشانه‌ها وقتی به هم می‌چسبند، چیزی است که هر فارسی‌خوانی باید به آن عادت کند. وقتی این اتفاق را نشانه به نشانه ببینید، بلند خواندنش هم لذت دیگری دارد."
       }
     ]
-  }
+  },
+  "publishedAt": "2026-12-22T14:56:00+03:30"
 }

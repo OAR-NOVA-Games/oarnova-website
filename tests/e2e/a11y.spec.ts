@@ -38,7 +38,9 @@ test('text in the other language is marked, so screen readers switch voice', asy
           const persian = /[\u0600-\u06ff]/.test(text)
           const latin = /[A-Za-z]{2}/.test(text)
           // Mixed sentences (a Latin name inside Persian prose) are read by the Persian voice.
-          return el.closest('[lang]')!.getAttribute('lang') === 'fa' ? latin && !persian : persian
+          if (el.closest('[lang]')!.getAttribute('lang') === 'fa') return latin && !persian
+          // An attribute cannot mark a part of itself: an English description may name a Persian character.
+          return persian && !(latin && el.getAttribute('alt') === text)
         })
         .map(([, text]) => text.trim())
     })

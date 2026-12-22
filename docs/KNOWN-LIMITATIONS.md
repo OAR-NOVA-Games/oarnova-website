@@ -10,13 +10,11 @@
 3. **Statuses** — Dooma, Chista and Meepluna "In development"; YariZan "Released" (since 2026-12-20). "Get" and
    "Download" exist only for YariZan and lead to its own site.
 
-## Before the redesign is released
+## Open after 2.0.0
 
 - The journey plates, the Group identity and wording, and the four YariZan stories with their images are approved by the
   owner (2026-12-21). The plates are flat; [MOTION.md](MOTION.md) lists optional layers for later.
 - No official social accounts are known, so the footer shows none.
-- The four stories are `ready`: they need their real publication time (`npm run news:date`, see [NEWS.md](NEWS.md)) before a
-  release shows them. Until then News stays empty; the approved screenshots already illustrate the YariZan page.
 - Meepluna's site answered 404 on 2026-12-20, so nothing links to it.
 - The YariZan site is in Persian only, so links from English pages are labelled.
 - The Mobile Lighthouse figures below predate the journey and must be measured again before release.

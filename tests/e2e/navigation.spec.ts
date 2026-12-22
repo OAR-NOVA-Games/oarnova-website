@@ -50,7 +50,7 @@ test.describe('keyboard', () => {
     test.skip(info.project.name !== 'desktop', 'desktop navigation is replaced by the menu button on small screens')
     await page.goto('/')
     const order: string[] = []
-    for (let i = 0; i < 7; i++) {
+    for (let i = 0; i < 8; i++) {
       await page.keyboard.press('Tab')
       order.push(await page.evaluate(() => (document.activeElement as HTMLElement).innerText?.trim() || ''))
     }
