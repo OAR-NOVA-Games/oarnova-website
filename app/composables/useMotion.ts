@@ -45,6 +45,10 @@ export function useMotion(root: Ref<HTMLElement | null>, setup: (kit: MotionKit)
     const [{ gsap }, { ScrollTrigger }] = await Promise.all([import('gsap'), import('gsap/ScrollTrigger')])
     if (!alive || !root.value) return
     gsap.registerPlugin(ScrollTrigger)
+    // Time-based motion keeps wall-clock time on a busy device. With GSAP's lag smoothing each frame more than 0.5 s
+    // late advanced 33 ms, so a 0.9 s entrance crawled on for many seconds. What smoothing protects, a tab coming back,
+    // needs nothing here: playback stops when the page is hidden, and an entrance that ended unseen may simply be done.
+    gsap.ticker.lagSmoothing(0)
     // ScrollTrigger writes the value it found at load ('auto') back after every refresh. vue-router saves scroll
     // positions only under 'manual', so browser back inside the site would lose the visitor's place.
     ScrollTrigger.clearScrollMemory('manual')
