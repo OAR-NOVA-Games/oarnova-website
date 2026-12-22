@@ -80,7 +80,13 @@ for (const route of ['/contact/', '/fa/contact/']) {
 test('the homepage leads to the matching contact channel', async ({ page }) => {
   for (const key of ['business', 'support']) {
     await page.goto('/')
-    await page.locator(`section[aria-labelledby="contact-title"] a[href="/contact/#${key}"]`).click()
+    await hydrated(page)
+    const link = page.locator(`section[aria-labelledby="contact-title"] a[href="/contact/#${key}"]`)
+    await link.scrollIntoViewIfNeeded()
+    // The section rises 26 px as it appears; a press that starts before it rests can end beside the link.
+    const block = page.locator('section[aria-labelledby="contact-title"] [data-reveal]', { has: page.locator(`a[href="/contact/#${key}"]`) })
+    await expect.poll(() => block.evaluate((e) => getComputedStyle(e).opacity + getComputedStyle(e).transform)).toMatch(/^1(none|matrix\(1, 0, 0, 1, 0, 0\))$/)
+    await link.click()
     await expect(page).toHaveURL(`/contact/#${key}`)
     await expect(page.locator(`#${key}`)).toBeInViewport()
   }
