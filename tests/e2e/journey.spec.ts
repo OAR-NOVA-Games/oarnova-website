@@ -368,12 +368,16 @@ test('each incoming scene grows over the previous one both ways, with no jump at
   test.setTimeout(150_000) // fifty full-page frames
   await open(page)
   await page.locator('.effects').click() // a still field, so only the scenes change between frames
-  // Every plate is there before the first picture: on the live stage they all lie in the viewport.
-  await expect
-    .poll(() =>
-      page.locator('.scene .art').evaluateAll((els) => els.every((e) => (e as HTMLImageElement).complete && (e as HTMLImageElement).naturalWidth > 0)),
-    )
-    .toBe(true)
+  // Every plate is there before the first picture; they load lazily, so ask for them.
+  await page.locator('.scene .art').evaluateAll((els) =>
+    Promise.all(
+      els.map((e) => {
+        const img = e as HTMLImageElement
+        img.loading = 'eager'
+        return img.decode()
+      }),
+    ),
+  )
   await page.addStyleTag({ content: '.transit, .lifts, .text, .bar, .orbit { visibility: hidden !important }' })
   let before: { t: number; x: Buffer } | undefined
   const frame = async (t: number) => {
