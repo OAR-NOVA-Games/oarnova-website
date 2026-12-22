@@ -121,11 +121,10 @@ const playLabel = computed(() => t.value.home.journey[playing.value ? 'stop' : a
           v-if="patches[c.id]"
           class="patch"
           :data-lift="patches[c.id]!.name"
-          :src="`/media/journey/patch-${patches[c.id]!.name}.webp`"
+          :data-src="`/media/journey/patch-${patches[c.id]!.name}.webp`"
           :width="patches[c.id]!.width"
           :height="patches[c.id]!.height"
           alt=""
-          loading="lazy"
           decoding="async"
         />
         <div class="text">

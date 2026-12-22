@@ -102,6 +102,7 @@ test('an opaque header replaces the glass when less transparency is preferred', 
 
 test('the menu covers the screen, hides the orbit and passes axe in both languages', async ({ page }, info) => {
   test.skip(info.project.name === 'desktop', 'the full navigation fits')
+  test.slow() // two journeys and two audits
   for (const [path, name, dir] of [
     ['/', 'Menu', 'ltr'],
     ['/fa/', 'منو', 'rtl'],

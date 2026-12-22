@@ -354,11 +354,13 @@ test.describe('the painted object stays until its cut-out is ready', () => {
     await liftAt(page, 4.6, ['meeple'], ['fragment', 'plane'], false)
   })
 
-  test("only the first scene's patch comes with the page; the rest wait for the first scroll", async ({ page }) => {
+  test('no cut-out or patch comes with the page; all wait for the first scroll', async ({ page }) => {
     const asked: string[] = []
     page.on('request', (r) => lift.test(r.url()) && asked.push(r.url().split('/').pop()!))
     await open(page)
-    expect(asked).toEqual(['patch-fragment.webp'])
+    expect(asked).toEqual([])
+    await liftsReady(page)
+    expect(asked).toHaveLength(5)
   })
 })
 
@@ -366,6 +368,12 @@ test('each incoming scene grows over the previous one both ways, with no jump at
   test.setTimeout(150_000) // fifty full-page frames
   await open(page)
   await page.locator('.effects').click() // a still field, so only the scenes change between frames
+  // Every plate is there before the first picture: on the live stage they all lie in the viewport.
+  await expect
+    .poll(() =>
+      page.locator('.scene .art').evaluateAll((els) => els.every((e) => (e as HTMLImageElement).complete && (e as HTMLImageElement).naturalWidth > 0)),
+    )
+    .toBe(true)
   await page.addStyleTag({ content: '.transit, .lifts, .text, .bar, .orbit { visibility: hidden !important }' })
   let before: { t: number; x: Buffer } | undefined
   const frame = async (t: number) => {
@@ -425,6 +433,7 @@ test('the light in the window is where the plate shows one', async ({ page }) =>
 })
 
 test('switching to the live stage and scrolling through it shift no layout', async ({ page }) => {
+  test.slow() // two whole journeys
   await page.addInitScript(() => {
     const w = window as unknown as { cls: number }
     w.cls = 0
@@ -464,6 +473,7 @@ test('ten route changes leave no triggers, stages or scroll behaviour behind', a
 })
 
 test('the live stage passes axe at a dark and a light chapter', async ({ page }, info) => {
+  test.slow() // four audits
   test.skip(info.project.name === 'tablet', 'desktop and mobile cover the layouts')
   await open(page)
   for (const i of [0, 3]) {

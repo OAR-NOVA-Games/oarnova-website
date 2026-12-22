@@ -126,9 +126,9 @@ export function createTransit(root: HTMLElement) {
     n.style.transform = `translate(${x - w / 2}px, ${y - h / 2}px) ${rest}`
   }
 
-  const files = all<HTMLImageElement>('.lifts img[data-src]')
-  // An image is ready once decoded; a failed one never is. The cut-outs and the patches (lazy until then: a patch's
-  // scene may never come near the viewport by itself) are fetched on the first scroll.
+  const files = all<HTMLImageElement>('.lifts img[data-src], .scene .patch[data-src]')
+  // An image is ready once decoded; a failed one never is. The cut-outs and the patches are fetched on the
+  // first scroll.
   const decoded = (img: HTMLImageElement) =>
     img.decode().then(
       () => (img.dataset.ready = ''),
@@ -151,7 +151,6 @@ export function createTransit(root: HTMLElement) {
   function draw(t: number) {
     if (t > 0.01 && files.length) {
       for (const img of files.splice(0)) img.src = img.dataset.src!
-      for (const img of patches) img.loading = 'eager'
       ;[fragment, plane, meeple, ...patches].forEach(decoded)
     }
     arm(t)
