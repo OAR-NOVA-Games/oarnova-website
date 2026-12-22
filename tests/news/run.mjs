@@ -49,9 +49,11 @@ const folder = () => readdirSync(join(review, 'news')).map((f) => f + readFileSy
 const before = folder().join()
 build({ OAR_NEWS_DIR: launch, OAR_NEWS_NOW: LAUNCH, OAR_PREVIEW_DIR: review })
 for (const [slug, draft] of [...ORDER.map((s) => [s, false]), ['fixture-next', true]])
-  for (const p of ['news', 'fa/news'])
-    if (readFileSync(join('.output-preview/public', p, slug, 'index.html'), 'utf8').includes('data-preview>') !== draft)
-      throw new Error(`preview after the launch: wrong label on ${p}/${slug}`)
+  for (const p of ['news', 'fa/news']) {
+    // The article's own header: a related card further down may rightly show the label of the new draft.
+    const head = /<article[\s\S]*?<\/header>/.exec(readFileSync(join('.output-preview/public', p, slug, 'index.html'), 'utf8'))[0]
+    if (head.includes('data-preview') !== draft || head.includes('<time') === draft) throw new Error(`preview after the launch: wrong label on ${p}/${slug}`)
+  }
 if (folder().join() !== before) throw new Error('the preview changed the review folder')
 console.log('news: preview after the launch, originals untouched')
 
