@@ -28,6 +28,29 @@ describe('news', () => {
     expect(slugs([story(1), ...rejected(), story(3), story(2)])).toEqual(['fixture-3', 'fixture-2', 'fixture-1'])
   })
 
+  it('orders stories of the same moment by their editorial place, and only those', () => {
+    const at = '2026-12-01T10:00:00+03:30'
+    const same = [story(1, { publishedAt: at }), story(2, { publishedAt: at, order: 2 }), story(3, { publishedAt: at, order: 1 })]
+    // The same moment in another offset is the same moment; a story without a place comes last.
+    const utc = story(4, { publishedAt: '2026-12-01T06:30:00Z', order: 3 })
+    expect(slugs([...same, utc])).toEqual(['fixture-3', 'fixture-2', 'fixture-4', 'fixture-1'])
+    // A later story stays first whatever the places say.
+    expect(slugs([...same, story(5, { publishedAt: '2026-12-02T10:00:00+03:30', order: 9 })])[0]).toBe('fixture-5')
+    for (const order of [0, -1, 1.5, '1', null]) expect(storyErrors(story(1, { order })), String(order)).toContain('order')
+  })
+
+  it('gives the four YariZan stories their approved order at one shared time', () => {
+    const entries = readdirSync('content/news')
+      .filter((f) => f.startsWith('yarizan-') && f.endsWith('.json'))
+      .map((f) => ({ ...JSON.parse(readFileSync(join('content/news', f), 'utf8')), status: 'published', publishedAt: '2026-12-01T10:00:00+03:30' }))
+    const approved = ['yarizan-grade-1', 'yarizan-number-builder', 'yarizan-bundle-builder', 'yarizan-combination-land']
+    expect(
+      featureFirst(eligible(entries, now))
+        .map((s: { slug: string }) => s.slug)
+        .slice(0, 4),
+    ).toEqual(approved)
+  })
+
   it('leads with one eligible featured story and keeps the order of the rest', () => {
     const lead = (list: unknown[]) => featureFirst(eligible(list, now)).map((s: { slug: string }) => s.slug)
     // A draft or scheduled feature is filtered out first and displaces nothing.
@@ -119,10 +142,17 @@ describe('news', () => {
     expect(storyErrors(story(1, { body: { en: [figure], fa: [figure] } }))).toEqual([])
   })
 
-  it('refuses a preview draft that shares a slug, before anything is ordered or routed', () => {
+  it('shows the published version of a story whose private original is still in the review folder, and refuses two drafts of one slug', () => {
     const published = eligible([story(1), story(2)], now)
     const draft = (n: number, over = {}) => story(n, { status: 'draft', featured: true, ...over })
-    expect(() => withDrafts(published, [draft(1)])).toThrow('preview story fixture-1: slug already used by a published story')
+    const warned: string[] = []
+    const kept = withDrafts(published, [draft(1), draft(3)], (m: string) => warned.push(m))
+    expect(kept.map((x: { slug: string; status: string }) => `${x.slug}:${x.status}`)).toEqual([
+      'fixture-3:draft',
+      'fixture-2:published',
+      'fixture-1:published',
+    ])
+    expect(warned).toEqual(['news: "fixture-1" is published; the preview shows that version, not the draft'])
     expect(() => withDrafts(published, [draft(3), draft(4, { slug: 'fixture-3' })])).toThrow('preview story fixture-3: slug already used by another draft')
     expect(() => withDrafts(published, [draft(3, { editorNote: NOTE })])).toThrow('unknown editorNote')
     const list = featureFirst(withDrafts(published, [draft(3), draft(4)]))

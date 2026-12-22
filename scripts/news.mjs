@@ -35,7 +35,7 @@ export const timestamp = (v) => {
 // The public shape of a story. Anything else (an editor's note, say) is refused, at every level, so it can never be
 // written into a build.
 const LANGS = ['en', 'fa']
-const ROOT = ['slug', 'status', 'category', 'product', 'edition', 'publishedAt', 'featured', 'title', 'deck', 'cover', 'body']
+const ROOT = ['slug', 'status', 'category', 'product', 'edition', 'publishedAt', 'featured', 'order', 'title', 'deck', 'cover', 'body']
 const COVER = ['src', 'small', 'thumb', 'share', 'width', 'height', 'alt']
 const FIELDS = { p: ['text'], h2: ['text'], list: ['items'], figure: ['src', 'width', 'height', 'alt', 'caption'] }
 const extra = (o, keys, at) => (isObject(o) ? Object.keys(o).filter((k) => !keys.includes(k)) : []).map((k) => at + k)
@@ -69,6 +69,7 @@ export function storyErrors(s) {
   if (s.edition !== undefined && s.edition !== p?.flagship && !p?.editions?.some((x) => x.id === s.edition)) e.push('edition')
   if (s.status === 'published' && !timestamp(s.publishedAt)) e.push('publishedAt')
   if (s.featured !== undefined && typeof s.featured !== 'boolean') e.push('featured')
+  if (s.order !== undefined && !size(s.order)) e.push('order')
   for (const k of ['title', 'deck']) if (!pair(s[k])) e.push(k)
   const c = s.cover
   if (
@@ -94,7 +95,8 @@ export function storyErrors(s) {
   return e
 }
 
-/** Release rule: complete, published, not in the future, unpublished media nowhere. Newest first; a repeated slug is dropped. */
+/** Release rule: complete, published, not in the future, unpublished media nowhere. Newest first; stories published at
+ * the same moment follow their editorial `order` (1 first, none last), then the slug. A repeated slug is dropped. */
 export function eligible(entries, now = Date.now(), warn = () => {}) {
   const seen = new Set()
   return entries
@@ -109,7 +111,12 @@ export function eligible(entries, now = Date.now(), warn = () => {}) {
       else return Boolean(seen.add(s.slug))
       return false
     })
-    .sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt) || a.slug.localeCompare(b.slug))
+    .sort(
+      (a, b) =>
+        Date.parse(b.publishedAt) - Date.parse(a.publishedAt) ||
+        (a.order ?? Number.MAX_SAFE_INTEGER) - (b.order ?? Number.MAX_SAFE_INTEGER) ||
+        a.slug.localeCompare(b.slug),
+    )
 }
 
 const readJson = (file) => JSON.parse(readFileSync(file, 'utf8'))
@@ -124,17 +131,21 @@ const readFolder = (dir) =>
 // OAR_NEWS_DIR lets the tests build with fixture stories; the release scripts never set it.
 const newsDir = process.env.OAR_NEWS_DIR || fileURLToPath(new URL('../content/news', import.meta.url))
 
-/** Published stories plus the drafts of a preview. A draft must be complete and use a slug of its own: one slug with two
- * revisions would give two routes and mix their cards and bodies. */
-export function withDrafts(published, drafts) {
-  const owner = new Map(published.map((s) => [s.slug, 'a published story']))
+/** Published stories plus the drafts of a preview. A draft must be complete, and no two may share a slug: one slug with two
+ * revisions would give two routes and mix their cards and bodies. A draft whose slug is published is the private original
+ * of that story: the published version is shown and the original stays where it is, unused. */
+export function withDrafts(published, drafts, warn = () => {}) {
+  const live = new Set(published.map((s) => s.slug))
+  const seen = new Set()
   for (const d of drafts) {
     const errors = storyErrors(d)
-    if (!errors.length && owner.has(d.slug)) errors.push(`slug already used by ${owner.get(d.slug)}`)
+    if (!errors.length && seen.has(d.slug)) errors.push('slug already used by another draft')
     if (errors.length) throw new Error(`preview story ${d?.slug}: ${errors.join(', ')}`)
-    owner.set(d.slug, 'another draft')
+    seen.add(d.slug)
+    if (live.has(d.slug)) warn(`news: "${d.slug}" is published; the preview shows that version, not the draft`)
   }
-  return [...drafts.map((d) => ({ ...d, status: 'draft', publishedAt: undefined })), ...published]
+  const open = drafts.filter((d) => !live.has(d.slug))
+  return [...open.map((d) => ({ ...d, status: 'draft', publishedAt: undefined })), ...published]
 }
 
 // The build clock. Only a fixture build may move it, to rehearse a publication time; a release always builds with the real time.
@@ -150,7 +161,7 @@ export const held = () => {
 
 function load() {
   const published = eligible(readFolder(newsDir), now, (m) => console.warn(m))
-  return previewDir ? withDrafts(published, readFolder(join(previewDir, 'news'))) : published
+  return previewDir ? withDrafts(published, readFolder(join(previewDir, 'news')), (m) => console.warn(m)) : published
 }
 
 /** The first featured story leads; the rest keep their order. Runs on eligible stories only, so a draft or scheduled

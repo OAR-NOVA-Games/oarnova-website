@@ -13,6 +13,8 @@ export interface StoryCard {
   category: 'studio' | 'releases' | 'development' | 'events' | 'gameplay' | 'spotlight'
   /** Leads every list it appears in, whatever its date. One per build: the first eligible one wins. */
   featured?: boolean
+  /** Editorial place among stories published at the same moment: 1 comes first. */
+  order?: number
   product?: ProductKey
   /** What the story is about: the product's flagship or one of its standalone editions (products.ts). */
   edition?: string

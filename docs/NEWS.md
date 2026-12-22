@@ -15,13 +15,16 @@ that one list. With an empty list the site has no News: no link, no route, no ho
 | `publishedAt`        | Required when published: the real editorial publication time with an offset, e.g. `2026-12-28T10:00:00+03:30`. It is not a product release date                                                                                   |
 | `title`, `deck`      | `{ "en": …, "fa": … }`                                                                                                                                                                                                            |
 | `featured`           | Optional `true`. The story leads every list, whatever its date (see below)                                                                                                                                                        |
+| `order`              | Optional whole number from 1. Place among stories published at the same moment: 1 comes first, a story without it last                                                                                                            |
 | `cover`              | `src` (1600×900, article header), `small` (800×450, cards), optional `thumb` (480×270, compact lists), `share` (1200×630), `width`, `height`, bilingual `alt`                                                                     |
 | `body.en`, `body.fa` | Same sequence of blocks in both: `{type:"p",text}`, `{type:"h2",text}`, `{type:"list",items}`, `{type:"figure",src,width,height,alt,caption}`. Plain text only; a Latin or Persian name inside a sentence is marked automatically |
 
 Lists show one large story and up to three compact ones, each once: the homepage, the archive (older stories follow
 below) and a game page with its own stories. The large one is the featured story, chosen only among the stories this build
 publishes, so a draft or scheduled feature never takes the place. With several, the newest featured one leads; with none,
-the newest story. The others stay newest first. Compact thumbnails have empty `alt`, because the title beside them says
+the newest story. The others stay newest first. Stories with the same publication
+time follow `order`, then the slug; a different time always wins over `order`, so it never moves a story past newer news.
+The four YariZan stories carry 1 to 4: Grade 1, Number Builder, Bundle Builder, Combination Land. Compact thumbnails have empty `alt`, because the title beside them says
 the same; the large card and the article header use the cover's `alt`.
 
 An entry that is incomplete, unpublished, scheduled for later, uses preview media or repeats a slug is left out and named in
@@ -38,8 +41,10 @@ npm run generate:preview -- <folder>            # .output-preview/public
 node scripts/serve.mjs 4174 .output-preview/public
 ```
 
-A preview stops with an error when a draft is incomplete or uses a slug that a published story or another draft already
-has: give a revision of a published story its own slug while it is reviewed. The preview build has its own folders, shows a preview label on every draft, has no dates on them and is `noindex`.
+A preview stops with an error when a draft is incomplete or two drafts share a slug. A draft whose slug is already published
+is taken for the private original of that story: the preview shows the published version, says so in the build log, and leaves
+the original alone, so nothing has to be deleted after a publication. To review a revision of a published story, give it its
+own slug meanwhile. The preview build has its own folders, shows a preview label on every draft, has no dates on them and is `noindex`.
 `check-dist` fails a release that contains a draft or preview media, and `artifact` refuses a preview build. Before a release leaves the machine, `npm run check:isolation -- <folder> .output/public <archive>` searches the
 release and its archive for every slug, text, media name and media checksum of the private folder that this checkout does
 not publish (texts of `content/`, files of `public/media`); it names story numbers and fields only. No URL
@@ -55,10 +60,17 @@ parameter turns the preview on.
    story (or the ones named) into a published one with that time. It is the real time the story goes public, not a
    product release date.
 5. `npm run generate && npm run check:dist`, then the usual pull request.
+6. **Build production at or after the publication time.** The time is read when the site is built, not when it is visited:
+   an archive built a second too early has no trace of the story and never gains one. So run the **Release artifact**
+   workflow (which builds) after that time, check that `news/index.html` is in the archive, then deploy it. An archive
+   from an earlier CI run of the same commit is not a substitute. For the same reason, compare checksums only between
+   builds from the same side of the time.
 
 Approved product screenshots live in `content/gallery.json` (by edition) and show on the YariZan page without a preview
-label. `npm run test:news` also rehearses a launch with the real stories of `content/news`: dated to a rehearsal time, none
-is in a build made one minute earlier and all are in a build made at that time. Only a fixture build (`OAR_NEWS_DIR`) may
+label. `npm run test:news` also rehearses the launch with the real YariZan stories, dated to a shared rehearsal time in a
+temporary copy: none is in a build made a second earlier, and all are in builds made at that time and a day later, with
+their order, related stories, sitemap, canonical, hreflang, social and structured data checked in both languages
+(`tests/news/launch.mjs`). It then builds a preview with the originals still in the review folder. Only a fixture build (`OAR_NEWS_DIR`) may
 set that build clock, `OAR_NEWS_NOW`; a release refuses it.
 
 `npm run test:news` builds the site with 1, 3 and 4 fixture stories and runs browser tests on them.
