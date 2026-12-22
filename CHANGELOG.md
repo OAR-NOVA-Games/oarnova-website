@@ -5,6 +5,7 @@
 - News: stories published at the same moment follow an editorial `order`; a local preview keeps working after its drafts are published.
 - Header: clear glass over the journey, solid under the pointer or with keyboard focus.
 - Fixed: a painted object of the journey could disappear before its cut-out had loaded, or for good when it failed to load.
+- Fixed: Safari's engine could lose a startup script on quick page changes and leave the page empty; it now loads once more.
 - Fixed: entrances crawled on for seconds when a busy device drew few frames.
 - Whole site redesigned in the direction of the journey: new header, footer, 404, studio, games, product and contact pages.
 - Header: floating glass over the journey in the colour of the current world, a compact bar everywhere else, and a full-screen

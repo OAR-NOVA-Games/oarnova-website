@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { allRoutes } from './helpers'
+import { hydrated, allRoutes } from './helpers'
 
 test.describe('static hosting behaviour', () => {
   test.beforeEach(({ page: _ }, info) => test.skip(info.project.name !== 'desktop', 'server behaviour is viewport independent'))
@@ -65,5 +65,30 @@ test.describe('static hosting behaviour', () => {
     // Mutable files under /_nuxt/ and release metadata must never be cached as immutable.
     for (const p of ['/_nuxt/builds/latest.json', '/version.json']) expect((await request.get(p)).headers()['cache-control'], p).toBe('no-cache')
     for (const p of ['/_payload.json', '/sitemap.xml', '/robots.txt']) expect((await request.get(p)).headers()['cache-control'], p).toBe('public, max-age=300')
+  })
+})
+
+test.describe('a startup script the browser loses', () => {
+  // The external script that carries Nuxt's config (scripts/postbuild.mjs). WebKit can drop it on quick page changes.
+  const config = /\/_nuxt\/inline\.[0-9a-f]+\.js$/
+
+  test('is fetched again, and the page comes back whole', async ({ page }) => {
+    let lost = 0
+    await page.route(config, (route) => (lost++ ? route.continue() : route.abort()))
+    await page.goto('/fa/about/')
+    await expect.poll(() => lost).toBe(2)
+    await hydrated(page)
+    await expect(page.locator('footer')).toHaveCount(1)
+    await expect(page.locator('h1')).toBeVisible()
+  })
+
+  test('is not asked for again and again when it is really missing', async ({ page }) => {
+    let loads = 0
+    page.on('request', (r) => r.isNavigationRequest() && loads++)
+    await page.route(config, (route) => route.abort())
+    await page.goto('/about/').catch(() => {}) // the reload may interrupt it
+    await expect.poll(() => loads).toBe(2)
+    await page.waitForTimeout(1500)
+    expect(loads).toBe(2)
   })
 })
