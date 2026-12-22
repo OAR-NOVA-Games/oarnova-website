@@ -127,10 +127,34 @@ export function createTransit(root: HTMLElement) {
   }
 
   const files = all<HTMLImageElement>('.lifts img[data-src]')
+  // An image is ready once decoded; a failed one never is. The cut-outs and the patches (lazy until then: a patch's
+  // scene may never come near the viewport by itself) are fetched on the first scroll.
+  const decoded = (img: HTMLImageElement) =>
+    img.decode().then(
+      () => (img.dataset.ready = ''),
+      () => {},
+    )
+  // A painted object is lifted only when its cut-out and the patch for its place are both ready. The decision is taken
+  // outside its flight and held during it, so nothing appears halfway; until then the plate keeps its object and the
+  // light of the transition plays alone.
+  const windows = { fragment: [0.08, 0.48], plane: [3.08, 3.96], meeple: [4.23, 4.86] } as const
+  const needs = { fragment: [fragment, patches[0]!], plane: [plane, patches[1]!], meeple: [meeple] }
+  const armed = { fragment: false, plane: false, meeple: false }
+  const arm = (t: number) => {
+    for (const name of ['fragment', 'plane', 'meeple'] as const) {
+      const [from, to] = windows[name]
+      if (t <= from || t >= to) armed[name] = needs[name].every((img) => img.dataset.ready !== undefined)
+    }
+  }
 
   /** Places every prop for scroll position t; returns where the plates are, for the field to reuse. */
   function draw(t: number) {
-    if (t > 0.01 && files.length) for (const img of files.splice(0)) img.src = img.dataset.src!
+    if (t > 0.01 && files.length) {
+      for (const img of files.splice(0)) img.src = img.dataset.src!
+      for (const img of patches) img.loading = 'eager'
+      ;[fragment, plane, meeple, ...patches].forEach(decoded)
+    }
+    arm(t)
     // Every layout read first, so the frame lays out once.
     const p = place()
     const on = ease((t - 1.1) / 0.1) * (1 - ease((t - 1.74) / 0.16))
@@ -149,8 +173,8 @@ export function createTransit(root: HTMLElement) {
 
     // Origin to Dooma: a basalt fragment leaves the sky over the gate, comes towards the viewer catching gold, gathers
     // Dooma's blue and becomes the board's first tile as that tile appears.
-    const loose = t > 0.08 && t < 0.48
-    patches[0]!.style.visibility = t > 0.08 ? 'visible' : 'hidden'
+    const loose = armed.fragment && t > 0.08 && t < 0.48
+    patches[0]!.style.visibility = armed.fragment && t > 0.08 ? 'visible' : 'hidden'
     show(fragment, loose ? 1 - ease((t - 0.4) / 0.07) : 0)
     show(energy, loose ? ease((t - 0.24) / 0.14) * (1 - ease((t - 0.41) / 0.06)) : 0)
     if (loose && tile) {
@@ -210,9 +234,9 @@ export function createTransit(root: HTMLElement) {
     // YariZan to Meepluna: the red plane lifts off the page (a patch of the painted sky covers its place), banks round
     // its curve in perspective with its light behind it, and lands along the edge of Meepluna's top card.
     const f = ease((t - 3.1) / 0.76)
-    patches[1]!.style.visibility = t > 3.08 ? 'visible' : 'hidden'
-    show(plane, t > 3.08 ? 1 - ease((t - 3.86) / 0.1) : 0)
-    if (t > 3.08 && t < 3.96) {
+    patches[1]!.style.visibility = armed.plane && t > 3.08 ? 'visible' : 'hidden'
+    show(plane, armed.plane && t > 3.08 ? 1 - ease((t - 3.86) / 0.1) : 0)
+    if (armed.plane && t > 3.08 && t < 3.96) {
       const [x, y] = at(bezier(f, 0), bezier(f, 1))
       const edgeAngle = (Math.atan2(cardEdge.to[1] - cardEdge.from[1], cardEdge.to[0] - cardEdge.from[0]) * 180) / Math.PI
       const land = ease((f - 0.82) / 0.18)
@@ -239,7 +263,7 @@ export function createTransit(root: HTMLElement) {
 
     // Meepluna to Nova: the ring on the table opens into Nova's orbit. The meeple stays while the table gives way to
     // space (Nova covers its place before it moves), rises, turns a little and becomes the Meepluna world.
-    show(meeple, t > 4.23 && t < 4.86 ? ease((t - 4.23) / 0.06) * (1 - ease((t - 4.72) / 0.12)) : 0)
+    show(meeple, armed.meeple && t > 4.23 && t < 4.86 ? ease((t - 4.23) / 0.06) * (1 - ease((t - 4.72) / 0.12)) : 0)
     if (!disc) return p
     const a = ease((t - 4.24) / 0.6)
     const size = orrery.offsetWidth
@@ -270,7 +294,7 @@ export function createTransit(root: HTMLElement) {
     })
     inner.style.opacity = mark.style.opacity = String(ease((a - 0.35) / 0.5))
     mark.style.transform = `scale(${mix(0.6, 1, a)})`
-    if (t > 4.23 && t < 4.86) {
+    if (armed.meeple && t > 4.23 && t < 4.86) {
       const go = ease((t - 4.46) / 0.34)
       const [x0, y0] = at(lifted.meeple.x, lifted.meeple.y)
       const end = (0.33 * size * mix(0.28, 1, a)) / lifted.meeple.h

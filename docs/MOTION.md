@@ -63,7 +63,9 @@ chapter's stop. No plate is warped, moved or given fake parallax, and nothing is
 while its place in the painting is covered, by a patch in the scene (the fragment and the plane), by hiding the board's own
 piece (the O) or by the incoming scene (the meeple; Nova is opaque over the table before it moves). Cut-outs and patches are
 made from the plates by `scripts/cutouts.mjs` through `import-assets` (box, colour key or traced outline, all recorded in the
-manifest); a patch only smooths the surrounding paint into the hole. Objects move by transform and opacity only, measured
+manifest); a patch only smooths the surrounding paint into the hole. The cut-outs and the later patches are fetched on the
+first scroll; an object is lifted only once its cut-out and its patch are decoded, decided outside its flight and held
+during it, so a slow or failed file leaves the plate whole and the transition plays as light alone. Objects move by transform and opacity only, measured
 during the scroll handler's single layout, and take no input. The shapes are aligned to pixel coordinates of the current
 1672×941 plates; replacing a plate means re-running the cut-outs and updating the constants at the top of
 `journeyTransit.ts` (E2E tests check the lit window and that no object is shown twice).

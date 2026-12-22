@@ -241,26 +241,41 @@ test('the props between chapters follow the scroll position both ways and leave 
   expect(errors).toEqual([])
 })
 
+/** What is visible: the travelling objects, the patches over their places, and Dooma's centre O on the board. */
+const liftState = (page: Page) =>
+  page.evaluate(() => {
+    const seen = (s: string) => getComputedStyle(document.querySelector(s)!).visibility === 'visible'
+    return {
+      lifts: [...document.querySelectorAll('.lifts > *')]
+        .filter((e) => getComputedStyle(e).visibility === 'visible')
+        .map((e) => e.classList[e.classList.length - 1]),
+      patches: [...document.querySelectorAll('.scene .patch')]
+        .filter((e) => getComputedStyle(e).visibility === 'visible')
+        .map((e) => (e as HTMLElement).dataset.lift),
+      piece: seen('.c-dooma .tile:nth-of-type(5) .piece'),
+    }
+  })
+const liftAt = async (page: Page, t: number, lifts: string[], patches: string[], piece: boolean) => {
+  await goTo(page, t)
+  // Two frames: the journey has drawn this position (states before and after a flight can look alike).
+  await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))))
+  await expect.poll(() => liftState(page), `at ${t}`).toEqual({ lifts, patches, piece })
+}
+/** The first scroll fetches the cut-outs; wait until they and the patches are decoded. */
+const liftsReady = async (page: Page) => {
+  await goTo(page, 0.02)
+  await expect(page.locator('.lifts img:not([data-ready]), .scene .patch:not([data-ready])')).toHaveCount(0)
+}
+/** Images on screen that failed: a broken-image box would show. */
+const broken = (page: Page) =>
+  page.evaluate(
+    () => [...document.images].filter((i) => i.complete && !i.naturalWidth && i.getAttribute('src') && getComputedStyle(i).visibility === 'visible').length,
+  )
+
 test('an object lifted from a plate is never shown twice and leaves no hole', async ({ page }) => {
   await open(page)
-  // What is visible: the travelling objects, the patches over their places, and Dooma's centre O on the board.
-  const state = () =>
-    page.evaluate(() => {
-      const seen = (s: string) => getComputedStyle(document.querySelector(s)!).visibility === 'visible'
-      return {
-        lifts: [...document.querySelectorAll('.lifts > *')]
-          .filter((e) => getComputedStyle(e).visibility === 'visible')
-          .map((e) => e.classList[e.classList.length - 1]),
-        patches: [...document.querySelectorAll('.scene .patch')]
-          .filter((e) => getComputedStyle(e).visibility === 'visible')
-          .map((e) => (e as HTMLElement).dataset.lift),
-        piece: seen('.c-dooma .tile:nth-of-type(5) .piece'),
-      }
-    })
-  const at = async (t: number, lifts: string[], patches: string[], piece: boolean) => {
-    await goTo(page, t)
-    await expect.poll(state, `at ${t}`).toEqual({ lifts, patches, piece })
-  }
+  await liftsReady(page)
+  const at = (t: number, lifts: string[], patches: string[], piece: boolean) => liftAt(page, t, lifts, patches, piece)
   for (const order of [
     [0, 0.3, 1, 1.3, 2, 3, 3.5, 4, 4.6, 5],
     [5, 4.6, 4, 3.5, 3, 2, 1.3, 1, 0.3, 0],
@@ -280,6 +295,69 @@ test('an object lifted from a plate is never shown twice and leaves no hole', as
       }
       await at(t, ...states[t]!)
     }
+})
+
+test.describe('the painted object stays until its cut-out is ready', () => {
+  test.skip(({ isMobile }) => !!isMobile, 'one viewport is enough: the logic does not depend on it')
+  const lift = /\/media\/journey\/(lift|patch)-[a-z]+\.webp$/
+
+  test('failed cut-outs and patches leave the plates whole, with no broken images', async ({ page }) => {
+    await page.route(lift, (route) => route.abort())
+    await open(page)
+    for (const t of [0.02, 0.3, 1.3, 2, 3.5, 4.6, 5, 4.6, 3.5, 0.3, 0]) {
+      // Dooma's O is not an image: it still travels.
+      await liftAt(page, t, t === 1.3 ? ['carry'] : [], [], t < 1.06)
+      expect(await broken(page), `at ${t}`).toBe(0)
+    }
+  })
+
+  test('a slow cut-out is never waited for in flight: fast scroll, reverse, then the lift once it is ready', async ({ page }) => {
+    let release!: () => void
+    const gate = new Promise<void>((r) => (release = r))
+    await page.route(lift, async (route) => {
+      await gate
+      await route.continue()
+    })
+    await page.goto('/', { waitUntil: 'domcontentloaded' })
+    await live(page)
+    // Cold, and straight into the flights before anything has arrived: the plates keep their objects.
+    await liftAt(page, 0.3, [], [], true)
+    await liftAt(page, 3.5, [], [], false)
+    await liftAt(page, 0, [], [], true)
+    release()
+    await expect(page.locator('.lifts img:not([data-ready]), .scene .patch:not([data-ready])')).toHaveCount(0)
+    // Arriving during a flight does not start it halfway…
+    await liftAt(page, 0.3, [], [], true)
+    // …the next one, entered from outside, lifts the object.
+    await liftAt(page, 0, [], [], true)
+    await liftAt(page, 0.3, ['energy', 'fragment'], ['fragment'], true)
+    await liftAt(page, 3.5, ['plane'], ['fragment', 'plane'], false)
+  })
+
+  test('a deep link into a later chapter fetches the cut-outs and lifts once they are ready', async ({ page }) => {
+    let release!: () => void
+    const gate = new Promise<void>((r) => (release = r))
+    await page.route(lift, async (route) => {
+      await gate
+      await route.continue()
+    })
+    await page.goto('/#yarizan', { waitUntil: 'domcontentloaded' })
+    await live(page)
+    await expect(page.locator('.chapter.current')).toHaveAttribute('id', 'yarizan')
+    await liftAt(page, 3.5, [], [], false)
+    release()
+    await expect(page.locator('.lifts img:not([data-ready]), .scene .patch:not([data-ready])')).toHaveCount(0)
+    await liftAt(page, 3, [], ['fragment'], false)
+    await liftAt(page, 3.5, ['plane'], ['fragment', 'plane'], false)
+    await liftAt(page, 4.6, ['meeple'], ['fragment', 'plane'], false)
+  })
+
+  test("only the first scene's patch comes with the page; the rest wait for the first scroll", async ({ page }) => {
+    const asked: string[] = []
+    page.on('request', (r) => lift.test(r.url()) && asked.push(r.url().split('/').pop()!))
+    await open(page)
+    expect(asked).toEqual(['patch-fragment.webp'])
+  })
 })
 
 test('each incoming scene grows over the previous one both ways, with no jump at the midpoint', async ({ page }) => {
