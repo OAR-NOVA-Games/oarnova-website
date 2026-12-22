@@ -6,7 +6,7 @@
 | Asset integrity    | `npm run check:assets`                                                  | Every file in `public/media` is in the manifest with matching SHA-256 and provenance fields                                                                                                                                      |
 | Static output      | `npm run generate && npm run check:dist`                                | All routes + both 404s exist; lang/dir, title, description, single h1, canonical, hreflang, og:image; no executable inline scripts; every local reference resolves; only allowed external URLs and mailto; LF only; sitemap size |
 | E2E (Playwright)   | `npm run test:e2e`                                                      | Runs against `.output/public` through `scripts/serve.mjs` (production CSP header, 308 slash redirect, real 404s) in three projects: desktop 1440×900, tablet 820×1180, mobile 390×844                                            |
-| News (fixtures)    | `npm run test:news`                                                     | Builds with 1, 3 and 4 stories: route and sitemap counts, rejected entries, archive, story, Article metadata, axe                                                                                                                |
+| News (fixtures)    | `npm run test:news`                                                     | Launch rehearsal with the real stories before, at and after one shared time, and a preview after it; builds with 1, 3 and 4 fixture stories: route and sitemap counts, rejected entries, archive, story, Article metadata, axe   |
 | Other engines      | `npx playwright test -c tests/cross.config.ts`                          | The E2E suite in Firefox (desktop) and WebKit (tablet, phone); manual, after `npx playwright install firefox webkit`                                                                                                             |
 | Caddy smoke        | `bash scripts/smoke.sh <url>`                                           | Same checks against the real Caddy image with `deploy/Caddyfile` (CI job `caddy`)                                                                                                                                                |
 | Review screenshots | `npx playwright test --config tests/visual/playwright.visual.config.ts` | Full-page EN/FA captures of every page at three widths → `artifacts/screenshots/` (for human review; not pixel assertions)                                                                                                       |
@@ -33,6 +33,10 @@ E2E suites:
 
 Browsers: CI installs Playwright Chromium. Locally, if the Playwright CDN is unreachable, set
 `PW_CHANNEL=chrome` (or `msedge`) to use an installed browser.
+
+Run one suite at a time, or shards that add up to its usual number of workers. On an overloaded machine a page can take
+longer than the 3 s intro failsafe, which then rightly skips the entrance `motion.spec` looks for, and axe can exceed the
+30 s test budget in WebKit.
 
 Regression policy: every defect fixed during development got a check (e.g. CSP inline scripts →
 `check-dist`; 404 payload fetch → `pages`/`static` console-error assertions; label-in-name → axe).

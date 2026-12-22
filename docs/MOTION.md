@@ -100,6 +100,9 @@ device); `<noscript>` cancels the hold entirely. Phones and reduced-motion users
 so first paint and LCP do not wait for JavaScript; components skip their entrance tweens there
 (`intro === false`) and keep only scroll-driven reveals. No render-blocking script is involved.
 
+GSAP's lag smoothing is off (`useMotion.ts`): a 0.9 s entrance ends 0.9 s after it began however few frames a busy device
+draws. With it on, every frame more than 0.5 s late advanced the entrance by only 33 ms.
+
 ## Choreography
 
 | Section            | Mechanism                                                                                                                              | Rule                        |
